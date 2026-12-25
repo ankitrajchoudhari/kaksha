@@ -1,0 +1,13 @@
+import type { Metadata } from "next";
+import { Page } from "@/components/layout/page";
+import { VerifyForm } from "@/features/certificates/verify-form";
+
+export const metadata: Metadata = { title: "Check a certificate" };
+
+export default function VerifyPage() {
+  return (
+    <Page narrow title="Check a certificate" intro="The ID is printed at the bottom of the certificate. Scanning its QR code brings you to the same answer.">
+      <VerifyForm />
+    </Page>
+  );
+}

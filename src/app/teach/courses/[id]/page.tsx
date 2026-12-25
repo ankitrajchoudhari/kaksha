@@ -1,0 +1,14 @@
+import type { Metadata } from "next";
+import { Gate } from "@/components/layout/gate";
+import { CourseForm } from "@/features/teach/course-form";
+
+export const metadata: Metadata = { title: "Edit course" };
+
+export default async function CourseFormPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return (
+    <Gate needs="teach">
+      <CourseForm id={id} />
+    </Gate>
+  );
+}

@@ -1,0 +1,46 @@
+# Connecting the backend
+
+The screens are finished. They talk to a `DataClient` (`src/data/client.ts`). Set `NEXT_PUBLIC_DATA_SOURCE=http` and they call a real server.
+
+## Endpoints
+
+| Endpoint | Does |
+| --- | --- |
+| `POST /api/query/:name` | Runs one query from `services/index.ts` |
+| `POST /api/command/:name` | Runs one command, inside one database transaction |
+| `POST /api/auth/login`, `/logout`, `/reset` | Session cookie, password reset |
+| `POST /api/recordings/upload-url` | A signed address for uploading a recording |
+| `GET /api/recordings/:id/index.m3u8` | Encrypted playlist, only for a signed-in learner of that course |
+| `POST /api/razorpay/webhook` | Checks the signature, then calls `settlePayment` |
+| `GET /api/health` | Exists. Add a probe for each service as it is connected |
+
+Answer with `{ "data": ... }` or `{ "error": { "code", "message" } }`.
+
+## What must change on the server
+
+The services take a `Context` whose `db` is a set of in-memory tables. That suits the demo and the tests. On the server, replace those reads and writes with Prisma queries and keep the rules in `src/domain` as they are. The unit tests describe the behaviour to preserve.
+
+These need care, because a browser demo can't show them:
+
+1. **Never expose `wallet.settle`, `account.find` or `account.signUp` as open commands.** Settling belongs to the webhook only. Finding an account and signing up belong to the auth routes, with hashed passwords, rate limits and email verification.
+2. **Lock the wallet row while enrolling**, and put unique constraints on `payments.gateway_payment_id`, `invoices.payment_id` and `enrollments (user_id, course_id)` for active rows. Two clicks at the same moment must not spend twice.
+3. **Number invoices and certificates from a database sequence**, not from a row count.
+4. **Sign the join tokens**, and send the Meet redirect from the server.
+5. **Validate every input with Zod.** TypeScript types don't exist at run time.
+6. **Page the long lists** (users, ledger, emails, audit) in the database.
+7. **Read course titles for link previews** from the database in `src/data/course-meta.ts`.
+
+## Background jobs
+
+`services/jobs.ts` has the logic for reminders, recording expiry and certificates. Run it every few minutes from a worker. Each job is safe to run twice.
+
+## Not built yet
+
+- Sending an update when a class time or Meet link changes
+- Calendar file in the enrolment email, and adding learners to the calendar event
+- Sending a published course back for approval when its price or schedule changes (they are locked for now)
+- Uploading a logo and signature for certificates
+- Syllabus PDF and cover image uploads
+- Coin expiry (the spec's default is that coins never expire)
+- PDF names in scripts such as Devanagari or Tamil. The PDFs use Helvetica, so add a font that covers them
+- Telegram, Discord and WhatsApp (phases 2 and 3)
