@@ -1,3 +1,4 @@
+import { BRAND } from "@/config/brand";
 import type { GatewayEvent } from "@/services/wallet";
 
 /**
@@ -40,7 +41,7 @@ export async function payWithRazorpay(order: { orderId: string; email: string; o
       order_id: order.orderId,
       name: order.organisation,
       prefill: { email: order.email },
-      theme: { color: "#17513f" },
+      theme: { color: BRAND.graphite },
       handler: () => resolve("paid"),
       modal: { ondismiss: () => resolve("dismissed") },
     }).open();

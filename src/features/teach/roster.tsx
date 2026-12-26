@@ -54,7 +54,7 @@ function AttendanceTable({ roster }: { roster: RosterData }) {
       value: (row) => (row.joinedAt[session.id] ? "Joined" : session.phase === "ended" ? "Missed" : ""),
       cell: (row) => {
         const joined = row.joinedAt[session.id];
-        if (joined) return <Check size={20} weight="bold" className="text-board" aria-label={`Joined at ${formatTime(joined)}`} />;
+        if (joined) return <Check size={20} weight="bold" className="text-accent" aria-label={`Joined at ${formatTime(joined)}`} />;
         return session.phase === "ended" ? <Minus size={20} className="text-ribbon" aria-label="Missed" /> : null;
       },
     })),
@@ -113,7 +113,7 @@ function Recordings({ roster }: { roster: RosterData }) {
             <span className="min-w-40 flex-1">{session.title}</span>
             {session.recording?.status === "ready" && (
               <span className="flex items-center gap-2 text-muted">
-                <FilmSlate size={20} weight="duotone" /> Until {formatDate(session.recording.availableUntil)}
+                <FilmSlate size={20} weight="light" /> Until {formatDate(session.recording.availableUntil)}
               </span>
             )}
             {session.recording?.status === "expired" && <Tag>Deleted</Tag>}

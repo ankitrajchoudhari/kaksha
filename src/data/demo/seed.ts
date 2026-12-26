@@ -2,7 +2,7 @@ import { DEFAULT_EMAIL_TEMPLATES } from "@/config/email-templates";
 import { DEFAULT_SETTINGS } from "@/config/default-settings";
 import { generateSchedule, totalHours, type SessionSlot } from "@/domain/schedule";
 import { DAY, HOUR, istDate, MINUTE, ms } from "@/domain/time";
-import type { Role, User } from "@/domain/types";
+import type { Course, Promotion, Role, User } from "@/domain/types";
 import type { Context, Database } from "@/services/context";
 import { enroll, grantComplimentary } from "@/services/enrollment";
 import { runDueJobs } from "@/services/jobs";
@@ -86,6 +86,7 @@ export function createSeed(now: number): Database {
     complimentaryGrants: [],
     emailLog: [],
     auditLog: [],
+    promotions: [],
     settings: structuredClone(DEFAULT_SETTINGS),
     emailTemplates: structuredClone(DEFAULT_EMAIL_TEMPLATES),
   };
@@ -198,5 +199,80 @@ export function createSeed(now: number): Database {
   const issueAt = auditEnd + DEFAULT_SETTINGS.certificateDelayHours * HOUR;
   runDueJobs({ ...as("jai", issueAt - now), actor: null });
   runDueJobs({ ...as("jai", 0), actor: null });
+  db.promotions = seedPromotions(db, now);
   return db;
+}
+
+/**
+ * Sample promotions, built from the sample courses so their names and dates always match.
+ * In the real product an admin writes these; nothing here is shown unless the seed is used.
+ */
+export function seedPromotions(db: Database, now: number): Promotion[] {
+  const stamp = new Date(now).toISOString();
+  const upcoming = db.courses
+    .filter((course) => course.status === "approved")
+    .map((course) => ({ course, startsAt: db.sessions.filter((row) => row.courseId === course.id).map((row) => row.startsAt).sort()[0] }))
+    .filter((row): row is { course: Course; startsAt: string } => row.startsAt !== undefined && ms(row.startsAt) > now)
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  // The two courses that start last get a slide each, so the three slides never repeat a course.
+  const [spotlight, second] = [upcoming.at(-1)?.course ?? db.courses[0], upcoming.at(-2)?.course ?? db.courses[1]];
+  const base = { imageUrl: null, startsAt: null, endsAt: null, active: true, createdAt: stamp, updatedAt: stamp };
+  const startDay = (iso: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(new Date(iso));
+  // In January the new year has begun; any other month, the next one is coming.
+  const today = new Date(now);
+  const newYear = today.getFullYear() + (today.getMonth() === 0 ? 0 : 1);
+  const courseSlide = (id: string, course: Course | undefined, theme: Promotion["theme"], eyebrow: string, priority: number): Promotion => ({
+    ...base,
+    id,
+    placement: "dashboard",
+    style: "course",
+    theme,
+    glow: false,
+    eyebrow,
+    headline: course?.title ?? "A new course",
+    body: course?.summary ?? "",
+    ctaLabel: "See the course",
+    href: "",
+    courseId: course?.id ?? null,
+    offers: [],
+    priority,
+  });
+
+  return [
+    {
+      ...base,
+      id: "prm_newyear",
+      placement: "dashboard",
+      style: "campaign",
+      theme: "graphite",
+      glow: true,
+      eyebrow: `New Year ${newYear}`,
+      headline: "New year, new skill",
+      body: "Start the year with a weekend course. Every class is live, recorded, and counts towards a certificate.",
+      ctaLabel: "See the courses",
+      href: "/courses",
+      courseId: null,
+      offers: upcoming.slice(0, 3).map(({ course, startsAt }) => ({ title: course.title, note: `Starts ${startDay(startsAt)}` })),
+      priority: 90,
+      endsAt: new Date(now + 21 * DAY).toISOString(),
+    },
+    courseSlide("prm_spotlight", spotlight, "dusk", "New this month", 60),
+    courseSlide("prm_second", second, "ivory", "Seats are filling", 40),
+    {
+      ...base,
+      id: "prm_recordings",
+      placement: "courses",
+      style: "announcement",
+      theme: "terracotta",
+      glow: false,
+      eyebrow: "Good to know",
+      headline: "Missed a Saturday? Every class is recorded.",
+      body: "",
+      ctaLabel: "How it works",
+      href: "/#journey",
+      courseId: null,
+      offers: [],
+      priority: 10,
+    },
+  ];
 }

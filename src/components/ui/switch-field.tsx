@@ -19,7 +19,7 @@ export function SwitchField({ label, hint, checked, onChange, hideLabel }: Switc
         id={id}
         checked={checked}
         onCheckedChange={onChange}
-        className="h-7 w-12 shrink-0 rounded-full bg-ink/45 p-0.5 transition-colors data-[state=checked]:bg-board"
+        className="h-7 w-12 shrink-0 rounded-full bg-ink/45 p-0.5 transition-colors data-[state=checked]:bg-brand"
       >
         <Radix.Thumb className="block size-6 rounded-full bg-paper transition-transform data-[state=checked]:translate-x-5" />
       </Radix.Root>

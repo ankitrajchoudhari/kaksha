@@ -1,16 +1,83 @@
 import type { Icon } from "@phosphor-icons/react";
 import {
-  Bank, BookOpenText, CalendarDots, Certificate, ChartBar, ClipboardText, EnvelopeSimple, Gift, Handshake,
-  House, ListChecks, PlugsConnected, SlidersHorizontal, UsersThree, Wallet,
+  Bank, BookOpenText, CalendarDots, Certificate, ChalkboardTeacher, ChartBar, ClipboardText, EnvelopeSimple, GearSix, Gift,
+  Handshake, House, ListChecks, Megaphone, PlugsConnected, SealCheck, SignIn, SlidersHorizontal, SquaresFour, UserCircle, UsersThree, Wallet,
 } from "@phosphor-icons/react";
-import type { Capability } from "@/domain/permissions";
+import { can, type Capability } from "@/domain/permissions";
+import type { User } from "@/domain/types";
 
 export interface NavItem {
   href: string;
   label: string;
+  /** Shorter label for tight spaces such as the phone tab bar. */
+  short?: string;
   icon: Icon;
-  needs: Capability;
+  /** Leave out for pages anyone can open. */
+  needs?: Capability;
+  /** Only shown to people who are not logged in. */
+  guestOnly?: boolean;
 }
+
+/** Keeps the items this person may see. */
+export const visibleTo = (user: User | null | undefined, items: NavItem[]) =>
+  items.filter((item) => (item.guestOnly ? !user : !item.needs || can(user, item.needs)));
+
+/** True when `pathname` is inside the section `href` leads to. "/" only matches itself. */
+export const isInSection = (pathname: string, href: string) =>
+  href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+
+/** The header links on tablet and desktop. */
+export const MAIN_NAV: NavItem[] = [
+  { href: "/dashboard", label: "My classes", icon: SquaresFour, needs: "learn" },
+  { href: "/courses", label: "Courses", icon: BookOpenText },
+  { href: "/verify", label: "Check a certificate", short: "Verify", icon: SealCheck },
+];
+
+/** The account menu, behind the avatar. */
+export const ACCOUNT_NAV: NavItem[] = [
+  { href: "/certificates", label: "My certificates", icon: Certificate, needs: "learn" },
+  { href: "/wallet", label: "Wallet", icon: Wallet, needs: "learn" },
+  { href: "/profile", label: "Profile", icon: UserCircle, needs: "learn" },
+  { href: "/teach", label: "Teaching", icon: ChalkboardTeacher, needs: "teach" },
+  { href: "/admin", label: "Admin", icon: GearSix, needs: "view_admin" },
+];
+
+/** The bar at the bottom of phone screens: the places people go most, in thumb reach. */
+export const TAB_BAR: NavItem[] = [
+  { href: "/", label: "Home", icon: House },
+  { href: "/courses", label: "Courses", icon: BookOpenText },
+  { href: "/dashboard", label: "My classes", short: "Classes", icon: SquaresFour, needs: "learn" },
+  { href: "/wallet", label: "Wallet", icon: Wallet, needs: "learn" },
+  { href: "/verify", label: "Check a certificate", short: "Verify", icon: SealCheck, guestOnly: true },
+  { href: "/login", label: "Log in", icon: SignIn, guestOnly: true },
+];
+
+export const FOOTER_NAV: { heading: string; items: { href: string; label: string }[] }[] = [
+  {
+    heading: "Learn",
+    items: [
+      { href: "/courses", label: "All courses" },
+      { href: "/dashboard", label: "My classes" },
+      { href: "/certificates", label: "My certificates" },
+    ],
+  },
+  {
+    heading: "Kaksha",
+    items: [
+      { href: "/teach", label: "Teach a course" },
+      { href: "/verify", label: "Check a certificate" },
+      { href: "/contact", label: "Contact" },
+    ],
+  },
+  {
+    heading: "Policies",
+    items: [
+      { href: "/terms", label: "Terms" },
+      { href: "/privacy", label: "Privacy" },
+      { href: "/refunds", label: "Refunds" },
+    ],
+  },
+];
 
 export const ADMIN_NAV: { heading: string; items: NavItem[] }[] = [
   {
@@ -35,6 +102,10 @@ export const ADMIN_NAV: { heading: string; items: NavItem[] }[] = [
       { href: "/admin/partners", label: "Partner links", icon: Handshake, needs: "manage_partners" },
       { href: "/admin/free-places", label: "Free places", icon: Gift, needs: "manage_partners" },
     ],
+  },
+  {
+    heading: "Marketing",
+    items: [{ href: "/admin/promotions", label: "Promotions", icon: Megaphone, needs: "manage_promotions" }],
   },
   {
     heading: "Money",

@@ -1,41 +1,56 @@
 "use client";
 
 import Link from "next/link";
+import { FOOTER_NAV } from "@/config/navigation";
 import { useAuth, useData } from "@/data/hooks";
 import { Logo } from "./logo";
 
-const LINKS = [
-  { href: "/courses", label: "Courses" },
-  { href: "/verify", label: "Check a certificate" },
-  { href: "/teach", label: "Teach a course" },
-  { href: "/contact", label: "Contact" },
-  { href: "/terms", label: "Terms" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/refunds", label: "Refunds" },
-];
-
+/**
+ * Phone: brand, then link groups two to a row.
+ * Tablet: brand on top, three groups across.
+ * Desktop: brand on the left, groups on the right.
+ */
 export function Footer() {
   const { resetDemo } = useAuth();
   const site = useData("site.info", undefined);
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="mt-auto border-t-[10px] border-board bg-wall">
-      <div className="container-page flex flex-wrap items-start gap-x-12 gap-y-6 py-10">
-        <div>
-          <Logo />
-          <p className="mt-3 text-muted">{site.data?.organisation.contact}</p>
+    <footer className="mt-auto border-t border-chalk/10 bg-brand-deep text-chalk/75">
+      <div className="container-page grid gap-10 pb-8 pt-14 lg:grid-cols-[1.2fr_2fr] lg:gap-16">
+        <div className="max-w-sm">
+          <Logo tone="light" />
+          <p className="mt-4 leading-relaxed">Live weekend classes from people who do the work, with recordings and certificates anyone can check.</p>
+          {site.data && (
+            <a href={`mailto:${site.data.organisation.contact}`} className="mt-4 inline-block font-medium text-chalk underline decoration-chalk/25 underline-offset-4 transition-colors hover:decoration-chalk">
+              {site.data.organisation.contact}
+            </a>
+          )}
         </div>
-        <nav aria-label="Footer" className="flex max-w-xl flex-wrap gap-x-6 gap-y-2 md:ml-auto">
-          {LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className="py-1 hover:underline">
-              {link.label}
-            </Link>
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3">
+          {FOOTER_NAV.map((group) => (
+            <div key={group.heading}>
+              <p className="eyebrow text-chalk/50">{group.heading}</p>
+              <ul className="mt-3 grid gap-1">
+                {group.items.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="inline-block py-1 transition-colors hover:text-chalk">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </nav>
+      </div>
+      <div className="container-page flex flex-wrap items-center justify-between gap-3 border-t border-chalk/10 py-6 text-sm text-chalk/55">
+        <p>© {year} {site.data?.organisation.name ?? "Kaksha"}</p>
         {resetDemo && (
-          <p className="w-full border-t border-ink/15 pt-4 text-[15px] text-muted">
-            This is a demo. People, courses and payments are made up and stay in this browser.{" "}
-            <button type="button" onClick={resetDemo} className="font-semibold text-ink underline underline-offset-2">
-              Start the demo over
+          <p>
+            Demo data stays in this browser.{" "}
+            <button type="button" onClick={resetDemo} className="font-semibold text-chalk underline decoration-chalk/30 underline-offset-4 hover:decoration-chalk">
+              Start over
             </button>
           </p>
         )}

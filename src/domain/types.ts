@@ -261,3 +261,42 @@ export interface Settings {
   partnerCodeMemoryDays: number;
   meetLinkMode: "google_calendar" | "manual";
 }
+
+/** Where a promotion shows. Each place shows its live promotions as a carousel. */
+export type PromotionPlacement = "dashboard" | "courses";
+/** campaign: headline and offer boxes. course: one course, its picture and price. announcement: one line of news. */
+export type PromotionStyle = "campaign" | "course" | "announcement";
+/** A named colour scheme. The colours themselves live in config/promotions. */
+export type PromotionTheme = "graphite" | "terracotta" | "ivory" | "dusk";
+
+export interface PromotionOffer {
+  title: string;
+  note: string;
+}
+
+/** An advertisement an admin writes and schedules. Nothing about it is in the code. */
+export interface Promotion {
+  id: Id;
+  placement: PromotionPlacement;
+  style: PromotionStyle;
+  theme: PromotionTheme;
+  /** Festive bursts in the corners, for campaigns like New Year or Diwali. */
+  /** A soft light in the corners, for festivals and launches. */
+  glow: boolean;
+  eyebrow: string;
+  headline: string;
+  body: string;
+  ctaLabel: string;
+  /** Where the button goes. A course promotion links to its course when this is empty. */
+  href: string;
+  courseId: Id | null;
+  imageUrl: string | null;
+  offers: PromotionOffer[];
+  startsAt: IsoDate | null;
+  endsAt: IsoDate | null;
+  active: boolean;
+  /** Higher shows first. */
+  priority: number;
+  createdAt: IsoDate;
+  updatedAt: IsoDate;
+}

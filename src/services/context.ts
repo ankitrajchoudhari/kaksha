@@ -19,6 +19,7 @@ export interface Database {
   complimentaryGrants: T.ComplimentaryGrant[];
   emailLog: T.EmailLogEntry[];
   auditLog: T.AuditEntry[];
+  promotions: T.Promotion[];
   settings: T.Settings;
   emailTemplates: Record<T.EmailTemplateId, T.EmailTemplate>;
 }

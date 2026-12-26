@@ -66,16 +66,3 @@ const ART: Record<CategoryId, IsoBox[]> = {
 export const CourseArt = ({ category, className }: { category: CategoryId; className?: string }) => (
   <IsoArt boxes={ART[category]} className={cn("size-full", className)} />
 );
-
-export const CLASSROOM_ART: IsoBox[] = [
-  { at: [0, 0, 0], size: [7, 7, 0.3], color: "paper" },
-  { at: [0, 0, 0.3], size: [7, 0.3, 4], color: "sky" },
-  { at: [0, 0.3, 0.3], size: [0.3, 6.7, 4], color: "paper" },
-  { at: [1, 0.3, 1.6], size: [4.6, 0.12, 2], color: "board" },
-  ...[2, 4.4].flatMap((y) =>
-    [1.2, 4].flatMap((x): IsoBox[] => [
-      { at: [x, y, 0.3], size: [2, 0.7, 0.9], color: "wood" },
-      { at: [x, y + 1, 0.3], size: [2, 0.5, 0.5], color: "navy" },
-    ]),
-  ),
-];

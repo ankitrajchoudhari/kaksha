@@ -2,6 +2,7 @@
 
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
+import { BRAND } from "@/config/brand";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateRange } from "@/lib/format";
 import type { CertificateView } from "@/services/certificates";
@@ -10,7 +11,7 @@ function useQr(text: string) {
   const [svg, setSvg] = useState("");
   useEffect(() => {
     let current = true;
-    QRCode.toString(text, { type: "svg", margin: 0, color: { dark: "#17243d", light: "#ffffff" } }).then((markup) => current && setSvg(markup));
+    QRCode.toString(text, { type: "svg", margin: 0, color: { dark: BRAND.ink, light: BRAND.paper } }).then((markup) => current && setSvg(markup));
     return () => {
       current = false;
     };
@@ -24,10 +25,10 @@ export function CertificateFace({ certificate, className }: { certificate: Certi
   const revoked = certificate.status === "revoked";
   return (
     <div className={cn("@container", className)}>
-      <div className="relative flex aspect-[1.414] flex-col border-[1.2cqw] border-board bg-paper p-[5cqw] shadow-lift">
+      <div className="relative flex aspect-[1.414] flex-col border-[1.2cqw] border-brand bg-paper p-[5cqw] shadow-lift">
         <p className="text-[2.6cqw] font-bold leading-none">{certificate.organisation}</p>
         <p className="mt-[5cqw] text-[2.2cqw] leading-tight text-muted">This certifies that</p>
-        <p className="text-[6.4cqw] font-bold leading-[1.1] [font-stretch:84%]">{certificate.namePrinted}</p>
+        <p className="text-[6.4cqw] font-display font-semibold leading-[1.1] tracking-tight">{certificate.namePrinted}</p>
         <p className="mt-[1.4cqw] text-[2.2cqw] leading-tight text-muted">took part in</p>
         <p className="max-w-[80%] text-[3.7cqw] font-semibold leading-[1.15]">{certificate.courseTitle}</p>
         <p className="mt-[1.4cqw] text-[2cqw] leading-snug text-muted">

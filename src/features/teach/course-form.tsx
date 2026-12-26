@@ -169,7 +169,7 @@ function Editor({ data }: { data: EditableCourse }) {
                     <label key={person.id} className="flex items-center gap-2">
                       <input
                         type="checkbox"
-                        className="size-5 accent-board"
+                        className="size-5 accent-brand"
                         checked={content.instructorIds.includes(person.id)}
                         onChange={(event) =>
                           set({ instructorIds: event.target.checked ? [...content.instructorIds, person.id] : content.instructorIds.filter((key) => key !== person.id) })

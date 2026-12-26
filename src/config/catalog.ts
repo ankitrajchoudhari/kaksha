@@ -1,12 +1,17 @@
 import type { CategoryId, CourseStatus, Level } from "@/domain/types";
 
-export const CATEGORIES: Record<CategoryId, { label: string }> = {
-  security: { label: "Cyber security" },
-  data: { label: "Data" },
-  ai: { label: "Artificial intelligence" },
-  cloud: { label: "Cloud" },
-  finance: { label: "Finance and audit" },
-  leadership: { label: "Leadership" },
+/**
+ * Each subject has a name and one colour. The colour is used as text for the subject label
+ * and, mixed with paper, as the soft panel behind its drawing (the `tint` utility). Colours
+ * stay dark enough to read as text on white (4.5:1 or better).
+ */
+export const CATEGORIES: Record<CategoryId, { label: string; color: string }> = {
+  security: { label: "Cyber security", color: "#5b4a8b" },
+  data: { label: "Data", color: "#a2482a" },
+  ai: { label: "Artificial intelligence", color: "#2e6670" },
+  cloud: { label: "Cloud", color: "#5d6470" },
+  finance: { label: "Finance and audit", color: "#8a3757" },
+  leadership: { label: "Leadership", color: "#7a5526" },
 };
 
 export const CATEGORY_IDS = Object.keys(CATEGORIES) as CategoryId[];

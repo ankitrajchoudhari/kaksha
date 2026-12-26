@@ -18,7 +18,7 @@ import { formatDateTime } from "@/lib/format";
 import { AdminTitle } from "./admin-shell";
 
 const humanise = (id: string) => id.replaceAll("_", " ").replace(/^./, (letter) => letter.toUpperCase());
-const tabStyle = "border-b-4 border-transparent px-1 pb-2 text-lg font-semibold text-muted data-[state=active]:border-board data-[state=active]:text-ink";
+const tabStyle = "border-b-4 border-transparent px-1 pb-2 text-lg font-semibold text-muted data-[state=active]:border-brand data-[state=active]:text-ink";
 
 export function Emails() {
   const query = useData("admin.emails", undefined);
@@ -133,7 +133,7 @@ export function Integrations() {
       <ul className="border-t-2 border-ink/80">
         {INTEGRATIONS.map(({ name, purpose, icon: IntegrationIcon, keys }) => (
           <li key={name} className="grid gap-x-6 gap-y-2 border-b border-line py-5 md:grid-cols-[3rem_1fr_auto]">
-            <IntegrationIcon size={36} weight="duotone" className="text-board" />
+            <IntegrationIcon size={36} weight="light" className="text-accent" />
             <div>
               <h2 className="text-xl">{name}</h2>
               <p className="text-muted">{purpose}</p>

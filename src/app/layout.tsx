@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Toaster } from "sonner";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { TabBar } from "@/components/layout/tab-bar";
 import { env } from "@/config/env";
 import { DataProvider } from "@/data/provider";
 import "./globals.css";
@@ -14,12 +15,12 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Kaksha", type: "website", locale: "en_IN" },
 };
 
-export const viewport: Viewport = { themeColor: "#e3ecea" };
+export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN">
-      <body className="flex min-h-dvh flex-col">
+      <body className="flex min-h-dvh flex-col pb-tabbar">
         <a href="#main" className="sr-only z-50 rounded-md bg-ink px-4 py-2 text-chalk focus:not-sr-only focus:absolute focus:left-4 focus:top-4">
           Skip to content
         </a>
@@ -27,7 +28,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Header />
           {children}
           <Footer />
-          <Toaster position="bottom-center" toastOptions={{ className: "!font-sans !text-base !rounded-md !bg-ink !text-chalk !border-0" }} />
+          <TabBar />
+          <Toaster
+            position="bottom-center"
+            offset={24}
+            mobileOffset={{ bottom: "calc(5rem + env(safe-area-inset-bottom))" }}
+            toastOptions={{ className: "!font-sans !text-[15px] !rounded-xl !bg-ink !text-chalk !border-0 !shadow-lift" }}
+          />
         </DataProvider>
       </body>
     </html>

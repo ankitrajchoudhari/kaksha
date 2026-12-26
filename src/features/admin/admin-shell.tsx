@@ -3,32 +3,31 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { ADMIN_NAV } from "@/config/navigation";
+import { ADMIN_NAV, visibleTo } from "@/config/navigation";
 import { useMe } from "@/data/hooks";
-import { can } from "@/domain/permissions";
 import { cn } from "@/lib/cn";
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const user = useMe().data?.user;
   const isCurrent = (href: string) => (href === "/admin" ? pathname === href : pathname.startsWith(href));
-  const groups = ADMIN_NAV.map((group) => ({ ...group, items: group.items.filter((item) => can(user, item.needs)) })).filter((group) => group.items.length);
+  const groups = ADMIN_NAV.map((group) => ({ ...group, items: visibleTo(user, group.items) })).filter((group) => group.items.length);
 
   return (
     <div className="grid flex-1 lg:grid-cols-[16.5rem_minmax(0,1fr)] [&~footer]:mt-0">
-      <nav aria-label="Admin" className="border-line bg-wall/70 max-lg:overflow-x-auto max-lg:border-b lg:border-r">
-        <div className="flex gap-1 p-2 lg:sticky lg:top-17 lg:grid lg:max-h-[calc(100dvh-4.25rem)] lg:gap-4 lg:overflow-y-auto lg:p-4">
+      <nav aria-label="Admin" className="no-scrollbar border-line bg-canvas max-lg:sticky max-lg:top-16 max-lg:z-20 max-lg:overflow-x-auto max-lg:border-b max-lg:bg-paper/90 max-lg:backdrop-blur-xl lg:border-r">
+        <div className="flex gap-1 p-2 lg:sticky lg:top-18 lg:grid lg:max-h-[calc(100dvh-4.5rem)] lg:gap-4 lg:overflow-y-auto lg:p-4">
           {groups.map((group) => (
             <div key={group.heading} className="max-lg:contents">
-              <p className="px-3 pb-1 text-[15px] text-muted max-lg:hidden">{group.heading}</p>
+              <p className="eyebrow px-3 pb-1.5 text-muted/80 max-lg:hidden">{group.heading}</p>
               {group.items.map(({ href, label, icon: ItemIcon }) => (
                 <Link
                   key={href}
                   href={href}
                   aria-current={isCurrent(href) ? "page" : undefined}
-                  className={cn("flex h-10 items-center gap-2.5 whitespace-nowrap rounded-md px-3 font-medium hover:bg-ink/6", isCurrent(href) && "bg-board text-chalk hover:bg-board")}
+                  className={cn("flex h-10 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 text-[15px] font-medium text-muted transition-colors hover:bg-ink/5 hover:text-ink", isCurrent(href) && "bg-brand text-chalk shadow-glow hover:bg-brand hover:text-chalk")}
                 >
-                  <ItemIcon size={20} weight="duotone" /> {label}
+                  <ItemIcon size={20} weight="light" /> {label}
                 </Link>
               ))}
             </div>
@@ -45,7 +44,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 export const AdminTitle = ({ children, intro, action }: { children: ReactNode; intro?: ReactNode; action?: ReactNode }) => (
   <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
     <div>
-      <h1 className="text-4xl">{children}</h1>
+      <h1 className="text-[1.75rem] md:text-[2.1rem]">{children}</h1>
       {intro && <p className="mt-2 max-w-2xl text-muted">{intro}</p>}
     </div>
     {action}

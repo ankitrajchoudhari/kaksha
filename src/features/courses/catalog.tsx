@@ -6,15 +6,18 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
-import { Empty, Load, Skeleton } from "@/components/ui/states";
+import { Empty, Load } from "@/components/ui/states";
 import { CATEGORIES, CATEGORY_IDS } from "@/config/catalog";
 import { useDataClient } from "@/data/provider";
 import type { CategoryId } from "@/domain/types";
 import { formatMonth, plural } from "@/lib/format";
 import { NO_FILTERS, type CatalogFilters } from "@/services/catalog-filters";
-import { CourseRow } from "./course-row";
+import { CourseCard, CourseGridSkeleton } from "./course-card";
 
 const PRICE_STEPS = [200, 300, 400];
+
+/** One card per row on phones, two on tablets, three on desktops. */
+const GRID = "grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3";
 
 const fromUrl = (params: URLSearchParams): CatalogFilters => ({
   search: params.get("search") ?? "",
@@ -50,12 +53,12 @@ export function Catalog() {
 
   return (
     <>
-      <form role="search" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]" onSubmit={(event) => event.preventDefault()}>
+      <form role="search" className="surface grid gap-4 p-4 sm:grid-cols-2 md:p-5 lg:grid-cols-[2fr_1fr_1fr_1fr]" onSubmit={(event) => event.preventDefault()}>
         <Field label="Search">
           {(field) => (
             <div className="relative">
-              <MagnifyingGlass size={20} className="absolute left-3 top-3 text-muted" />
-              <Input {...field} type="search" className="pl-10" placeholder="Topic or instructor" value={filters.search} onChange={(event) => set({ search: event.target.value })} />
+              <MagnifyingGlass size={20} className="pointer-events-none absolute left-3.5 top-3 text-muted" />
+              <Input {...field} type="search" className="pl-11" placeholder="Topic or instructor" value={filters.search} onChange={(event) => set({ search: event.target.value })} />
             </div>
           )}
         </Field>
@@ -97,7 +100,7 @@ export function Catalog() {
         </Field>
       </form>
       <div className="mt-8">
-        <Load query={query} skeleton={<Skeleton className="h-150" />}>
+        <Load query={query} skeleton={<CourseGridSkeleton className={GRID} />}>
           {({ courses }) =>
             courses.length === 0 ? (
               <Empty title="No courses match" action={<Button onClick={() => setFilters(NO_FILTERS)}>Clear filters</Button>}>
@@ -105,12 +108,21 @@ export function Catalog() {
               </Empty>
             ) : (
               <>
-                <p aria-live="polite" className="border-b-2 border-ink/80 pb-2 font-semibold">
-                  {plural(courses.length, "course")}
-                </p>
-                <ul>
-                  {courses.map((course) => (
-                    <CourseRow key={course.id} course={course} />
+                <div className="mb-5 flex items-center justify-between gap-3">
+                  <p aria-live="polite" className="font-display font-semibold">
+                    {plural(courses.length, "course")}
+                  </p>
+                  {toUrl(filters) && (
+                    <button type="button" onClick={() => setFilters(NO_FILTERS)} className="text-sm font-medium text-accent underline-offset-4 hover:underline">
+                      Clear filters
+                    </button>
+                  )}
+                </div>
+                <ul className={GRID}>
+                  {courses.map((course, index) => (
+                    <li key={course.id} className="animate-rise" style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}>
+                      <CourseCard course={course} />
+                    </li>
                   ))}
                 </ul>
               </>

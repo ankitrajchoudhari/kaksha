@@ -1,8 +1,9 @@
 import type { Context, Database, Ports } from "@/services/context";
+import { PLACEMENTS } from "@/domain/promotions";
 import { commands, queries } from "@/services";
 import { runDueJobs } from "@/services/jobs";
 import type { DataClient } from "../client";
-import { createSeed } from "./seed";
+import { createSeed, seedPromotions } from "./seed";
 
 const DATABASE_KEY = "kaksha.demo.database.v1";
 const SESSION_KEY = "kaksha.demo.session";
@@ -36,6 +37,9 @@ export function createDemoClient(): DataClient {
   function load(): Database {
     const saved = localStorage.getItem(DATABASE_KEY);
     const db: Database = saved ? JSON.parse(saved) : createSeed(Date.now());
+    // Browsers that saved the demo before promotions existed, or before they moved to the
+    // dashboard, get the current sample ones.
+    if (!db.promotions || db.promotions.some((row) => !PLACEMENTS.includes(row.placement))) db.promotions = seedPromotions(db, Date.now());
     // Stands in for the background worker: catch up on anything that fell due.
     runDueJobs(contextFor(db, null));
     write(db);

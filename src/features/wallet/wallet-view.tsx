@@ -63,19 +63,21 @@ export function WalletView() {
     <Load query={wallet}>
       {({ balance, recharge: offer, transactions, invoices, organisation }) => (
         <>
-          <section className="grid items-center gap-8 rounded-lg bg-marigold-pale p-7 sm:grid-cols-[11rem_1fr_auto] sm:p-9">
-            <div className="size-40" aria-hidden>
+          <section className="relative grid items-center gap-6 overflow-hidden rounded-2xl border border-marigold/40 bg-linear-to-br from-marigold-pale via-[#fff8e6] to-marigold-pale p-6 shadow-card max-sm:justify-items-center max-sm:text-center sm:grid-cols-[9rem_1fr] sm:p-8 lg:grid-cols-[11rem_1fr_auto] lg:gap-8 lg:p-10">
+            <div aria-hidden className="absolute -right-20 -top-20 size-72 rounded-full bg-marigold/25 blur-3xl" />
+            <div className="relative size-32 lg:size-40" aria-hidden>
               <Coin3d spins={spins} />
             </div>
-            <div aria-live="polite">
-              <p className="tabular text-[clamp(4rem,10vw,6.5rem)] font-bold leading-[0.85] [font-stretch:78%]">{formatNumber(balance)}</p>
-              <p className="mt-3 text-xl">coins in your wallet</p>
+            <div aria-live="polite" className="relative">
+              <p className="eyebrow text-marigold-deep">Your balance</p>
+              <p className="tabular mt-2 font-display text-[clamp(3.25rem,8vw,5.5rem)] font-bold leading-[0.9] tracking-tight">{formatNumber(balance)}</p>
+              <p className="mt-2 text-muted md:text-lg">coins in your wallet</p>
             </div>
-            <div className="grid gap-3">
+            <div className="relative grid w-full gap-3 sm:col-span-2 sm:max-w-xs lg:col-span-1 lg:w-auto">
               <Button variant="coin" size="lg" busy={start.isPending} onClick={() => recharge(organisation.name)}>
                 Recharge {formatRupees(offer.amountInr)}
               </Button>
-              <p className="text-center">Adds {formatNumber(offer.coins)} coins</p>
+              <p className="text-center text-sm text-muted">Adds {formatNumber(offer.coins)} coins</p>
               {next && (
                 <ButtonLink href={next} variant="outline">
                   Back to the course

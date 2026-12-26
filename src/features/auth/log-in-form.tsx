@@ -6,7 +6,6 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { env } from "@/config/env";
-import { DEMO_ACCOUNTS } from "@/config/demo-accounts";
 import { useAuth } from "@/data/hooks";
 import { useDataClient } from "@/data/provider";
 import { homeFor, safeNext } from "./next-path";
@@ -66,26 +65,6 @@ export function LogInForm() {
           Create an account
         </Link>
       </p>
-      {isDemo && (
-        <div className="mt-8 border-t border-line pt-6">
-          <h2 className="text-xl">Or look around as someone</h2>
-          <ul className="mt-3 grid gap-2">
-            {DEMO_ACCOUNTS.map((account) => (
-              <li key={account.email}>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => enter({ email: account.email, password: "demo" })}
-                  className="w-full rounded-md border border-ink/25 px-4 py-2.5 text-left leading-snug hover:border-ink/60 hover:bg-wall/50"
-                >
-                  <span className="block font-semibold">{account.label}</span>
-                  <span className="text-[15px] text-muted">{account.detail}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
     </>
   );
 }

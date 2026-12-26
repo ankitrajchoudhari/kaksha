@@ -28,7 +28,7 @@ export function VerifyResult({ code }: { code: string }) {
         if (!certificate) {
           return (
             <div className="grid gap-8">
-              <Verdict icon={<XCircle size={52} weight="duotone" />} tone="text-ribbon" title="Not found">
+              <Verdict icon={<XCircle size={52} weight="light" />} tone="text-ribbon" title="Not found">
                 We have no certificate with the ID {code}. Check for a typing mistake and try again.
               </Verdict>
               <VerifyForm initial={code} />
@@ -39,11 +39,11 @@ export function VerifyResult({ code }: { code: string }) {
         return (
           <>
             {valid ? (
-              <Verdict icon={<SealCheck size={52} weight="duotone" />} tone="text-board" title="Valid">
+              <Verdict icon={<SealCheck size={52} weight="light" />} tone="text-accent" title="Valid">
                 {certificate.organisation} issued this certificate.
               </Verdict>
             ) : (
-              <Verdict icon={<SealWarning size={52} weight="duotone" />} tone="text-ribbon" title="Revoked">
+              <Verdict icon={<SealWarning size={52} weight="light" />} tone="text-ribbon" title="Revoked">
                 {certificate.organisation} withdrew this certificate
                 {certificate.revokedAt && ` on ${formatDate(certificate.revokedAt)}`}. It should not be accepted.
               </Verdict>

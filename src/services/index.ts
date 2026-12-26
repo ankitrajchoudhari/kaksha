@@ -6,6 +6,7 @@ import type { Context } from "./context";
 import * as enrollment from "./enrollment";
 import * as jobs from "./jobs";
 import * as learning from "./learning";
+import * as promotions from "./promotions";
 import * as teaching from "./teaching";
 import * as wallet from "./wallet";
 
@@ -19,6 +20,7 @@ export const queries = {
   "site.info": catalog.getSiteInfo,
   "catalog.list": catalog.listCatalog,
   "catalog.course": catalog.getCoursePage,
+  "promotion.live": promotions.listLivePromotions,
   "enrollment.quote": enrollment.getQuote,
   "wallet.summary": wallet.getWallet,
   "learning.dashboard": learning.getDashboard,
@@ -41,6 +43,7 @@ export const queries = {
   "admin.settings": admin.getSettings,
   "admin.report": admin.getReport,
   "admin.audit": admin.listAudit,
+  "admin.promotions": promotions.listPromotions,
 };
 
 export const commands = {
@@ -70,6 +73,9 @@ export const commands = {
   "admin.resendEmail": admin.resendEmail,
   "admin.saveSettings": admin.saveSettings,
   "admin.runJobs": jobs.runJobsNow,
+  "admin.savePromotion": promotions.savePromotion,
+  "admin.setPromotionActive": promotions.setPromotionActive,
+  "admin.deletePromotion": promotions.deletePromotion,
 };
 
 export type QueryName = keyof typeof queries;

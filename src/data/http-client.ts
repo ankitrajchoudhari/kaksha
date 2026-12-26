@@ -7,11 +7,14 @@ import type { DataClient } from "./client";
  * and answers { data } or { error: { code, message } }.
  */
 export function createHttpClient(baseUrl = "/api"): DataClient {
+  // A backend on another origin (an admin subdomain calling the main API) needs the
+  // session cookie sent across sites, and the server has to allow that origin.
+  const credentials: RequestCredentials = /^https?:\/\//.test(baseUrl) ? "include" : "same-origin";
   async function post(path: string, input: unknown) {
     const response = await fetch(`${baseUrl}/${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
+      credentials,
       body: JSON.stringify(input ?? {}),
     });
     const payload = await response.json().catch(() => null);

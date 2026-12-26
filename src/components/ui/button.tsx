@@ -4,17 +4,19 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 const button = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-semibold disabled:cursor-not-allowed disabled:opacity-50",
+  "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-display font-medium tracking-[-0.005em] transition-[background-color,border-color,color,box-shadow,transform] duration-150 disabled:cursor-not-allowed disabled:opacity-50 aria-busy:cursor-progress [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "key bg-board text-chalk hover:bg-[#1c5e4a]",
+        primary: "key bg-brand text-chalk hover:bg-brand-bright",
         coin: "key bg-marigold text-ink [--key-side:#b57a06] hover:bg-[#f8bf45]",
-        outline: "border border-ink/25 bg-paper text-ink hover:border-ink/60",
-        ghost: "text-ink hover:bg-ink/6",
+        outline: "border border-ink/15 bg-paper text-ink shadow-xs hover:border-ink/35 hover:bg-canvas active:scale-[0.98]",
+        ghost: "text-ink hover:bg-ink/5 active:bg-ink/10",
+        /** For dark backgrounds. */
+        light: "bg-paper text-ink shadow-card hover:bg-chalk active:scale-[0.98]",
         danger: "key bg-ribbon text-white [--key-side:#821527] hover:bg-[#cf3049]",
       },
-      size: { sm: "h-9 px-3 text-[15px]", md: "h-11 px-5", lg: "h-13 px-7 text-lg", icon: "size-10" },
+      size: { sm: "h-9 px-4 text-sm", md: "h-11 px-5 text-[15px]", lg: "h-13 px-7 text-base md:h-14 md:px-8", icon: "size-10" },
     },
     defaultVariants: { variant: "primary", size: "md" },
   },

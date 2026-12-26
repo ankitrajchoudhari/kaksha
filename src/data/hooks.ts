@@ -1,8 +1,9 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { commands, CommandName, InputOf, OutputOf, queries, QueryName } from "@/services";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useDataClient } from "./provider";
 
 interface QueryOptions {
@@ -13,12 +14,17 @@ interface QueryOptions {
 
 export function useData<N extends QueryName>(name: N, input: InputOf<(typeof queries)[N]>, options: QueryOptions = {}) {
   const client = useDataClient();
-  return useQuery<OutputOf<(typeof queries)[N]>, Error>({
+  const hydrated = useHydrated();
+  const query = useQuery<OutputOf<(typeof queries)[N]>, Error>({
     queryKey: [name, input ?? null],
     queryFn: () => client.query(name, input),
     enabled: options.enabled,
     refetchInterval: options.refreshEvery,
   });
+  // The server always renders "still loading". A part of the page that hydrates late can find
+  // the answer already in the cache, so until hydration ends it must say "loading" too, or
+  // React throws the page away and draws it again.
+  return hydrated ? query : ({ ...query, data: undefined, status: "pending", isPending: true, isLoading: true, isSuccess: false } as UseQueryResult<OutputOf<(typeof queries)[N]>, Error>);
 }
 
 interface CommandOptions<N extends CommandName> {

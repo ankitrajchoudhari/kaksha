@@ -1,5 +1,5 @@
 import { DAY, HOUR, hoursBetween, istToUtc, ms } from "./time";
-import type { Session, Settings } from "./types";
+import type { IsoDate, Session, Settings } from "./types";
 
 export interface SessionSlot {
   startsAt: string;
@@ -58,3 +58,12 @@ export const canJoin = (phase: SessionPhase) => phase === "open" || phase === "l
 
 export const nextSession = <T extends Session>(sessions: T[], now: number): T | undefined =>
   sessions.filter((session) => ms(session.endsAt) > now).sort(byStart)[0];
+
+export type CourseRun = "upcoming" | "ongoing" | "finished";
+
+/** Where a course is in its life, from its first and last class. */
+export function courseRun(startsAt: IsoDate | null, endsAt: IsoDate | null, now: number): CourseRun {
+  if (!startsAt || ms(startsAt) > now) return "upcoming";
+  if (endsAt && ms(endsAt) <= now) return "finished";
+  return "ongoing";
+}

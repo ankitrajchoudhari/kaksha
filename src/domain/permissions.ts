@@ -9,6 +9,7 @@ export type Capability =
   | "manage_partners"
   | "manage_certificates"
   | "manage_settings"
+  | "manage_promotions"
   | "view_admin"
   | "support_learners";
 
@@ -26,6 +27,7 @@ const GRANTS: Record<Role, Capability[]> = {
     "manage_partners",
     "manage_certificates",
     "manage_settings",
+    "manage_promotions",
   ],
 };
 

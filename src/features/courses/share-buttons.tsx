@@ -32,7 +32,7 @@ export function ShareButtons({ path, text, className }: { path: string; text: st
           setTimeout(() => setCopied(false), 2000);
         }}
       >
-        {copied ? <Check size={22} weight="bold" className="text-board" /> : <LinkSimple size={22} />}
+        {copied ? <Check size={22} weight="bold" className="text-accent" /> : <LinkSimple size={22} />}
       </button>
     </div>
   );

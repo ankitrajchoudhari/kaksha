@@ -1,84 +1,116 @@
 "use client";
 
-import { Check, Plus } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, Check, Plus } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Coins } from "@/components/art/coin";
 import { Coin3d } from "@/components/three/lazy";
 import { ButtonLink } from "@/components/ui/button";
+import { Reveal } from "@/components/ui/reveal";
 import { Load, Skeleton } from "@/components/ui/states";
 import { useData } from "@/data/hooks";
 import { cn } from "@/lib/cn";
-import { formatNumber, formatRupees } from "@/lib/format";
+import { formatNumber, formatRupees, plural } from "@/lib/format";
 import { NO_FILTERS } from "@/services/catalog-filters";
 
-/** Lets people spend a recharge before they pay for one. */
+/**
+ * Lets people spend a recharge before they pay for one.
+ * Phone: wallet card, then the list. Tablet: wallet card, then the list two across.
+ * Desktop: wallet card on the left stays in view while the list scrolls past.
+ */
 export function CoinPlanner() {
   const catalog = useData("catalog.list", NO_FILTERS);
   const site = useData("site.info", undefined);
   const [chosen, setChosen] = useState<string[]>([]);
+  const toggle = (id: string) => setChosen((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
 
   return (
-    <section className="bg-marigold-pale" aria-labelledby="coins">
-      <div className="container-page grid gap-12 py-16 sm:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <section className="relative overflow-hidden bg-marigold-pale" aria-labelledby="coins">
+      <div aria-hidden className="absolute -right-32 -top-32 size-[30rem] rounded-full bg-marigold/25 blur-3xl" />
+      <div className="container-page relative py-16 md:py-20 lg:py-28">
         <Load query={site} skeleton={<Skeleton className="h-60 bg-marigold/20" />}>
           {({ recharge }) => {
             const courses = catalog.data?.courses ?? [];
             const spent = courses.filter((course) => chosen.includes(course.id)).reduce((total, course) => total + course.priceCoins, 0);
             const left = recharge.coins - spent;
+            const usedShare = Math.min(100, (spent / recharge.coins) * 100);
             return (
-              <>
-                <div>
-                  <h2 id="coins">
+              <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
+                <Reveal className="lg:sticky lg:top-28 lg:self-start">
+                  <p className="eyebrow text-marigold-deep">Coin wallet</p>
+                  <h2 id="coins" className="mt-2">
                     {formatRupees(recharge.amountInr)} puts {formatNumber(recharge.coins)} coins in your wallet
                   </h2>
-                  <p className="mt-4 max-w-md text-lg">
+                  <p className="mt-4 max-w-md text-muted md:text-lg">
                     One coin is one rupee. A course takes its price from your wallet, and whatever is left stays there for the next one.
                   </p>
-                  <div className="mt-8 flex items-center gap-6">
-                    <div className="size-36 shrink-0" aria-hidden>
-                      <Coin3d spins={chosen.length} />
+
+                  <div className="mt-8 rounded-2xl border border-marigold/40 bg-paper/80 p-5 shadow-card backdrop-blur md:p-6">
+                    <div className="flex items-center gap-5 md:gap-6">
+                      <div className="size-24 shrink-0 md:size-32" aria-hidden>
+                        <Coin3d spins={chosen.length} />
+                      </div>
+                      <div aria-live="polite" className="min-w-0">
+                        <p className="text-sm font-medium text-muted">{chosen.length === 0 ? "Coins to spend" : "Coins left"}</p>
+                        <p className="tabular font-display text-5xl font-bold leading-none tracking-tight md:text-6xl">{formatNumber(left)}</p>
+                        <p className="mt-2 text-sm text-muted">
+                          {chosen.length === 0 ? "Pick courses to see what's left" : `${plural(chosen.length, "course")} picked`}
+                        </p>
+                      </div>
                     </div>
-                    <div aria-live="polite">
-                      <p className="tabular text-6xl font-bold leading-none [font-stretch:80%]">{formatNumber(left)}</p>
-                      <p className="mt-1 text-lg">{chosen.length === 0 ? "coins to spend" : "coins left"}</p>
+                    <div className="mt-5 h-2 overflow-hidden rounded-full bg-marigold/20" aria-hidden>
+                      <div className="h-full rounded-full bg-linear-to-r from-marigold to-[#eda71a] transition-[width] duration-500 ease-out" style={{ width: `${usedShare}%` }} />
+                    </div>
+                    <div className="mt-5 flex flex-wrap items-center gap-3">
+                      <ButtonLink href="/signup" variant="coin" size="lg" className="max-sm:flex-1">
+                        Create your wallet
+                      </ButtonLink>
+                      {chosen.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setChosen([])}
+                          className="inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium text-muted transition-colors hover:bg-marigold/15 hover:text-ink"
+                        >
+                          <ArrowCounterClockwise size={16} /> Reset
+                        </button>
+                      )}
                     </div>
                   </div>
-                  <ButtonLink href="/signup" variant="coin" size="lg" className="mt-8">
-                    Create your wallet
-                  </ButtonLink>
-                </div>
+                </Reveal>
+
                 <fieldset>
-                  <legend className="mb-3 text-lg font-semibold">Try it: which courses would you take?</legend>
-                  <div className="divide-y divide-marigold-deep/20 border-y border-marigold-deep/20">
-                    {courses.map((course) => {
+                  <legend className="mb-4 font-display text-lg font-semibold">Try it: which courses would you take?</legend>
+                  <div className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-1">
+                    {courses.map((course, index) => {
                       const on = chosen.includes(course.id);
                       const tooMuch = !on && course.priceCoins > left;
                       return (
-                        <label key={course.id} className={cn("flex min-h-16 cursor-pointer items-center gap-4 py-3", tooMuch && "cursor-not-allowed opacity-55")}>
-                          <input
-                            type="checkbox"
-                            className="peer sr-only"
-                            checked={on}
-                            disabled={tooMuch}
-                            onChange={() => setChosen(on ? chosen.filter((id) => id !== course.id) : [...chosen, course.id])}
-                          />
-                          <span
-                            aria-hidden
+                        <Reveal key={course.id} delay={index}>
+                          <label
                             className={cn(
-                              "grid size-9 shrink-0 place-items-center rounded-md border-2 border-marigold-deep/50 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
-                              on && "border-board bg-board text-chalk",
+                              "group flex min-h-16 cursor-pointer items-center gap-4 rounded-xl border bg-paper p-3.5 pr-4 transition-all duration-200 active:scale-[0.99]",
+                              on ? "border-brand shadow-[0_0_0_3px_rgb(26_24_29/0.1)]" : "border-marigold-deep/15 hover:border-marigold-deep/40 hover:shadow-card",
+                              tooMuch && "cursor-not-allowed opacity-50 hover:border-marigold-deep/15 hover:shadow-none active:scale-100",
                             )}
                           >
-                            {on ? <Check size={18} weight="bold" /> : <Plus size={18} weight="bold" />}
-                          </span>
-                          <span className="flex-1 font-semibold leading-tight">{course.title}</span>
-                          <Coins amount={course.priceCoins} />
-                        </label>
+                            <input type="checkbox" className="peer sr-only" checked={on} disabled={tooMuch} onChange={() => toggle(course.id)} />
+                            <span
+                              aria-hidden
+                              className={cn(
+                                "grid size-8 shrink-0 place-items-center rounded-lg border-2 transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink",
+                                on ? "border-brand bg-brand text-chalk" : "border-marigold-deep/30 text-marigold-deep group-hover:border-marigold-deep/60",
+                              )}
+                            >
+                              {on ? <Check size={16} weight="bold" /> : <Plus size={16} weight="bold" />}
+                            </span>
+                            <span className="flex-1 text-[15px] font-semibold leading-snug">{course.title}</span>
+                            <Coins amount={course.priceCoins} />
+                          </label>
+                        </Reveal>
                       );
                     })}
                   </div>
                 </fieldset>
-              </>
+              </div>
             );
           }}
         </Load>

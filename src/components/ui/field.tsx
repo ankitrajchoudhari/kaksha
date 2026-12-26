@@ -4,7 +4,7 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-md border border-ink/25 bg-paper px-3 text-ink placeholder:text-muted/70 hover:border-ink/50 focus:border-board disabled:bg-wall/50 aria-invalid:border-ribbon";
+  "w-full rounded-lg border border-ink/15 bg-paper px-3.5 text-[16px] text-ink shadow-xs outline-none transition-[border-color,box-shadow] placeholder:text-muted/60 hover:border-ink/30 focus:border-brand focus:ring-4 focus:ring-brand/12 focus-visible:outline-none disabled:bg-canvas aria-invalid:border-ribbon aria-invalid:focus:ring-ribbon/12";
 
 interface FieldProps {
   label: string;
@@ -20,12 +20,12 @@ export function Field({ label, hint, error, className, children }: FieldProps) {
   const note = error ?? hint;
   return (
     <div className={cn("grid content-start gap-1.5", className)}>
-      <label htmlFor={id} className="font-semibold leading-tight">
+      <label htmlFor={id} className="text-[15px] font-semibold leading-tight">
         {label}
       </label>
       {children({ id, "aria-describedby": note ? `${id}-note` : undefined, "aria-invalid": error ? true : undefined })}
       {note && (
-        <p id={`${id}-note`} className={cn("text-[15px] leading-snug", error ? "text-ribbon" : "text-muted")}>
+        <p id={`${id}-note`} className={cn("text-sm leading-snug", error ? "font-medium text-ribbon" : "text-muted")}>
           {note}
         </p>
       )}
@@ -42,7 +42,7 @@ export const Textarea = ({ className, ...props }: ComponentProps<"textarea">) =>
 );
 
 export const Select = ({ className, ...props }: ComponentProps<"select">) => (
-  <select className={cn(control, "h-11 pr-8", className)} {...props} />
+  <select className={cn(control, "h-11 appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%2212%22 height=%2212%22 viewBox=%220 0 12 12%22><path d=%22M2.5 4.5 6 8l3.5-3.5%22 fill=%22none%22 stroke=%22%235a6680%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>')] bg-[length:12px] bg-[position:right_0.9rem_center] bg-no-repeat pr-10", className)} {...props} />
 );
 
 type Common = Pick<FieldProps, "label" | "hint" | "error" | "className">;

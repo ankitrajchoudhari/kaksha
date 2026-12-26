@@ -1,125 +1,150 @@
 "use client";
 
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { BookOpenText, Certificate, ChalkboardTeacher, GearSix, House, List, SealCheck, SignOut, UserCircle } from "@phosphor-icons/react";
+import { CaretDown, SignOut } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
 import { Coins } from "@/components/art/coin";
 import { ButtonLink } from "@/components/ui/button";
+import { ACCOUNT_NAV, MAIN_NAV, isInSection, visibleTo } from "@/config/navigation";
 import { useAuth, useMe } from "@/data/hooks";
-import { can, type Capability } from "@/domain/permissions";
+import type { User } from "@/domain/types";
 import { cn } from "@/lib/cn";
+import { useScrolled } from "@/lib/use-scrolled";
 import { Logo } from "./logo";
 
-const MAIN: { href: string; label: string; icon: ReactNode; needs?: Capability }[] = [
-  { href: "/dashboard", label: "My classes", icon: <House size={20} weight="duotone" />, needs: "learn" },
-  { href: "/courses", label: "Courses", icon: <BookOpenText size={20} weight="duotone" /> },
-  { href: "/verify", label: "Check a certificate", icon: <SealCheck size={20} weight="duotone" /> },
-];
+const menuItem =
+  "flex h-11 items-center gap-3 rounded-md px-3 text-[15px] font-medium text-ink outline-none transition-colors data-[highlighted]:bg-wall [&>svg]:text-muted data-[highlighted]:[&>svg]:text-accent";
 
-const PERSONAL: typeof MAIN = [
-  { href: "/certificates", label: "My certificates", icon: <Certificate size={20} weight="duotone" />, needs: "learn" },
-  { href: "/profile", label: "Profile", icon: <UserCircle size={20} weight="duotone" />, needs: "learn" },
-  { href: "/teach", label: "Teaching", icon: <ChalkboardTeacher size={20} weight="duotone" />, needs: "teach" },
-  { href: "/admin", label: "Admin", icon: <GearSix size={20} weight="duotone" />, needs: "view_admin" },
-];
+const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
-const itemStyle = "flex h-11 items-center gap-3 rounded-md px-3 font-medium outline-none data-[highlighted]:bg-wall";
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
 
+/**
+ * Phone: logo, coins and the account button. The main places live in the tab bar below.
+ * Tablet: icon and short label for each main place.
+ * Desktop: full labels.
+ */
 export function Header() {
   const { data } = useMe();
-  const { logOut } = useAuth();
   const pathname = usePathname();
-  const router = useRouter();
+  const scrolled = useScrolled();
   const user = data?.user;
-  const allowed = (item: (typeof MAIN)[number]) => !item.needs || can(user, item.needs);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-paper">
-      <div className="container-page flex h-17 items-center gap-2">
-        <Logo className="mr-4" />
+    <header
+      className={cn(
+        "sticky top-0 z-30 border-b bg-paper/85 backdrop-blur-xl backdrop-saturate-150 transition-[border-color,box-shadow] duration-300",
+        scrolled ? "border-line shadow-xs" : "border-transparent",
+      )}
+    >
+      <div className="container-page flex h-16 items-center gap-2 lg:h-18">
+        <Logo className="mr-3 lg:mr-6" />
+
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-          {MAIN.filter(allowed).map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={pathname.startsWith(item.href) ? "page" : undefined}
-              className={cn("rounded-md px-3 py-2 font-medium hover:bg-wall", pathname.startsWith(item.href) && "bg-wall")}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {visibleTo(user, MAIN_NAV).map(({ href, label, short, icon: ItemIcon }) => {
+            const current = isInSection(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={current ? "page" : undefined}
+                className={cn(
+                  "relative flex h-10 items-center gap-2 rounded-full px-3.5 text-[15px] font-medium text-muted transition-colors hover:bg-wall hover:text-ink",
+                  current && "bg-wall text-ink",
+                )}
+              >
+                <ItemIcon size={18} weight={current ? "fill" : "regular"} className="lg:hidden" />
+                <span className="lg:hidden">{short ?? label}</span>
+                <span className="max-lg:hidden">{label}</span>
+              </Link>
+            );
+          })}
         </nav>
+
         <div className="ml-auto flex items-center gap-2">
-          {user && can(user, "learn") && (
-            <Link href="/wallet" aria-label={`Wallet, ${data.balance} coins`} className="rounded-md px-3 py-2 hover:bg-marigold-pale">
-              <Coins amount={data.balance} size={22} />
+          {user && data && (
+            <Link
+              href="/wallet"
+              aria-label={`Wallet, ${data.balance} coins`}
+              className="flex h-10 items-center rounded-full border border-marigold/40 bg-marigold-pale px-3 transition-colors hover:border-marigold"
+            >
+              <Coins amount={data.balance} size={20} className="text-[15px]" />
             </Link>
           )}
           {data && !user && (
             <>
-              <ButtonLink href="/login" variant="ghost" className="max-sm:hidden">
+              <ButtonLink href="/login" variant="ghost" className="max-md:hidden">
                 Log in
               </ButtonLink>
-              <ButtonLink href="/signup" className="h-10 px-4">
-                Sign up
+              <ButtonLink href="/signup" size="sm" className="h-10 px-4 md:px-5">
+                Sign up free
               </ButtonLink>
             </>
           )}
-          <Menu.Root>
-            <Menu.Trigger className={cn("grid size-10 place-items-center rounded-md hover:bg-wall", !user && "md:hidden")} aria-label="Menu">
-              {user ? (
-                <span className="grid size-9 place-items-center rounded-full bg-ink font-semibold text-chalk">{user.name[0]}</span>
-              ) : (
-                <List size={24} weight="bold" />
-              )}
-            </Menu.Trigger>
-            <Menu.Portal>
-              <Menu.Content align="end" sideOffset={10} className="z-50 w-64 rounded-lg border border-line bg-paper p-2 shadow-lift">
-                {user && (
-                  <div className="px-3 pb-2 pt-1 leading-snug">
-                    <p className="font-semibold">{user.name}</p>
-                    <p className="truncate text-[15px] text-muted">{user.email}</p>
-                  </div>
-                )}
-                {MAIN.filter(allowed).map((item) => (
-                  <Menu.Item key={item.href} asChild>
-                    <Link href={item.href} className={cn(itemStyle, "md:hidden")}>
-                      {item.icon} {item.label}
-                    </Link>
-                  </Menu.Item>
-                ))}
-                {!user && (
-                  <Menu.Item asChild>
-                    <Link href="/login" className={itemStyle}>
-                      <UserCircle size={20} weight="duotone" /> Log in
-                    </Link>
-                  </Menu.Item>
-                )}
-                {PERSONAL.filter(allowed).map((item) => (
-                  <Menu.Item key={item.href} asChild>
-                    <Link href={item.href} className={itemStyle}>
-                      {item.icon} {item.label}
-                    </Link>
-                  </Menu.Item>
-                ))}
-                {user && (
-                  <Menu.Item
-                    className={cn(itemStyle, "cursor-pointer")}
-                    onSelect={async () => {
-                      await logOut();
-                      router.push("/");
-                    }}
-                  >
-                    <SignOut size={20} weight="duotone" /> Log out
-                  </Menu.Item>
-                )}
-              </Menu.Content>
-            </Menu.Portal>
-          </Menu.Root>
+          {user && <AccountMenu user={user} />}
         </div>
       </div>
     </header>
+  );
+}
+
+function AccountMenu({ user }: { user: User }) {
+  const { logOut } = useAuth();
+  const router = useRouter();
+  return (
+    <Menu.Root>
+      <Menu.Trigger
+        aria-label={`Account menu for ${user.name}`}
+        className="group flex h-11 items-center gap-2 rounded-full p-0.5 pr-0.5 transition-colors hover:bg-wall md:pl-3.5 md:pr-2.5 data-[state=open]:bg-wall"
+      >
+        <span className="text-[15px] font-medium max-md:hidden">
+          Hi, <span className="font-semibold">{firstName(user.name)}</span>
+        </span>
+        <span className="grid size-9 ring-2 ring-paper shadow-[0_0_0_3px_var(--color-line)] place-items-center rounded-full bg-linear-to-br from-brand-bright to-brand-deep font-display text-[13px] font-semibold text-chalk">
+          {initials(user.name)}
+        </span>
+        <CaretDown size={14} weight="bold" className="text-muted transition-transform group-data-[state=open]:rotate-180 max-md:hidden" />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content
+          align="end"
+          sideOffset={10}
+          className="z-50 w-72 origin-top-right animate-fade rounded-xl border border-line bg-paper p-2 shadow-lift"
+        >
+          <div className="mb-1 flex items-center gap-3 rounded-lg bg-canvas p-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand font-display text-sm font-semibold text-chalk">
+              {initials(user.name)}
+            </span>
+            <div className="min-w-0 leading-snug">
+              <p className="truncate font-semibold">{user.name}</p>
+              <p className="truncate text-sm text-muted">{user.email}</p>
+            </div>
+          </div>
+          {visibleTo(user, ACCOUNT_NAV).map(({ href, label, icon: ItemIcon }) => (
+            <Menu.Item key={href} asChild>
+              <Link href={href} className={menuItem}>
+                <ItemIcon size={20} /> {label}
+              </Link>
+            </Menu.Item>
+          ))}
+          <Menu.Separator className="my-1.5 h-px bg-line" />
+          <Menu.Item
+            className={cn(menuItem, "cursor-pointer text-ribbon [&>svg]:text-ribbon data-[highlighted]:bg-ribbon-pale")}
+            onSelect={async () => {
+              await logOut();
+              router.push("/");
+            }}
+          >
+            <SignOut size={20} /> Log out
+          </Menu.Item>
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }

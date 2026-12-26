@@ -16,7 +16,7 @@ export function useDataClient(): DataClient {
   return client;
 }
 
-const createClient = () => (env.dataSource === "http" ? createHttpClient() : createDemoClient());
+const createClient = () => (env.dataSource === "http" ? createHttpClient(env.apiUrl) : createDemoClient());
 
 const createCache = () =>
   new QueryClient({

@@ -1,14 +1,14 @@
 import { Document, Image, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
 import QRCode from "qrcode";
+import { BRAND } from "@/config/brand";
 import { formatDate, formatDateRange } from "@/lib/format";
 import type { CertificateView } from "@/services/certificates";
 
-const GREEN = "#17513f";
-const MUTED = "#55617a";
+const MUTED = BRAND.muted;
 
 const styles = StyleSheet.create({
-  page: { padding: 26, fontFamily: "Helvetica", color: "#17243d" },
-  frame: { flex: 1, borderWidth: 9, borderColor: GREEN, padding: 38 },
+  page: { padding: 26, fontFamily: "Helvetica", color: BRAND.ink },
+  frame: { flex: 1, borderWidth: 9, borderColor: BRAND.graphite, padding: 38 },
   organisation: { fontSize: 19, fontFamily: "Helvetica-Bold" },
   small: { fontSize: 14, color: MUTED },
   name: { fontSize: 42, fontFamily: "Helvetica-Bold", marginTop: 6, marginBottom: 12 },

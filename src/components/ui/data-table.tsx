@@ -38,17 +38,17 @@ export function DataTable<Row>({ caption, rows, columns, rowKey, empty, exportAs
     downloadText(toCsv(rows, exportable), `${exportAs}.csv`);
   }
 
-  if (rows.length === 0) return <p className="rounded-lg bg-wall/60 p-6 text-muted">{empty}</p>;
+  if (rows.length === 0) return <p className="rounded-xl border border-dashed border-wall-deep bg-canvas p-6 text-muted">{empty}</p>;
 
   return (
     <div>
-      <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={caption}>
+      <div className="relative overflow-x-auto rounded-xl border border-line bg-paper shadow-xs" tabIndex={0} role="region" aria-label={caption}>
         <table className="w-full border-collapse text-left text-base">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b-2 border-ink/80">
+            <tr className="border-b border-line bg-canvas">
               {columns.map((column) => (
-                <th key={column.header} scope="col" className={cn("whitespace-nowrap px-3 py-2 font-semibold first:pl-0", column.numeric && "text-right")}>
+                <th key={column.header} scope="col" className={cn("eyebrow whitespace-nowrap px-4 py-3 text-muted", column.numeric && "text-right")}>
                   {column.header}
                 </th>
               ))}
@@ -56,9 +56,9 @@ export function DataTable<Row>({ caption, rows, columns, rowKey, empty, exportAs
           </thead>
           <tbody>
             {visible.map((row) => (
-              <tr key={rowKey(row)} className="border-b border-line align-top">
+              <tr key={rowKey(row)} className="border-b border-line align-top transition-colors last:border-b-0 hover:bg-canvas/70">
                 {columns.map((column) => (
-                  <td key={column.header} className={cn("px-3 py-3 leading-snug first:pl-0", column.numeric && "tabular whitespace-nowrap text-right")}>
+                  <td key={column.header} className={cn("px-4 py-3.5 leading-snug", column.numeric && "tabular whitespace-nowrap text-right")}>
                     {column.cell(row)}
                   </td>
                 ))}

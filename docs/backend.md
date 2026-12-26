@@ -16,6 +16,17 @@ The screens are finished. They talk to a `DataClient` (`src/data/client.ts`). Se
 
 Answer with `{ "data": ... }` or `{ "error": { "code", "message" } }`.
 
+### Promotions
+
+Banners on the home and courses pages come from `promotion.live` (open to everyone, `{ placement }`). The admin screen uses `admin.promotions`, `admin.savePromotion`, `admin.setPromotionActive` and `admin.deletePromotion`, which need the `manage_promotions` capability. The rules for a valid promotion are in `src/domain/promotions.ts`; run `promotionProblems` on the server too.
+
+### Admin on its own subdomain
+
+Set `NEXT_PUBLIC_API_URL` to the API's full address (for example `https://api.example.com`). The browser then sends the session cookie with every request (`credentials: "include"`), so the API must:
+
+- answer CORS with the exact origin of each site (never `*`) and `Access-Control-Allow-Credentials: true`;
+- set the session cookie with `Domain=.example.com; Secure; SameSite=Lax`, so the main site and the admin subdomain share one sign-in.
+
 ## What must change on the server
 
 The services take a `Context` whose `db` is a set of in-memory tables. That suits the demo and the tests. On the server, replace those reads and writes with Prisma queries and keep the rules in `src/domain` as they are. The unit tests describe the behaviour to preserve.

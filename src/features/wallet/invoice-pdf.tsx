@@ -1,4 +1,5 @@
 import { Document, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { BRAND } from "@/config/brand";
 import { formatDate, formatNumber } from "@/lib/format";
 import type { InvoiceView } from "@/services/wallet";
 
@@ -9,13 +10,13 @@ export interface Organisation {
 }
 
 const styles = StyleSheet.create({
-  page: { padding: 52, fontFamily: "Helvetica", fontSize: 11, color: "#17243d", lineHeight: 1.5 },
+  page: { padding: 52, fontFamily: "Helvetica", fontSize: 11, color: BRAND.ink, lineHeight: 1.5 },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 24 },
   bold: { fontFamily: "Helvetica-Bold" },
   title: { fontSize: 26, fontFamily: "Helvetica-Bold", lineHeight: 1.2 },
-  muted: { color: "#55617a" },
-  line: { borderBottomWidth: 1, borderColor: "#d5dfdc", paddingVertical: 10 },
-  head: { borderBottomWidth: 1.5, borderColor: "#17243d", paddingVertical: 6 },
+  muted: { color: BRAND.muted },
+  line: { borderBottomWidth: 1, borderColor: BRAND.line, paddingVertical: 10 },
+  head: { borderBottomWidth: 1.5, borderColor: BRAND.ink, paddingVertical: 6 },
 });
 
 /** Helvetica has no rupee sign, so the PDF writes Rs. */

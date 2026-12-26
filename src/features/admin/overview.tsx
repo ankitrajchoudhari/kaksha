@@ -86,7 +86,7 @@ export function Overview() {
                         <span className="tabular font-semibold">{formatNumber(course.total)}</span>
                       </div>
                       <div className="mt-1 h-2.5 rounded-[2px] bg-wall">
-                        <div className="h-full rounded-[2px] bg-board" style={{ width: `${(course.total / busiest) * 100}%` }} />
+                        <div className="h-full rounded-[2px] bg-brand" style={{ width: `${(course.total / busiest) * 100}%` }} />
                       </div>
                     </li>
                   ))}

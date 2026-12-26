@@ -9,10 +9,10 @@ export function AttendanceBar({ progress }: { progress: Participation }) {
     <div>
       <div className="flex gap-1" role="img" aria-label={`Joined ${attended} of ${total} classes`}>
         {Array.from({ length: total }, (_, i) => (
-          <span key={i} className={cn("h-2.5 flex-1 rounded-[2px]", i < attended ? "bg-board" : "bg-ink/15")} />
+          <span key={i} className={cn("h-2 flex-1 rounded-full transition-colors", i < attended ? "bg-brand" : "bg-ink/10")} />
         ))}
       </div>
-      <p className="mt-2 leading-snug">
+      <p className="mt-2 text-sm leading-snug text-muted">
         Joined {attended} of {total}.{" "}
         {qualifies ? "That's enough for the certificate." : `Join ${plural(stillNeeded, "more class", "more classes")} for the certificate.`}
       </p>

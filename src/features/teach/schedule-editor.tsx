@@ -54,7 +54,7 @@ export function ScheduleEditor({ startDate, endDate, modules, sessions, onDatesC
       </div>
       <div className="flex flex-wrap items-center gap-4">
         <Button variant="outline" disabled={!canFill} onClick={fillWeekends}>
-          <MagicWand size={18} weight="duotone" /> {sessions.length ? "Replace with every weekend" : "Add every Saturday and Sunday"}
+          <MagicWand size={18} weight="light" /> {sessions.length ? "Replace with every weekend" : "Add every Saturday and Sunday"}
         </Button>
         {sessions.length > 0 && (
           <span className="text-muted">
