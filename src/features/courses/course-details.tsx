@@ -167,6 +167,8 @@ function EnrollBox({ course, memoryDays }: { course: CoursePage; memoryDays: num
   const full = course.seatsLeft === 0;
 
   function start() {
+    // Until we know who this is, don't send a signed-in person to the login page.
+    if (me.data === undefined) return;
     if (signedIn) setOpen(true);
     else router.push(`/login?next=${encodeURIComponent(pathname)}`);
   }

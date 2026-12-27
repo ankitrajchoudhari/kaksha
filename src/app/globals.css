@@ -81,8 +81,9 @@
     to { transform: none; }
   }
   @keyframes pop {
-    from { opacity: 0; transform: translate(-50%, -48%) scale(0.96); }
-    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    /* No centring here: the dialog's own translate classes do that, and the two would add up. */
+    from { opacity: 0; transform: translateY(2%) scale(0.96); }
+    to { opacity: 1; transform: none; }
   }
   @keyframes float {
     0%, 100% { transform: translateY(0); }
@@ -256,6 +257,16 @@
   @media (width >= 48rem) {
     padding-bottom: 0;
   }
+}
+
+/*
+ * Set by <ShowFor> while the session is loading, and on /login and /signup. Each version stays
+ * hidden until <html data-session> says it is the right one, so a signed-in person never sees
+ * "Log in" or "Sign up" first, and a guest never sees a signed-in header first.
+ */
+html:not([data-session="guest"]) [data-show="guest"],
+html:not([data-session="member"]) [data-show="member"] {
+  display: none !important;
 }
 
 /* Set by <Reveal>: hidden until it scrolls into view. */

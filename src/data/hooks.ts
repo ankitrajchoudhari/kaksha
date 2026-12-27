@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import type { commands, CommandName, InputOf, OutputOf, queries, QueryName } from "@/services";
 import { useHydrated } from "@/lib/use-hydrated";
 import { useDataClient } from "./provider";
+import { sessionState, writeSessionHint } from "./session";
 
 interface QueryOptions {
   enabled?: boolean;
@@ -52,16 +53,25 @@ export function useCommand<N extends CommandName>(name: N, options: CommandOptio
 
 export const useMe = () => useData("account.me", undefined);
 
+/** Whether someone is signed in: "loading" until the answer is known, then "guest" or "member". */
+export function useSession() {
+  const me = useMe();
+  return { state: sessionState(me.data), me };
+}
+
 export function useAuth() {
   const client = useDataClient();
   const cache = useQueryClient();
   return {
     logIn: async (credentials: { email: string; password: string }) => {
       await client.logIn(credentials);
+      // Set before the cache empties, so the header never shows guest links in between.
+      writeSessionHint("member");
       await cache.resetQueries();
     },
     logOut: async () => {
       await client.logOut();
+      writeSessionHint("guest");
       await cache.resetQueries();
     },
     resetDemo: client.reset

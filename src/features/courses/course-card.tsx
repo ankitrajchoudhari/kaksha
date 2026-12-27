@@ -9,7 +9,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/states";
 import { Tag } from "@/components/ui/tag";
 import { CATEGORIES } from "@/config/catalog";
-import { courseRun, type CourseRun } from "@/domain/schedule";
+import { classStatus, courseRun, type CourseRun } from "@/domain/schedule";
 import { cn } from "@/lib/cn";
 import { formatDayMonth, formatTime, plural } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
@@ -18,11 +18,12 @@ import type { CourseSummary } from "@/services/catalog";
 const FEW_SEATS = 10;
 
 /** The small badge on the picture: the most urgent thing about the course, if anything. */
-function badgeFor(course: CourseSummary, run: CourseRun) {
+function badgeFor(course: CourseSummary, now: number) {
   if (course.enrolled) return { tone: "good" as const, text: "You're enrolled" };
   if (course.seatsLeft === 0) return { tone: "bad" as const, text: "Full" };
   if (course.seatsLeft !== null && course.seatsLeft <= FEW_SEATS) return { tone: "warn" as const, text: `${plural(course.seatsLeft, "seat")} left` };
-  if (run === "ongoing") return { tone: "live" as const, text: "On now" };
+  // Only while a class is really on, not on the days between a course's classes.
+  if (classStatus(course, now) === "live") return { tone: "live" as const, text: "On now" };
   return null;
 }
 
@@ -49,7 +50,7 @@ function RunLine({ course, run }: { course: CourseSummary; run: CourseRun }) {
 export function CourseCard({ course, className }: { course: CourseSummary; className?: string }) {
   const now = useNow();
   const run = courseRun(course.startsAt, course.endsAt, now ?? 0);
-  const badge = now === null ? null : badgeFor(course, run);
+  const badge = now === null ? null : badgeFor(course, now);
   const { label, color } = CATEGORIES[course.category];
   const href = `/courses/${course.slug}`;
 

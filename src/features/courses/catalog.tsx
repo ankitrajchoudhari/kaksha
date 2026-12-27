@@ -1,7 +1,7 @@
 "use client";
 
 import { MagnifyingGlass } from "@phosphor-icons/react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -13,11 +13,10 @@ import type { CategoryId } from "@/domain/types";
 import { formatMonth, plural } from "@/lib/format";
 import { NO_FILTERS, type CatalogFilters } from "@/services/catalog-filters";
 import { CourseCard, CourseGridSkeleton } from "./course-card";
+import { CATALOG_GRID, skeletonCount } from "./skeleton-count";
 
 const PRICE_STEPS = [200, 300, 400];
 
-/** One card per row on phones, two on tablets, three on desktops. */
-const GRID = "grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-3";
 
 const fromUrl = (params: URLSearchParams): CatalogFilters => ({
   search: params.get("search") ?? "",
@@ -39,6 +38,9 @@ export function Catalog() {
   const [filters, setFilters] = useState(fromUrl(useSearchParams()));
   const applied = useDeferredValue(filters);
   const client = useDataClient();
+  const cache = useQueryClient();
+  // The home page usually loaded the full list already, so we know how many cards to draw.
+  const known = cache.getQueryData<{ courses: unknown[] }>(["catalog.list", NO_FILTERS])?.courses.length;
   const query = useQuery({
     queryKey: ["catalog.list", applied],
     queryFn: () => client.query("catalog.list", applied),
@@ -46,7 +48,11 @@ export function Catalog() {
   });
 
   useEffect(() => {
-    router.replace(`${pathname}?${toUrl(applied)}`, { scroll: false });
+    // Only when the filters really changed: on first load the address already matches, and a
+    // needless replace makes the router ask the server for the page again.
+    const wanted = toUrl(applied);
+    if (new URLSearchParams(window.location.search).toString() === wanted) return;
+    router.replace(wanted ? `${pathname}?${wanted}` : pathname, { scroll: false });
   }, [applied, pathname, router]);
 
   const set = (change: Partial<CatalogFilters>) => setFilters((current) => ({ ...current, ...change }));
@@ -100,7 +106,7 @@ export function Catalog() {
         </Field>
       </form>
       <div className="mt-8">
-        <Load query={query} skeleton={<CourseGridSkeleton className={GRID} />}>
+        <Load query={query} skeleton={<CourseGridSkeleton count={skeletonCount(known)} className={CATALOG_GRID} />}>
           {({ courses }) =>
             courses.length === 0 ? (
               <Empty title="No courses match" action={<Button onClick={() => setFilters(NO_FILTERS)}>Clear filters</Button>}>
@@ -118,7 +124,7 @@ export function Catalog() {
                     </button>
                   )}
                 </div>
-                <ul className={GRID}>
+                <ul className={CATALOG_GRID}>
                   {courses.map((course, index) => (
                     <li key={course.id} className="animate-rise" style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}>
                       <CourseCard course={course} />

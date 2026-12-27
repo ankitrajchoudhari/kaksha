@@ -67,3 +67,20 @@ export function courseRun(startsAt: IsoDate | null, endsAt: IsoDate | null, now:
   if (endsAt && ms(endsAt) <= now) return "finished";
   return "ongoing";
 }
+
+/**
+ * live: a class is on right now. between: the course has begun and its next class is still to
+ * come. upcoming: it hasn't started. finished: every class has ended. "On now" means live only.
+ */
+export type ClassStatus = "live" | "between" | "upcoming" | "finished";
+
+/** From the course's first class and its current one (the class on now, or else the next). */
+export function classStatus(
+  course: { startsAt: IsoDate | null; currentStartsAt: IsoDate | null; currentEndsAt: IsoDate | null },
+  now: number,
+): ClassStatus {
+  const started = course.startsAt !== null && ms(course.startsAt) <= now;
+  if (!course.currentStartsAt || !course.currentEndsAt) return started ? "finished" : "upcoming";
+  if (ms(course.currentStartsAt) <= now && now < ms(course.currentEndsAt)) return "live";
+  return started ? "between" : "upcoming";
+}

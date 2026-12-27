@@ -6,12 +6,15 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Coins } from "@/components/art/coin";
 import { ButtonLink } from "@/components/ui/button";
-import { ACCOUNT_NAV, MAIN_NAV, isInSection, visibleTo } from "@/config/navigation";
-import { useAuth, useMe } from "@/data/hooks";
+import { Skeleton } from "@/components/ui/states";
+import { ACCOUNT_NAV, MAIN_NAV, isInSection, marksWhileLoading, visibleTo } from "@/config/navigation";
+import { useAuth, useSession } from "@/data/hooks";
+import { logoTarget } from "@/data/session";
 import type { User } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { useScrolled } from "@/lib/use-scrolled";
 import { Logo } from "./logo";
+import { ShowFor } from "./session";
 
 const menuItem =
   "flex h-11 items-center gap-3 rounded-md px-3 text-[15px] font-medium text-ink outline-none transition-colors data-[highlighted]:bg-wall [&>svg]:text-muted data-[highlighted]:[&>svg]:text-accent";
@@ -31,10 +34,13 @@ const initials = (name: string) =>
  * Desktop: full labels.
  */
 export function Header() {
-  const { data } = useMe();
+  const { state, me } = useSession();
+  const { data } = me;
   const pathname = usePathname();
   const scrolled = useScrolled();
   const user = data?.user;
+  // Until the session is known, draw every link marked with who it is for, and let the hint pick.
+  const links = state === "loading" ? marksWhileLoading(MAIN_NAV) : visibleTo(user, MAIN_NAV).map((item) => ({ item, show: undefined }));
 
   return (
     <header
@@ -44,18 +50,19 @@ export function Header() {
       )}
     >
       <div className="container-page flex h-16 items-center gap-2 lg:h-18">
-        <Logo className="mr-3 lg:mr-6" />
+        <Logo className="mr-3 lg:mr-6" {...logoTarget(state, user?.roles)} />
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-          {visibleTo(user, MAIN_NAV).map(({ href, label, short, icon: ItemIcon }) => {
+          {links.map(({ item: { href, label, short, icon: ItemIcon }, show }) => {
             const current = isInSection(pathname, href);
             return (
               <Link
                 key={href}
                 href={href}
+                data-show={show}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "relative flex h-10 items-center gap-2 rounded-full px-3.5 text-[15px] font-medium text-muted transition-colors hover:bg-wall hover:text-ink",
+                  "relative flex h-10 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[15px] font-medium text-muted transition-colors hover:bg-wall hover:text-ink",
                   current && "bg-wall text-ink",
                 )}
               >
@@ -77,15 +84,22 @@ export function Header() {
               <Coins amount={data.balance} size={20} className="text-[15px]" />
             </Link>
           )}
-          {data && !user && (
-            <>
+          {state !== "member" && (
+            <ShowFor when="guest">
               <ButtonLink href="/login" variant="ghost" className="max-md:hidden">
                 Log in
               </ButtonLink>
               <ButtonLink href="/signup" size="sm" className="h-10 px-4 md:px-5">
                 Sign up free
               </ButtonLink>
-            </>
+            </ShowFor>
+          )}
+          {state === "loading" && (
+            <ShowFor when="member">
+              {/* The same size as the coins and the account button, so nothing moves when they arrive. */}
+              <Skeleton className="h-10 w-20 rounded-full" />
+              <Skeleton className="size-11 rounded-full md:w-32" />
+            </ShowFor>
           )}
           {user && <AccountMenu user={user} />}
         </div>
@@ -98,12 +112,14 @@ function AccountMenu({ user }: { user: User }) {
   const { logOut } = useAuth();
   const router = useRouter();
   return (
-    <Menu.Root>
+    // Not modal: a modal menu locks the page's scrolling, which hides the scrollbar, shifts the page
+    // sideways and can unstick the header. Outside clicks and Escape still close it.
+    <Menu.Root modal={false}>
       <Menu.Trigger
         aria-label={`Account menu for ${user.name}`}
         className="group flex h-11 items-center gap-2 rounded-full p-0.5 pr-0.5 transition-colors hover:bg-wall md:pl-3.5 md:pr-2.5 data-[state=open]:bg-wall"
       >
-        <span className="text-[15px] font-medium max-md:hidden">
+        <span className="whitespace-nowrap text-[15px] font-medium max-md:hidden">
           Hi, <span className="font-semibold">{firstName(user.name)}</span>
         </span>
         <span className="grid size-9 ring-2 ring-paper shadow-[0_0_0_3px_var(--color-line)] place-items-center rounded-full bg-linear-to-br from-brand-bright to-brand-deep font-display text-[13px] font-semibold text-chalk">

@@ -22,19 +22,27 @@ export interface NavItem {
 export const visibleTo = (user: User | null | undefined, items: NavItem[]) =>
   items.filter((item) => (item.guestOnly ? !user : !item.needs || can(user, item.needs)));
 
+/**
+ * The links to draw before we know who is signed in. Each one says who it is for, and CSS shows
+ * it only when the session hint matches. Once the session is known, use visibleTo instead.
+ */
+export const marksWhileLoading = (items: NavItem[]) =>
+  items.map((item) => ({ item, show: item.guestOnly ? ("guest" as const) : item.needs ? ("member" as const) : undefined }));
+
 /** True when `pathname` is inside the section `href` leads to. "/" only matches itself. */
 export const isInSection = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
 /** The header links on tablet and desktop. */
 export const MAIN_NAV: NavItem[] = [
-  { href: "/dashboard", label: "My classes", icon: SquaresFour, needs: "learn" },
+  { href: "/dashboard", label: "My classes", short: "Classes", icon: SquaresFour, needs: "learn" },
   { href: "/courses", label: "Courses", icon: BookOpenText },
   { href: "/verify", label: "Check a certificate", short: "Verify", icon: SealCheck },
 ];
 
 /** The account menu, behind the avatar. */
 export const ACCOUNT_NAV: NavItem[] = [
+  { href: "/dashboard", label: "My classes", icon: SquaresFour, needs: "learn" },
   { href: "/certificates", label: "My certificates", icon: Certificate, needs: "learn" },
   { href: "/wallet", label: "Wallet", icon: Wallet, needs: "learn" },
   { href: "/profile", label: "Profile", icon: UserCircle, needs: "learn" },
@@ -125,3 +133,10 @@ export const ADMIN_NAV: { heading: string; items: NavItem[] }[] = [
     ],
   },
 ];
+
+/**
+ * Whether the admin pages get their sidebar. While we don't know who is signed in, keep its
+ * place, since staff are nearly everyone who opens /admin. Someone with no admin links gets
+ * none, so the "no access" card sits in the middle of the page.
+ */
+export const showAdminSidebar = (sessionKnown: boolean, linkCount: number) => !sessionKnown || linkCount > 0;

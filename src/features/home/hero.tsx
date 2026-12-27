@@ -3,9 +3,13 @@
 import { ArrowRight } from "@phosphor-icons/react";
 import Image from "next/image";
 import Link from "next/link";
+import { ShowFor } from "@/components/layout/session";
 import { ButtonLink } from "@/components/ui/button";
 import { Tilt } from "@/components/ui/tilt";
-import { useData } from "@/data/hooks";
+import { Skeleton } from "@/components/ui/states";
+import { useData, useSession } from "@/data/hooks";
+import { memberHome } from "@/features/auth/next-path";
+import { heroHighlights } from "./highlights";
 import { formatWeekday } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { NO_FILTERS } from "@/services/catalog-filters";
@@ -21,16 +25,11 @@ function useNextCourse() {
   return { next, courseCount: courses.length, loaded: catalog.data !== undefined };
 }
 
-/** The three numbers under the buttons. Every one comes from settings or the catalogue. */
 function useHighlights() {
   const site = useData("site.info", undefined).data;
   const { courseCount } = useNextCourse();
   if (!site) return [];
-  return [
-    { value: String(courseCount).padStart(2, "0"), label: courseCount === 1 ? "Live course on the timetable" : "Live courses on the timetable" },
-    { value: String(site.recordingDays), label: "Days to rewatch every class" },
-    { value: `${site.thresholdPercent}%`, label: "Attendance earns a certificate" },
-  ];
+  return heroHighlights(courseCount, site);
 }
 
 /**
@@ -41,6 +40,7 @@ function useHighlights() {
 export function Hero() {
   const { next, loaded } = useNextCourse();
   const highlights = useHighlights();
+  const session = useSession();
 
   return (
     <section className="relative overflow-hidden bg-canvas">
@@ -84,9 +84,21 @@ export function Hero() {
             <ButtonLink href="/courses" size="lg">
               Browse courses <ArrowRight size={18} weight="bold" />
             </ButtonLink>
-            <ButtonLink href="/signup" size="lg" variant="outline">
-              Create a free account
-            </ButtonLink>
+            <ShowFor when="guest">
+              <ButtonLink href="/signup" size="lg" variant="outline">
+                Create a free account
+              </ButtonLink>
+            </ShowFor>
+            {session.state === "member" && session.me.data?.user ? (
+              <ButtonLink href={memberHome(session.me.data.user.roles).href} size="lg" variant="outline">
+                {memberHome(session.me.data.user.roles).label}
+              </ButtonLink>
+            ) : (
+              <ShowFor when="member">
+                {/* Its label depends on the person's role, so hold its place until we know it. */}
+                <Skeleton className="h-12 w-48 rounded-full" />
+              </ShowFor>
+            )}
           </div>
 
           {highlights.length > 0 && (

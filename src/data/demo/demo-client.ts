@@ -3,10 +3,11 @@ import { PLACEMENTS } from "@/domain/promotions";
 import { commands, queries } from "@/services";
 import { runDueJobs } from "@/services/jobs";
 import type { DataClient } from "../client";
+import { DEMO_SESSION_KEY } from "../session";
 import { createSeed, seedPromotions } from "./seed";
 
 const DATABASE_KEY = "kaksha.demo.database.v1";
-const SESSION_KEY = "kaksha.demo.session";
+const SESSION_KEY = DEMO_SESSION_KEY;
 
 const ports: Ports = {
   // An address that can't lead into a stranger's meeting.

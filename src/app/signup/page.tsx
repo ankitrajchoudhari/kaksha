@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Sign up" };
 
 export default function SignUpPage() {
   return (
-    <AuthPage title="Create your account" intro="It's free. You only pay when you recharge your wallet.">
+    <AuthPage guestOnly title="Create your account" intro="It's free. You only pay when you recharge your wallet.">
       <Suspense>
         <SignUpForm />
       </Suspense>

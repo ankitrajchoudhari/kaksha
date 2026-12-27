@@ -11,44 +11,24 @@ import { Reveal } from "@/components/ui/reveal";
 import { Load, Skeleton } from "@/components/ui/states";
 import { CATEGORIES } from "@/config/catalog";
 import { useData } from "@/data/hooks";
-import { DAY, istDate } from "@/domain/time";
 import { cn } from "@/lib/cn";
-import { formatDayMonth, formatTime } from "@/lib/format";
+import { formatDayMonth, formatTime, formatWeekday } from "@/lib/format";
 import { NO_FILTERS } from "@/services/catalog-filters";
 import type { CourseSummary } from "@/services/catalog";
 
-const WEEKS_SHOWN = 8;
+import { barParts, layOut, type TimetableRow } from "./timetable-layout";
 
-const saturdayOf = (iso: string) => {
-  const day = Date.parse(`${istDate(iso)}T00:00:00Z`);
-  return day - ((new Date(day).getUTCDay() + 1) % 7) * DAY;
+/** No break inside a date or a time, so "am" can't end up on a line of its own. */
+const together = (text: string) => text.replace(/\s+/g, "\u00a0");
+
+/** "On now" only while a class is really on; between classes, the next one. */
+const whenLabel = ({ status, startsAt }: TimetableRow) => {
+  const time = together(formatTime(startsAt));
+  if (status === "live") return `On now, ${time}`;
+  if (status === "between") return `Next class ${together(formatWeekday(startsAt))}, ${time}`;
+  if (status === "finished") return "Finished";
+  return `Starts ${together(formatDayMonth(startsAt))}, ${time}`;
 };
-
-interface TimetableRow {
-  course: CourseSummary;
-  startsAt: string;
-  column: number;
-  span: number;
-  running: boolean;
-}
-
-/** Turns course dates into columns: one per weekend, starting with the coming one. */
-function layOut(courses: CourseSummary[], now: number) {
-  // Five days on is always inside the week of the coming (or current) weekend.
-  const first = saturdayOf(new Date(now + 5 * DAY).toISOString());
-  const weekends = Array.from({ length: WEEKS_SHOWN }, (_, i) => new Date(first + i * 7 * DAY).toISOString());
-  const rows = courses.flatMap((course): TimetableRow[] => {
-    if (!course.startsAt || !course.endsAt) return [];
-    const from = Math.round((saturdayOf(course.startsAt) - first) / (7 * DAY));
-    const to = Math.round((saturdayOf(course.endsAt) - first) / (7 * DAY));
-    if (to < 0 || from >= WEEKS_SHOWN) return [];
-    const column = Math.max(0, from);
-    return [{ course, startsAt: course.startsAt, column, span: Math.min(WEEKS_SHOWN - 1, to) - column + 1, running: from < 0 }];
-  });
-  return { weekends, rows };
-}
-
-const whenLabel = ({ running, startsAt }: TimetableRow) => (running ? "On now" : `Starts ${formatDayMonth(startsAt)}`);
 
 /** The category colour as a CSS variable, so every child can tint from it. */
 const accent = (course: CourseSummary) => ({ "--accent": CATEGORIES[course.category].color }) as CSSProperties;
@@ -164,6 +144,7 @@ function Calendar({ weekends, rows }: ReturnType<typeof layOut>) {
         <ul className="bg-[linear-gradient(to_right,transparent_calc(100%-1px),var(--color-line)_0)] bg-[length:12.5%_100%] py-2">
           {rows.map((row, index) => {
             const { course, column, span } = row;
+            const parts = barParts(span);
             return (
               <Reveal as="li" key={course.id} delay={index} className="grid grid-cols-8 px-1 py-1.5">
                 <Link
@@ -172,22 +153,20 @@ function Calendar({ weekends, rows }: ReturnType<typeof layOut>) {
                   className="tint group relative mx-1 flex min-h-22 items-center gap-3 overflow-hidden rounded-xl border border-ink/5 p-3 pl-4 pr-4 text-ink transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-lift"
                 >
                   <span aria-hidden className="absolute inset-y-2 left-0 w-1 rounded-full bg-[var(--accent)]" />
-                  <span className={cn("relative size-16 shrink-0 transition-transform duration-500 group-hover:scale-110", span === 1 && "hidden")}>
+                  <span className={cn("relative size-16 shrink-0 transition-transform duration-500 group-hover:scale-110", !parts.art && "hidden")}>
                     <CourseArt category={course.category} />
                   </span>
                   <span className="relative min-w-0 flex-1 leading-tight">
-                    <span className={cn("block font-display font-semibold leading-snug", span === 1 ? "text-[13px]" : "text-[15px]")}>{course.title}</span>
+                    <span className={cn("block font-display font-semibold leading-snug", parts.smallTitle ? "text-[13px]" : "text-[15px]")}>{course.title}</span>
                     <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-muted">
                       <Coins amount={course.priceCoins} size={15} />
                       {/* A one-weekend bar is too narrow for the date; the column header already says it. */}
-                      {span > 1 && (
-                        <span>
-                          {whenLabel(row)}, {formatTime(row.startsAt)}
-                        </span>
+                      {parts.when && (
+                        <span>{whenLabel(row)}</span>
                       )}
                     </span>
                   </span>
-                  <ArrowRight size={18} weight="bold" className={cn("relative shrink-0 text-[var(--accent)] opacity-0 transition-all group-hover:translate-x-1 group-hover:opacity-100", span === 1 && "hidden")} />
+                  <ArrowRight size={18} weight="bold" className={cn("relative shrink-0 text-[var(--accent)] opacity-0 transition-all group-hover:translate-x-1 group-hover:opacity-100", !parts.arrow && "hidden")} />
                 </Link>
               </Reveal>
             );

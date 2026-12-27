@@ -2,25 +2,7 @@ import { QrCode, SealCheck, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { Reveal } from "@/components/ui/reveal";
 import { CertificateFace } from "@/features/certificates/certificate-face";
 import { VerifyForm } from "@/features/certificates/verify-form";
-import type { CertificateView } from "@/services/certificates";
-
-const SPECIMEN: CertificateView = {
-  publicCode: "CERT-SAMPLE",
-  status: "valid",
-  revokedAt: null,
-  namePrinted: "Your name here",
-  cpeCredits: 16,
-  totalHours: 16,
-  issuedAt: "2026-11-29T12:00:00Z",
-  courseTitle: "The course you finished",
-  courseSlug: "",
-  category: "security",
-  instructors: ["your instructor"],
-  startsAt: "2026-11-07T04:30:00Z",
-  endsAt: "2026-11-29T06:30:00Z",
-  organisation: "Kaksha",
-  verifyUrl: "https://example.com/verify/CERT-SAMPLE",
-};
+import { SAMPLE_CAPTION, SAMPLE_CERTIFICATE } from "./certificate-sample";
 
 const PROMISES = [
   { icon: SealCheck, text: "Name, course and CPE credits, from our records" },
@@ -61,10 +43,11 @@ export function CertificateCheck() {
         <Reveal delay={2} className="mx-auto w-full max-w-xl text-ink lg:[perspective:1400px]">
           <div aria-hidden>
             <CertificateFace
-              certificate={SPECIMEN}
+              certificate={SAMPLE_CERTIFICATE}
               className="transition-transform duration-700 ease-out lg:[transform:rotateY(-18deg)_rotateX(8deg)_rotateZ(2deg)] lg:hover:[transform:none]"
             />
           </div>
+          <p className="mt-5 text-center text-sm text-chalk/70">{SAMPLE_CAPTION}</p>
         </Reveal>
       </div>
     </section>

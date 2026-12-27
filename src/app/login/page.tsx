@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Log in" };
 
 export default function LogInPage() {
   return (
-    <AuthPage title="Log in">
+    <AuthPage title="Log in" guestOnly>
       <Suspense>
         <LogInForm />
       </Suspense>

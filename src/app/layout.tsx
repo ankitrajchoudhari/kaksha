@@ -3,9 +3,11 @@ import type { ReactNode } from "react";
 import { Toaster } from "sonner";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { SessionGuard } from "@/components/layout/session";
 import { TabBar } from "@/components/layout/tab-bar";
 import { env } from "@/config/env";
 import { DataProvider } from "@/data/provider";
+import { DEMO_SESSION_HINT_SCRIPT } from "@/data/session";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -19,12 +21,19 @@ export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" 
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN">
+    // The hint script sets data-session on <html> before React hydrates, so React must not complain about it.
+    <html lang="en-IN" suppressHydrationWarning>
+      {env.dataSource === "demo" && (
+        <head>
+          <script dangerouslySetInnerHTML={{ __html: DEMO_SESSION_HINT_SCRIPT }} />
+        </head>
+      )}
       <body className="flex min-h-dvh flex-col pb-tabbar">
         <a href="#main" className="sr-only z-50 rounded-md bg-ink px-4 py-2 text-chalk focus:not-sr-only focus:absolute focus:left-4 focus:top-4">
           Skip to content
         </a>
         <DataProvider>
+          <SessionGuard />
           <Header />
           {children}
           <Footer />

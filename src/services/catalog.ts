@@ -2,7 +2,7 @@ import { DomainError } from "@/domain/errors";
 import { can } from "@/domain/permissions";
 import { PUBLIC_STATUSES } from "@/domain/course-review";
 import { byStart, totalHours } from "@/domain/schedule";
-import { istDate } from "@/domain/time";
+import { istDate, ms } from "@/domain/time";
 import type { Course, Session } from "@/domain/types";
 import type { CatalogFilters } from "./catalog-filters";
 import type { Context } from "./context";
@@ -17,6 +17,7 @@ export const instructorNames = (ctx: Context, course: Course) =>
 /** What a course looks like in a list. */
 export function toSummary(ctx: Context, course: Course) {
   const sessions = sessionsOf(ctx, course.id);
+  const current = sessions.find((session) => ms(session.endsAt) > ctx.now);
   return {
     id: course.id,
     slug: course.slug,
@@ -31,6 +32,10 @@ export function toSummary(ctx: Context, course: Course) {
     startsAt: sessions[0]?.startsAt ?? null,
     endsAt: sessions.at(-1)?.endsAt ?? null,
     firstEndsAt: sessions[0]?.endsAt ?? null,
+    /** The class on now, or else the next one; null once every class has ended. */
+    currentStartsAt: current?.startsAt ?? null,
+    /** When that class ends, so a screen can tell "on now" from "next class". */
+    currentEndsAt: current?.endsAt ?? null,
     sessionCount: sessions.length,
     totalHours: totalHours(sessions),
     instructors: instructorNames(ctx, course),

@@ -7,10 +7,11 @@ import { Coin3d } from "@/components/three/lazy";
 import { ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
 import { Load, Skeleton } from "@/components/ui/states";
-import { useData } from "@/data/hooks";
+import { useData, useSession } from "@/data/hooks";
 import { cn } from "@/lib/cn";
 import { formatNumber, formatRupees, plural } from "@/lib/format";
 import { NO_FILTERS } from "@/services/catalog-filters";
+import { plannerStart, plannerTotals } from "./coin-plan";
 
 /**
  * Lets people spend a recharge before they pay for one.
@@ -20,6 +21,7 @@ import { NO_FILTERS } from "@/services/catalog-filters";
 export function CoinPlanner() {
   const catalog = useData("catalog.list", NO_FILTERS);
   const site = useData("site.info", undefined);
+  const session = useSession();
   const [chosen, setChosen] = useState<string[]>([]);
   const toggle = (id: string) => setChosen((current) => (current.includes(id) ? current.filter((item) => item !== id) : [...current, id]));
 
@@ -29,10 +31,21 @@ export function CoinPlanner() {
       <div className="container-page relative py-16 md:py-20 lg:py-28">
         <Load query={site} skeleton={<Skeleton className="h-60 bg-marigold/20" />}>
           {({ recharge }) => {
+            // Wait for the session too, so a signed-in person never sees the guest numbers first.
+            const me = session.me.data;
+            if (!me) return <Skeleton className="h-60 bg-marigold/20" />;
+            const start = plannerStart(me, recharge);
             const courses = catalog.data?.courses ?? [];
-            const spent = courses.filter((course) => chosen.includes(course.id)).reduce((total, course) => total + course.priceCoins, 0);
-            const left = recharge.coins - spent;
-            const usedShare = Math.min(100, (spent / recharge.coins) * 100);
+            const { left, usedShare } = plannerTotals(
+              start.coins,
+              courses.filter((course) => chosen.includes(course.id)).map((course) => course.priceCoins),
+            );
+            const cheapest = Math.min(...courses.map((course) => course.priceCoins));
+            const idle = start.ownWallet
+              ? start.coins < cheapest
+                ? `A recharge adds ${formatNumber(recharge.coins)} coins`
+                : "Pick courses to see what's left"
+              : "Pick courses to see what's left";
             return (
               <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
                 <Reveal className="lg:sticky lg:top-28 lg:self-start">
@@ -50,10 +63,10 @@ export function CoinPlanner() {
                         <Coin3d spins={chosen.length} />
                       </div>
                       <div aria-live="polite" className="min-w-0">
-                        <p className="text-sm font-medium text-muted">{chosen.length === 0 ? "Coins to spend" : "Coins left"}</p>
+                        <p className="text-sm font-medium text-muted">{chosen.length > 0 ? "Coins left" : start.ownWallet ? "In your wallet" : "Coins to spend"}</p>
                         <p className="tabular font-display text-5xl font-bold leading-none tracking-tight md:text-6xl">{formatNumber(left)}</p>
                         <p className="mt-2 text-sm text-muted">
-                          {chosen.length === 0 ? "Pick courses to see what's left" : `${plural(chosen.length, "course")} picked`}
+                          {chosen.length === 0 ? idle : `${plural(chosen.length, "course")} picked`}
                         </p>
                       </div>
                     </div>
@@ -61,8 +74,8 @@ export function CoinPlanner() {
                       <div className="h-full rounded-full bg-linear-to-r from-marigold to-[#eda71a] transition-[width] duration-500 ease-out" style={{ width: `${usedShare}%` }} />
                     </div>
                     <div className="mt-5 flex flex-wrap items-center gap-3">
-                      <ButtonLink href="/signup" variant="coin" size="lg" className="max-sm:flex-1">
-                        Create your wallet
+                      <ButtonLink href={start.cta.href} variant="coin" size="lg" className="max-sm:flex-1">
+                        {start.cta.label}
                       </ButtonLink>
                       {chosen.length > 0 && (
                         <button
