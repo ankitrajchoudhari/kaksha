@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 /**
  * A tiny isometric drawing kit. A picture is a list of boxes in grid units, so new
  * artwork is data and not a new file from a designer.
@@ -18,15 +20,14 @@ export interface IsoBox {
   color: IsoColor;
 }
 
+const mix = (color: string, percent: number, other: string) => `color-mix(in srgb, ${color} ${percent}%, ${other})`;
+
+/** The palette: the subject's own colour, navy, white and the hairline colour. Top, left and right faces. */
 const SHADES = {
-  wood: ["#e2b980", "#c4935a", "#a87843"],
-  board: ["#2a705a", "#17513f", "#0d3529"],
-  navy: ["#3f5587", "#263a66", "#17243d"],
-  paper: ["#ffffff", "#dfe7ee", "#c3ced9"],
-  marigold: ["#f9c955", "#eda71a", "#b57a06"],
-  ribbon: ["#df5569", "#c0253d", "#8d172b"],
-  sky: ["#b9d6e8", "#8fb7d1", "#6896b5"],
-  slate: ["#93a2b4", "#718196", "#526176"],
+  subject: [mix("var(--subject)", 72, "white"), "var(--subject)", mix("var(--subject)", 72, "var(--color-ink)")],
+  navy: [mix("var(--color-brand-deep)", 72, "white"), "var(--color-brand-deep)", mix("var(--color-brand-deep)", 72, "black")],
+  white: ["white", mix("var(--color-line)", 94, "var(--color-ink)"), mix("var(--color-line)", 84, "var(--color-ink)")],
+  line: ["var(--color-line)", mix("var(--color-line)", 84, "var(--color-ink)"), mix("var(--color-line)", 74, "var(--color-ink)")],
 } as const;
 export type IsoColor = keyof typeof SHADES;
 
@@ -41,8 +42,8 @@ function Box({ at: [x, y, z], size: [w, d, h], color }: IsoBox) {
   );
 }
 
-/** Boxes are painted in the order given, so list the furthest first. */
-export function IsoArt({ boxes, className }: { boxes: IsoBox[]; className?: string }) {
+/** Boxes are painted in the order given, so list the furthest first. `subject` is the subject's colour. */
+export function IsoArt({ boxes, subject, className }: { boxes: IsoBox[]; subject: string; className?: string }) {
   const corners = boxes.flatMap(({ at: [x, y, z], size: [w, d, h] }) =>
     [0, 1].flatMap((i) => [0, 1].flatMap((j) => [0, 1].map((k) => project(x + w * i, y + d * j, z + h * k)))),
   );
@@ -50,7 +51,7 @@ export function IsoArt({ boxes, className }: { boxes: IsoBox[]; className?: stri
   const ys = corners.map(([, y]) => y);
   const [left, top] = [Math.min(...xs), Math.min(...ys)];
   return (
-    <svg aria-hidden className={className} viewBox={[left - 0.1, top - 0.1, Math.max(...xs) - left + 0.2, Math.max(...ys) - top + 0.2].map((n) => n.toFixed(2)).join(" ")}>
+    <svg aria-hidden className={className} style={{ "--subject": subject } as CSSProperties} viewBox={[left - 0.1, top - 0.1, Math.max(...xs) - left + 0.2, Math.max(...ys) - top + 0.2].map((n) => n.toFixed(2)).join(" ")}>
       {boxes.map((box, index) => (
         <Box key={index} {...box} />
       ))}

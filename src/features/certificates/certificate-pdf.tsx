@@ -1,6 +1,6 @@
 import { Document, Image, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
 import QRCode from "qrcode";
-import { BRAND } from "@/config/brand";
+import { BRAND, SUB_BRAND } from "@/config/brand";
 import { formatDate, formatDateRange } from "@/lib/format";
 import type { CertificateView } from "@/services/certificates";
 
@@ -8,7 +8,7 @@ const MUTED = BRAND.muted;
 
 const styles = StyleSheet.create({
   page: { padding: 26, fontFamily: "Helvetica", color: BRAND.ink },
-  frame: { flex: 1, borderWidth: 9, borderColor: BRAND.graphite, padding: 38 },
+  frame: { flex: 1, borderWidth: 9, borderColor: BRAND.brand, padding: 38 },
   organisation: { fontSize: 19, fontFamily: "Helvetica-Bold" },
   small: { fontSize: 14, color: MUTED },
   name: { fontSize: 42, fontFamily: "Helvetica-Bold", marginTop: 6, marginBottom: 12 },
@@ -32,7 +32,8 @@ function CertificateDocument({ certificate, qr }: { certificate: CertificateView
       <Page size="A4" orientation="landscape" style={styles.page}>
         <View style={styles.frame}>
           <Text style={styles.organisation}>{certificate.organisation}</Text>
-          <Text style={[styles.small, { marginTop: 42 }]}>This certifies that</Text>
+          <Text style={[styles.small, { marginTop: 3 }]}>{SUB_BRAND}</Text>
+          <Text style={[styles.small, { marginTop: 26 }]}>This certifies that</Text>
           <Text style={styles.name}>{certificate.namePrinted}</Text>
           <Text style={styles.small}>took part in</Text>
           <Text style={styles.course}>{certificate.courseTitle}</Text>

@@ -2,10 +2,10 @@ import { ArrowRight, CalendarBlank, Chalkboard } from "@phosphor-icons/react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Coins } from "@/components/art/coin";
-import { CourseArt } from "@/components/art/course-art";
+import { SubjectPicture } from "@/components/art/subject-picture";
 import { ButtonLink } from "@/components/ui/button";
 import { CATEGORIES } from "@/config/catalog";
-import { PROMOTION_THEMES } from "@/config/promotions";
+import { promotionLook } from "@/config/promotions";
 import { cn } from "@/lib/cn";
 import { formatDayMonth, plural } from "@/lib/format";
 import type { PromotionView } from "@/services/promotions";
@@ -13,7 +13,7 @@ import type { PromotionView } from "@/services/promotions";
 /** Everything a banner needs to draw. The admin preview builds one of these from the form. */
 export type BannerData = Pick<
   PromotionView,
-  "style" | "theme" | "glow" | "eyebrow" | "headline" | "body" | "ctaLabel" | "href" | "imageUrl" | "offers" | "course"
+  "style" | "theme" | "eyebrow" | "headline" | "body" | "ctaLabel" | "href" | "imageUrl" | "offers" | "course"
 >;
 
 /**
@@ -29,13 +29,12 @@ export function PromoBanner({ promotion, preview }: { promotion: BannerData; pre
       </div>
     );
   }
-  const look = PROMOTION_THEMES[promotion.theme];
+  const look = promotionLook(promotion.theme);
   return (
     <div className="@container h-full">
-      <div className={cn("relative isolate h-full overflow-hidden rounded-2xl @3xl:rounded-[1.75rem]", look.surface)}>
-        {promotion.glow && <Glow color={look.glow} />}
+      <div className={cn("relative isolate h-full overflow-hidden rounded-2xl", look.surface)}>
         {/* A hairline just inside the edge, so dark banners don't look cut out of the page. */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-current/8" />
+        {!look.bordered && <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-current/8" />}
         {promotion.style === "course" ? <CourseBody promotion={promotion} preview={preview} /> : <CampaignBody promotion={promotion} preview={preview} />}
       </div>
     </div>
@@ -45,39 +44,34 @@ export function PromoBanner({ promotion, preview }: { promotion: BannerData; pre
 /** The call to action. In the admin preview it is a plain span, so clicking it doesn't leave the editor. */
 function Cta({ promotion, preview, className }: { promotion: BannerData; preview?: boolean; className?: string }) {
   if (!promotion.ctaLabel) return null;
-  const look = PROMOTION_THEMES[promotion.theme];
-  const content = (
-    <>
-      {promotion.ctaLabel} <ArrowRight size={16} weight="bold" />
-    </>
-  );
+  const look = promotionLook(promotion.theme);
   if (preview || !promotion.href) {
     return (
-      <span className={cn("inline-flex h-11 items-center gap-2 self-start rounded-full px-5 font-display text-[15px] font-medium", look.button === "light" ? "bg-paper text-ink" : "bg-brand text-chalk", className)}>
-        {content}
+      <span className={cn("inline-flex h-12 items-center gap-2 self-start rounded-lg px-6 font-display text-base font-medium", look.button === "light" ? "bg-chalk text-brand" : "bg-brand text-chalk", className)}>
+        {promotion.ctaLabel}
       </span>
     );
   }
   return (
     <ButtonLink href={promotion.href} variant={look.button} className={cn("self-start", className)}>
-      {content}
+      {promotion.ctaLabel}
     </ButtonLink>
   );
 }
 
 /** Headline block shared by the campaign and course styles: a ruled label, the headline and the text. */
 function Lead({ promotion, children }: { promotion: BannerData; children?: ReactNode }) {
-  const look = PROMOTION_THEMES[promotion.theme];
+  const look = promotionLook(promotion.theme);
   return (
     <div className="flex flex-col justify-center">
       {promotion.eyebrow && (
-        <p className={cn("flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] @3xl:text-xs", look.muted)}>
+        <p className={cn("flex items-center gap-3 text-sm font-semibold", look.muted)}>
           <span aria-hidden className="h-px w-8 bg-current" />
           {promotion.eyebrow}
         </p>
       )}
       <h2 className="mt-4 text-balance text-[clamp(1.75rem,4.2vw,3rem)] leading-[1.04] tracking-[-0.035em]">{promotion.headline}</h2>
-      {promotion.body && <p className={cn("mt-4 max-w-md text-pretty text-[15px] leading-relaxed @3xl:text-base", look.muted)}>{promotion.body}</p>}
+      {promotion.body && <p className={cn("mt-4 max-w-md text-pretty text-base leading-relaxed @3xl:text-base", look.muted)}>{promotion.body}</p>}
       {children}
     </div>
   );
@@ -89,7 +83,7 @@ function Lead({ promotion, children }: { promotion: BannerData; children?: React
  * Offers are lines of type between hairlines, not boxes, so the banner reads as one piece.
  */
 function CampaignBody({ promotion, preview }: { promotion: BannerData; preview?: boolean }) {
-  const look = PROMOTION_THEMES[promotion.theme];
+  const look = promotionLook(promotion.theme);
   return (
     <div className="grid h-full content-center items-center gap-8 p-6 @3xl:gap-10 @3xl:p-10 @5xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] @5xl:gap-16 @5xl:px-14 @5xl:py-12">
       <Lead promotion={promotion}>
@@ -116,7 +110,7 @@ function CampaignBody({ promotion, preview }: { promotion: BannerData; preview?:
 
 /** One course: what it costs and when it starts, with its picture standing on a pool of its colour. */
 function CourseBody({ promotion, preview }: { promotion: BannerData; preview?: boolean }) {
-  const look = PROMOTION_THEMES[promotion.theme];
+  const look = promotionLook(promotion.theme);
   const course = promotion.course;
   const accent = course ? CATEGORIES[course.category].color : undefined;
   return (
@@ -154,10 +148,9 @@ function CourseBody({ promotion, preview }: { promotion: BannerData; preview?: b
           // eslint-disable-next-line @next/next/no-img-element
           <img src={promotion.imageUrl} alt="" className="relative max-h-full w-full object-contain" />
         ) : course ? (
-          <>
-            <div aria-hidden className="absolute aspect-square h-[115%] rounded-full bg-[radial-gradient(circle,color-mix(in_srgb,var(--accent)_55%,transparent)_0%,transparent_68%)]" />
-            <CourseArt category={course.category} className="relative drop-shadow-[0_24px_24px_rgb(0_0_0/0.25)]" />
-          </>
+          <div className="relative size-full overflow-hidden rounded-xl">
+            <SubjectPicture category={course.category} />
+          </div>
         ) : null}
       </div>
     </div>
@@ -166,14 +159,13 @@ function CourseBody({ promotion, preview }: { promotion: BannerData; preview?: b
 
 /** One line: label, headline, link. Sits like a ribbon across the page. */
 function Announcement({ promotion, preview }: { promotion: BannerData; preview?: boolean }) {
-  const look = PROMOTION_THEMES[promotion.theme];
+  const look = promotionLook(promotion.theme);
   const inner = (
     <>
-      {promotion.glow && <Glow color={look.glow} />}
       {promotion.eyebrow && <span className="eyebrow shrink-0 opacity-80 @max-md:hidden">{promotion.eyebrow}</span>}
-      <span className="min-w-0 flex-1 font-display text-[15px] font-medium leading-snug @3xl:text-base">{promotion.headline}</span>
+      <span className="min-w-0 flex-1 font-display text-base font-medium leading-snug @3xl:text-base">{promotion.headline}</span>
       {promotion.ctaLabel && (
-        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold underline-offset-4 group-hover:underline">
+        <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold transition-opacity group-hover:opacity-80">
           {promotion.ctaLabel} <ArrowRight size={14} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
         </span>
       )}
@@ -186,18 +178,5 @@ function Announcement({ promotion, preview }: { promotion: BannerData; preview?:
     <Link href={promotion.href} className={className}>
       {inner}
     </Link>
-  );
-}
-
-/** Soft light falling from the top corner: festive without clip art. */
-function Glow({ color }: { color: string }) {
-  return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-0 -z-10"
-      style={{
-        background: `radial-gradient(60% 110% at 92% 0%, ${color}, transparent 72%)`,
-      }}
-    />
   );
 }

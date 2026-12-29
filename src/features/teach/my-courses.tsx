@@ -4,7 +4,7 @@ import { Plus } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Coins } from "@/components/art/coin";
-import { CourseArt } from "@/components/art/course-art";
+import { SubjectPicture } from "@/components/art/subject-picture";
 import { Page } from "@/components/layout/page";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Empty, Load } from "@/components/ui/states";
@@ -35,13 +35,13 @@ export function MyCourses() {
             <ul className="border-t-2 border-ink/80">
               {courses.map((course) => (
                 <li key={course.id} className="grid grid-cols-[4.5rem_1fr] items-center gap-x-6 gap-y-3 border-b border-line py-5 md:grid-cols-[5.5rem_1fr_auto]">
-                  <div className="h-18">
-                    <CourseArt category={course.category} />
+                  <div className="relative h-18 overflow-hidden rounded-lg">
+                    <SubjectPicture category={course.category} sizes="160px" />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-3">
                       <h2 className="text-2xl">
-                        <Link href={`/teach/courses/${course.id}`} className="hover:underline">
+                        <Link href={`/teach/courses/${course.id}`} className="transition-colors hover:text-brand">
                           {course.title || "Untitled course"}
                         </Link>
                       </h2>
@@ -53,7 +53,7 @@ export function MyCourses() {
                       <Coins amount={course.priceCoins} size={16} />
                     </p>
                     {course.reviewComment && EDITABLE_STATUSES.includes(course.status) && (
-                      <p className="mt-2 border-l-4 border-marigold pl-3">{course.reviewComment}</p>
+                      <p className="mt-2 border-l-4 border-accent pl-3">{course.reviewComment}</p>
                     )}
                   </div>
                   <div className="flex gap-2 max-md:col-start-2">

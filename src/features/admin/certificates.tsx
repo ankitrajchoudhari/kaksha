@@ -39,7 +39,7 @@ export function Certificates() {
                 header: "ID",
                 value: (row) => row.publicCode,
                 cell: (row) => (
-                  <Link href={`/verify/${row.publicCode}`} className="tabular whitespace-nowrap font-semibold underline-offset-4 hover:underline">
+                  <Link href={`/verify/${row.publicCode}`} className="tabular whitespace-nowrap font-semibold transition-colors hover:text-brand">
                     {row.publicCode}
                   </Link>
                 ),

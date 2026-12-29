@@ -7,7 +7,7 @@ import { Empty, Load } from "@/components/ui/states";
 import { useMe } from "@/data/hooks";
 import { can, type Capability } from "@/domain/permissions";
 
-export const NO_ACCESS_TITLE = "No access | Kaksha";
+export const NO_ACCESS_TITLE = "No access | DeepTrustxAI";
 
 /** Decides what to show. The services decide what is allowed, and check again on every call. */
 export function Gate({ needs, children }: { needs: Capability; children: ReactNode }) {

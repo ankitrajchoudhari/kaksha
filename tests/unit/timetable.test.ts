@@ -1,60 +1,68 @@
 import { describe, expect, it } from "vitest";
 import { classStatus } from "@/domain/schedule";
-import { MINUTE } from "@/domain/time";
-import { barParts, layOut } from "@/features/home/timetable-layout";
-import { formatTime } from "@/lib/format";
+import { istDate, MINUTE } from "@/domain/time";
+import { onNow, startsOn, weekendTimetable } from "@/features/home/weekend";
 import { listCatalog } from "@/services/catalog";
 import { NO_FILTERS } from "@/services/catalog-filters";
 import { contextFor, freshDb, NOW } from "./helpers";
 
-describe("home timetable", () => {
-  it("shows a running course at its live class time, not its first class time", () => {
-    const db = freshDb();
-    const { courses } = listCatalog(contextFor(db, null), NO_FILTERS);
-    const running = layOut(courses, NOW).rows.filter((row) => row.running);
-    expect(running.length).toBeGreaterThan(0);
-    for (const row of running) {
-      const live = new Date(NOW - 20 * MINUTE).toISOString();
-      expect(row.startsAt).toBe(live);
-      expect(row.startsAt).not.toBe(row.course.startsAt);
-      expect(formatTime(row.startsAt)).toBe(formatTime(live));
-    }
+const at = (iso: string) => Date.parse(iso);
+const coursesAt = (now: number) => listCatalog(contextFor(freshDb(), null, now), NO_FILTERS).courses;
+const heads = (iso: string) => weekendTimetable([], at(iso)).map((day) => day.label);
+
+describe("home timetable heads", () => {
+  const weekend = ["Saturday 2 Jan", "Sunday 3 Jan"];
+
+  it.each([
+    ["Mon 28 Dec", "2026-12-28T10:00:00+05:30"],
+    ["Fri 1 Jan", "2027-01-01T23:59:00+05:30"],
+    ["Sat 2 Jan", "2027-01-02T00:00:00+05:30"],
+    ["Sun 3 Jan", "2027-01-03T23:59:00+05:30"],
+  ])("names the day and date on %s", (_, now) => {
+    expect(heads(now)).toEqual(weekend);
   });
 
-  it("keeps an upcoming course at its first class time", () => {
-    const db = freshDb();
-    const { courses } = listCatalog(contextFor(db, null), NO_FILTERS);
-    const upcoming = layOut(courses, NOW).rows.filter((row) => !row.running);
-    expect(upcoming.length).toBeGreaterThan(0);
-    for (const row of upcoming) expect(row.startsAt).toBe(row.course.startsAt);
-  });
-
-  it("falls back to the first class when every class has ended", () => {
-    const db = freshDb();
-    const late = NOW + 400 * 24 * 60 * MINUTE;
-    const { courses } = listCatalog(contextFor(db, null, late), NO_FILTERS);
-    for (const course of courses) expect(course.currentStartsAt).toBeNull();
+  it("moves on when Monday begins in India", () => {
+    expect(heads("2027-01-04T00:00:00+05:30")).toEqual(["Saturday 9 Jan", "Sunday 10 Jan"]);
   });
 });
 
-describe("timetable bar contents", () => {
-  it("drops the picture on one- and two-weekend bars so the time stays on one line", () => {
-    expect(barParts(1)).toEqual({ art: false, when: false, arrow: false, smallTitle: true });
-    expect(barParts(2)).toEqual({ art: false, when: true, arrow: true, smallTitle: false });
-    expect(barParts(3)).toEqual({ art: true, when: true, arrow: true, smallTitle: false });
-    expect(barParts(8).art).toBe(true);
+describe("home timetable classes", () => {
+  it("puts every class under its own day, earliest first, with how it stands now", () => {
+    const now = at("2026-12-26T00:00:00Z");
+    const days = weekendTimetable(coursesAt(now), now);
+    expect(days.flatMap((day) => day.classes).length).toBeGreaterThan(0);
+    for (const day of days) {
+      const starts = day.classes.map((item) => item.startsAt);
+      expect(starts).toEqual([...starts].sort());
+      for (const item of day.classes) {
+        expect(istDate(item.startsAt)).toBe(day.date);
+        expect(item.status).toBe("upcoming");
+      }
+    }
+    const [first] = days.flatMap((day) => day.classes);
+    const statusAt = (time: number) => weekendTimetable(coursesAt(now), time).flatMap((day) => day.classes).find((item) => item.startsAt === first!.startsAt)!.status;
+    expect(statusAt(at(first!.startsAt))).toBe("live");
+    expect(statusAt(at(first!.endsAt))).toBe("ended");
   });
 
-  it("gives Cloud bills, explained a two-weekend bar, which now has no picture", () => {
-    const { courses } = listCatalog(contextFor(freshDb(), null), NO_FILTERS);
-    const row = layOut(courses, NOW).rows.find((item) => item.course.title === "Cloud bills, explained");
-    expect(row?.span).toBe(2);
-    expect(barParts(row!.span).art).toBe(false);
+  it("says On now only while a class is really on", () => {
+    const live = onNow(coursesAt(NOW), NOW);
+    expect(live.length).toBeGreaterThan(0);
+    // Three hours on, the class that was live has ended and the next one is days away.
+    const later = NOW + 3 * 60 * MINUTE;
+    const stillOn = onNow(listCatalog(contextFor(freshDb(), null, later), NO_FILTERS).courses, later).map((course) => course.id);
+    for (const course of live) expect(stillOn).not.toContain(course.id);
+  });
+});
+
+describe("start dates", () => {
+  it("writes the start without a comma after the day", () => {
+    expect(startsOn("2027-01-02T04:30:00Z")).toBe("Starts Sat 2 Jan");
   });
 });
 
 describe("on now, between classes and finished", () => {
-  const at = (iso: string) => Date.parse(iso);
   const course = {
     startsAt: "2026-12-05T04:30:00Z",
     currentStartsAt: "2026-12-26T04:30:00Z",
@@ -77,27 +85,7 @@ describe("on now, between classes and finished", () => {
     expect(classStatus({ startsAt: null, currentStartsAt: null, currentEndsAt: null }, NOW)).toBe("upcoming");
   });
 
-  it("marks the timetable row live during a class and between after it, never On now between classes", () => {
-    const db = freshDb();
-    const live = layOut(listCatalog(contextFor(db, null), NO_FILTERS).courses, NOW).rows.filter((row) => row.status === "live");
-    expect(live.length).toBeGreaterThan(0);
-
-    // Three hours on, the class that was live has ended and the next one is days away.
-    const later = NOW + 3 * 60 * MINUTE;
-    const rows = layOut(listCatalog(contextFor(db, null, later), NO_FILTERS).courses, later).rows;
-    for (const { course } of live) {
-      const row = rows.find((item) => item.course.id === course.id)!;
-      expect(row.running).toBe(true);
-      expect(row.status).toBe("between");
-      expect(Date.parse(row.startsAt)).toBeGreaterThan(later);
-    }
-  });
-
-  it("marks a course finished in the week its last class ends", () => {
-    const db = freshDb();
-    const [first] = listCatalog(contextFor(db, null), NO_FILTERS).courses.filter((item) => item.endsAt);
-    const after = Date.parse(first!.endsAt!) + MINUTE;
-    const row = layOut(listCatalog(contextFor(db, null, after), NO_FILTERS).courses, after).rows.find((item) => item.course.id === first!.id);
-    expect(row?.status).toBe("finished");
+  it("has no current class once every class has ended", () => {
+    for (const row of coursesAt(NOW + 400 * 24 * 60 * MINUTE)) expect(row.currentStartsAt).toBeNull();
   });
 });

@@ -25,7 +25,7 @@ export function SwitchField({ label, hint, checked, onChange, hideLabel }: Switc
       </Radix.Root>
       <label htmlFor={id} className={hideLabel ? "sr-only" : "leading-snug"}>
         <span className="font-semibold">{label}</span>
-        {hint && <span className="block text-[15px] text-muted">{hint}</span>}
+        {hint && <span className="block text-base text-muted">{hint}</span>}
       </label>
     </div>
   );

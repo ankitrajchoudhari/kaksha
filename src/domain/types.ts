@@ -263,11 +263,13 @@ export interface Settings {
 }
 
 /** Where a promotion shows. Each place shows its live promotions as a carousel. */
-export type PromotionPlacement = "dashboard" | "courses";
+export type PromotionPlacement = "home" | "dashboard" | "courses";
 /** campaign: headline and offer boxes. course: one course, its picture and price. announcement: one line of news. */
 export type PromotionStyle = "campaign" | "course" | "announcement";
 /** A named colour scheme. The colours themselves live in config/promotions. */
-export type PromotionTheme = "graphite" | "terracotta" | "ivory" | "dusk";
+export type PromotionTheme = "gradient" | "night" | "paper" | "coin" | LegacyPromotionTheme;
+/** Names from earlier designs. Saved promotions still carry them; config/promotions says how they look now. */
+export type LegacyPromotionTheme = "graphite" | "terracotta" | "ivory" | "dusk" | "blackboard" | "chalk";
 
 export interface PromotionOffer {
   title: string;
@@ -280,9 +282,6 @@ export interface Promotion {
   placement: PromotionPlacement;
   style: PromotionStyle;
   theme: PromotionTheme;
-  /** Festive bursts in the corners, for campaigns like New Year or Diwali. */
-  /** A soft light in the corners, for festivals and launches. */
-  glow: boolean;
   eyebrow: string;
   headline: string;
   body: string;

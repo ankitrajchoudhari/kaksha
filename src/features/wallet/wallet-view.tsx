@@ -3,9 +3,8 @@
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Coins } from "@/components/art/coin";
+import { Coin3d, Coins } from "@/components/art/coin";
 import { SectionTitle } from "@/components/layout/page";
-import { Coin3d } from "@/components/three/lazy";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
 import { Dialog } from "@/components/ui/dialog";
@@ -30,7 +29,6 @@ const METHODS = ["UPI", "Card", "Net banking", "Wallet"];
 export function WalletView() {
   const wallet = useData("wallet.summary", undefined);
   const next = safeNext(useSearchParams().get("next"));
-  const [spins, setSpins] = useState(0);
   const [demoOrder, setDemoOrder] = useState<string | null>(null);
   const [method, setMethod] = useState(METHODS[0]!);
 
@@ -39,7 +37,6 @@ export function WalletView() {
     onDone: ({ credited }) => {
       setDemoOrder(null);
       if (!credited) return void toast.error("The payment didn't go through. No coins were added.");
-      setSpins((count) => count + 1);
       toast.success("Coins added to your wallet");
     },
   });
@@ -50,7 +47,6 @@ export function WalletView() {
     try {
       const outcome = await payWithRazorpay({ ...order, organisation });
       if (outcome === "paid") {
-        setSpins((count) => count + 1);
         toast.success("Payment received. Your coins will appear in a moment.");
         setTimeout(() => void wallet.refetch(), 3000);
       }
@@ -63,10 +59,9 @@ export function WalletView() {
     <Load query={wallet}>
       {({ balance, recharge: offer, transactions, invoices, organisation }) => (
         <>
-          <section className="relative grid items-center gap-6 overflow-hidden rounded-2xl border border-marigold/40 bg-linear-to-br from-marigold-pale via-[#fff8e6] to-marigold-pale p-6 shadow-card max-sm:justify-items-center max-sm:text-center sm:grid-cols-[9rem_1fr] sm:p-8 lg:grid-cols-[11rem_1fr_auto] lg:gap-8 lg:p-10">
-            <div aria-hidden className="absolute -right-20 -top-20 size-72 rounded-full bg-marigold/25 blur-3xl" />
+          <section className="relative grid items-center gap-6 overflow-hidden rounded-2xl border border-marigold/40 bg-marigold-pale p-6 max-sm:justify-items-center max-sm:text-center sm:grid-cols-[9rem_1fr] sm:p-8 lg:grid-cols-[11rem_1fr_auto] lg:gap-8 lg:p-10">
             <div className="relative size-32 lg:size-40" aria-hidden>
-              <Coin3d spins={spins} />
+              <Coin3d className="w-full" />
             </div>
             <div aria-live="polite" className="relative">
               <p className="eyebrow text-marigold-deep">Your balance</p>

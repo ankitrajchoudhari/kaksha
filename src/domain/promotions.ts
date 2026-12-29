@@ -1,9 +1,27 @@
 import { ms } from "./time";
-import type { Promotion, PromotionPlacement, PromotionStyle, PromotionTheme } from "./types";
+import type { LegacyPromotionTheme, Promotion, PromotionPlacement, PromotionStyle, PromotionTheme } from "./types";
 
-export const PLACEMENTS: PromotionPlacement[] = ["dashboard", "courses"];
+export const PLACEMENTS: PromotionPlacement[] = ["home", "dashboard", "courses"];
 export const STYLES: PromotionStyle[] = ["campaign", "course", "announcement"];
-export const THEMES: PromotionTheme[] = ["graphite", "terracotta", "ivory", "dusk"];
+/** The colour schemes the editor offers. */
+export const THEMES = ["gradient", "night", "paper", "coin"] as const satisfies PromotionTheme[];
+export type CurrentTheme = (typeof THEMES)[number];
+
+/** Names from earlier designs, and what each one is now. */
+export const LEGACY_THEMES: Record<LegacyPromotionTheme, CurrentTheme> = {
+  graphite: "night",
+  terracotta: "gradient",
+  ivory: "paper",
+  dusk: "night",
+  blackboard: "night",
+  chalk: "paper",
+};
+
+const isCurrent = (theme: string): theme is CurrentTheme => (THEMES as readonly string[]).includes(theme);
+
+/** Any saved name to one of today's schemes. A name nobody knows becomes Night, so a banner always has colours. */
+export const currentTheme = (theme: string): CurrentTheme =>
+  isCurrent(theme) ? theme : Object.hasOwn(LEGACY_THEMES, theme) ? LEGACY_THEMES[theme as LegacyPromotionTheme] : "night";
 
 export const MAX_OFFERS = 3;
 export const LIMITS = { eyebrow: 40, headline: 70, body: 160, ctaLabel: 24, offerTitle: 40, offerNote: 30 } as const;
@@ -34,7 +52,7 @@ export function promotionProblems(input: PromotionInput): { field: keyof Promoti
 
   if (!PLACEMENTS.includes(input.placement)) problems.push({ field: "placement", message: "Choose where it shows." });
   if (!STYLES.includes(input.style)) problems.push({ field: "style", message: "Choose a style." });
-  if (!THEMES.includes(input.theme)) problems.push({ field: "theme", message: "Choose a colour scheme." });
+  if (!isCurrent(input.theme) && !Object.hasOwn(LEGACY_THEMES, input.theme)) problems.push({ field: "theme", message: "Choose a colour scheme." });
   if (!input.headline.trim()) problems.push({ field: "headline", message: "Write a headline." });
   tooLong("eyebrow", "The label");
   tooLong("headline", "The headline");

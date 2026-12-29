@@ -115,7 +115,7 @@ function Editor({ data }: { data: EditableCourse }) {
       }
     >
       {course.reviewComment && editable && (
-        <p className="mb-10 border-l-4 border-marigold bg-marigold-pale p-4">
+        <p className="mb-10 border-l-4 border-accent bg-accent-pale p-4">
           <strong>From the reviewer:</strong> {course.reviewComment}
         </p>
       )}

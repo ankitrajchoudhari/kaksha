@@ -61,7 +61,7 @@ export function AllCourses() {
                 header: "Course",
                 value: (row) => row.title,
                 cell: (row) => (
-                  <Link className="font-semibold underline-offset-4 hover:underline" href={`/courses/${row.slug}`}>
+                  <Link className="font-semibold transition-colors hover:text-brand" href={`/courses/${row.slug}`}>
                     {row.title || "Untitled course"}
                   </Link>
                 ),

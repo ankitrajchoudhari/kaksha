@@ -1,36 +1,16 @@
 "use client";
 
 import { CaretLeft, CaretRight } from "@phosphor-icons/react";
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { Skeleton } from "@/components/ui/states";
 import { CAROUSEL_INTERVAL_MS } from "@/config/promotions";
 import { useData } from "@/data/hooks";
 import type { PromotionPlacement } from "@/domain/types";
 import { cn } from "@/lib/cn";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { useAutoAdvance } from "@/lib/use-carousel";
 import { PromoBanner } from "./promo-banner";
 
 const SWIPE_PX = 48;
-
-/** Advances on a timer unless paused, the tab is hidden, or the visitor prefers less motion. */
-function useAutoAdvance(count: number, paused: boolean) {
-  const [index, setIndex] = useState(0);
-  const still = useReducedMotion();
-  const running = count > 1 && !paused && !still;
-
-  useEffect(() => {
-    if (!running) return;
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === "visible") setIndex((current) => (current + 1) % count);
-    }, CAROUSEL_INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [running, count, index]);
-
-  // If promotions are removed while someone is looking, don't point past the end.
-  const safe = count ? index % count : 0;
-  const go = (to: number) => setIndex(((to % count) + count) % count);
-  return { index: safe, go, running };
-}
 
 /**
  * The live promotions for one place on the site, one at a time.
@@ -116,11 +96,11 @@ export function PromoCarousel({ placement, className }: { placement: PromotionPl
                 {position === index && running && (
                   <span
                     key={index}
-                    className="absolute inset-y-0 left-0 rounded-full bg-ink"
+                    className="absolute inset-y-0 left-0 rounded-full bg-brand"
                     style={{ animation: `grow ${CAROUSEL_INTERVAL_MS}ms linear forwards` } as CSSProperties}
                   />
                 )}
-                {position === index && !running && <span className="absolute inset-0 rounded-full bg-ink" />}
+                {position === index && !running && <span className="absolute inset-0 rounded-full bg-brand" />}
               </button>
             ))}
           </div>
@@ -149,7 +129,7 @@ export function PromoSkeleton({ className, placement }: { className?: string; pl
   if (placement === "courses") return <Skeleton className={cn("h-16 rounded-2xl", className)} />;
   const bar = "rounded-full bg-paper/70";
   return (
-    <div role="status" aria-label="Loading offers" className={cn("shimmer rounded-2xl bg-wall p-6 md:p-10 lg:rounded-[1.75rem] lg:p-14", className)}>
+    <div role="status" aria-label="Loading offers" className={cn("shimmer rounded-2xl bg-wall p-6 md:p-10 lg:p-14", className)}>
       <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
         <div className="grid gap-4">
           <div className={cn("h-3 w-32", bar)} />

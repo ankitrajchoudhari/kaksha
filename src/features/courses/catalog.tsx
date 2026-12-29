@@ -3,44 +3,38 @@
 import { MagnifyingGlass } from "@phosphor-icons/react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useDeferredValue, useEffect, useState } from "react";
+import { useDeferredValue, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { Empty, Load } from "@/components/ui/states";
 import { CATEGORIES, CATEGORY_IDS } from "@/config/catalog";
 import { useDataClient } from "@/data/provider";
 import type { CategoryId } from "@/domain/types";
+import { useHydrated } from "@/lib/use-hydrated";
 import { formatMonth, plural } from "@/lib/format";
 import { NO_FILTERS, type CatalogFilters } from "@/services/catalog-filters";
+import { fromUrl, toUrl } from "./catalog-url";
 import { CourseCard, CourseGridSkeleton } from "./course-card";
 import { CATALOG_GRID, skeletonCount } from "./skeleton-count";
 
 const PRICE_STEPS = [200, 300, 400];
 
-
-const fromUrl = (params: URLSearchParams): CatalogFilters => ({
-  search: params.get("search") ?? "",
-  category: CATEGORY_IDS.find((id) => id === params.get("category")) ?? "",
-  month: params.get("month") ?? "",
-  maxPrice: Number(params.get("maxPrice")) || null,
-});
-
-const toUrl = (filters: CatalogFilters) => {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(filters)) if (value) params.set(key, String(value));
-  return params.toString();
-};
-
 /** The address bar holds the filters, so a filtered list can be shared or bookmarked. */
 export function Catalog() {
   const router = useRouter();
   const pathname = usePathname();
-  const [filters, setFilters] = useState(fromUrl(useSearchParams()));
+  const address = useSearchParams().toString();
+  const [filters, setFilters] = useState(() => fromUrl(new URLSearchParams(address)));
+  // Addresses this form asked for that may not have arrived yet.
+  const asked = useRef<string[]>([]);
   const applied = useDeferredValue(filters);
   const client = useDataClient();
   const cache = useQueryClient();
+  // The offer line may load the list before this part of the page has hydrated. Until then, draw
+  // what the server drew: the loading cards.
+  const hydrated = useHydrated();
   // The home page usually loaded the full list already, so we know how many cards to draw.
-  const known = cache.getQueryData<{ courses: unknown[] }>(["catalog.list", NO_FILTERS])?.courses.length;
+  const known = !hydrated ? undefined : cache.getQueryData<{ courses: unknown[] }>(["catalog.list", NO_FILTERS])?.courses.length;
   const query = useQuery({
     queryKey: ["catalog.list", applied],
     queryFn: () => client.query("catalog.list", applied),
@@ -52,8 +46,17 @@ export function Catalog() {
     // needless replace makes the router ask the server for the page again.
     const wanted = toUrl(applied);
     if (new URLSearchParams(window.location.search).toString() === wanted) return;
+    asked.current.push(wanted);
     router.replace(wanted ? `${pathname}?${wanted}` : pathname, { scroll: false });
   }, [applied, pathname, router]);
+
+  // The header search and the Explore menu change the address while this list is open. Follow
+  // them, but ignore addresses this form set itself, or fast typing would be undone.
+  useEffect(() => {
+    const at = asked.current.indexOf(address);
+    if (at >= 0) asked.current.splice(0, at + 1);
+    else setFilters((current) => (toUrl(current) === address ? current : fromUrl(new URLSearchParams(address))));
+  }, [address]);
 
   const set = (change: Partial<CatalogFilters>) => setFilters((current) => ({ ...current, ...change }));
 
@@ -63,8 +66,8 @@ export function Catalog() {
         <Field label="Search">
           {(field) => (
             <div className="relative">
-              <MagnifyingGlass size={20} className="pointer-events-none absolute left-3.5 top-3 text-muted" />
-              <Input {...field} type="search" className="pl-11" placeholder="Topic or instructor" value={filters.search} onChange={(event) => set({ search: event.target.value })} />
+              <MagnifyingGlass size={20} className="pointer-events-none absolute left-4 top-3.5 text-muted" />
+              <Input {...field} type="search" className="rounded-full pl-11" placeholder="Topic or instructor" value={filters.search} onChange={(event) => set({ search: event.target.value })} />
             </div>
           )}
         </Field>
@@ -84,7 +87,7 @@ export function Catalog() {
           {(field) => (
             <Select {...field} value={filters.month} onChange={(event) => set({ month: event.target.value })}>
               <option value="">Any month</option>
-              {query.data?.months.map((month) => (
+              {hydrated && query.data?.months.map((month) => (
                 <option key={month} value={month}>
                   {formatMonth(`${month}-15T00:00:00Z`)}
                 </option>
@@ -106,7 +109,7 @@ export function Catalog() {
         </Field>
       </form>
       <div className="mt-8">
-        <Load query={query} skeleton={<CourseGridSkeleton count={skeletonCount(known)} className={CATALOG_GRID} />}>
+        {!hydrated ? <CourseGridSkeleton count={skeletonCount(undefined)} className={CATALOG_GRID} /> : <Load query={query} skeleton={<CourseGridSkeleton count={skeletonCount(known)} className={CATALOG_GRID} />}>
           {({ courses }) =>
             courses.length === 0 ? (
               <Empty title="No courses match" action={<Button onClick={() => setFilters(NO_FILTERS)}>Clear filters</Button>}>
@@ -119,14 +122,14 @@ export function Catalog() {
                     {plural(courses.length, "course")}
                   </p>
                   {toUrl(filters) && (
-                    <button type="button" onClick={() => setFilters(NO_FILTERS)} className="text-sm font-medium text-accent underline-offset-4 hover:underline">
+                    <button type="button" onClick={() => setFilters(NO_FILTERS)} className="text-sm font-medium text-accent underline underline-offset-4">
                       Clear filters
                     </button>
                   )}
                 </div>
                 <ul className={CATALOG_GRID}>
-                  {courses.map((course, index) => (
-                    <li key={course.id} className="animate-rise" style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }}>
+                  {courses.map((course) => (
+                    <li key={course.id}>
                       <CourseCard course={course} />
                     </li>
                   ))}
@@ -134,7 +137,7 @@ export function Catalog() {
               </>
             )
           }
-        </Load>
+        </Load>}
       </div>
     </>
   );

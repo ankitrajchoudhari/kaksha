@@ -1,5 +1,5 @@
 import { Document, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
-import { BRAND } from "@/config/brand";
+import { BRAND, SUB_BRAND } from "@/config/brand";
 import { formatDate, formatNumber } from "@/lib/format";
 import type { InvoiceView } from "@/services/wallet";
 
@@ -29,6 +29,7 @@ function InvoiceDocument({ invoice, organisation }: { invoice: InvoiceView; orga
         <View style={styles.row}>
           <View style={{ maxWidth: 260 }}>
             <Text style={[styles.bold, { fontSize: 15 }]}>{organisation.name}</Text>
+            <Text style={styles.muted}>{SUB_BRAND}</Text>
             <Text style={styles.muted}>{organisation.address}</Text>
             <Text style={styles.muted}>{organisation.contact}</Text>
           </View>

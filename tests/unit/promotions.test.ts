@@ -1,6 +1,10 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it } from "vitest";
-import { promotionProblems, promotionStatus, type PromotionInput } from "@/domain/promotions";
+import { PROMOTION_THEMES } from "@/config/promotions";
+import { currentTheme, LEGACY_THEMES, promotionProblems, promotionStatus, THEMES, type PromotionInput } from "@/domain/promotions";
 import { DAY } from "@/domain/time";
+import { PromoBanner } from "@/features/promotions/promo-banner";
 import type { Database } from "@/services/context";
 import { deletePromotion, listLivePromotions, listPromotions, savePromotion, setPromotionActive } from "@/services/promotions";
 import { contextFor, courseBySlug, freshDb, NOW } from "./helpers";
@@ -15,8 +19,7 @@ const iso = (offset: number) => new Date(NOW + offset).toISOString();
 const draft = (change: Partial<PromotionInput> = {}): PromotionInput => ({
   placement: "dashboard",
   style: "campaign",
-  theme: "graphite",
-  glow: false,
+  theme: "gradient",
   eyebrow: "",
   headline: "Diwali week",
   body: "",
@@ -52,6 +55,38 @@ describe("promotion rules", () => {
     expect(promotionProblems(draft({ offers: [offer, offer, offer, offer] })).map((p) => p.field)).toContain("offers");
     expect(promotionProblems(draft({ offers: [{ title: "", note: "x" }] })).map((p) => p.field)).toContain("offers");
     expect(promotionProblems(draft({ offers: [offer, offer, offer] }))).toEqual([]);
+  });
+});
+
+describe("promotion colours", () => {
+  const banner = (theme: string, style: PromotionInput["style"]) =>
+    renderToStaticMarkup(createElement(PromoBanner, { promotion: { ...draft({ style }), theme: theme as PromotionInput["theme"], course: null }, preview: true }));
+
+  it("offers exactly four schemes in the picker", () => {
+    expect(THEMES.map((theme) => PROMOTION_THEMES[theme].label)).toEqual(["Gradient", "Night", "Paper", "Coin"]);
+    expect(Object.keys(PROMOTION_THEMES)).toHaveLength(4);
+  });
+
+  it("still draws and saves promotions that carry an old colour name", () => {
+    expect(Object.keys(LEGACY_THEMES)).toEqual(["graphite", "terracotta", "ivory", "dusk", "blackboard", "chalk"]);
+    const surfaces = {
+      graphite: "bg-brand-deep",
+      terracotta: "--gradient-hero",
+      ivory: "bg-paper",
+      dusk: "bg-brand-deep",
+      blackboard: "bg-brand-deep",
+      chalk: "bg-paper",
+      "a-name-nobody-knows": "bg-brand-deep",
+    };
+    for (const [theme, surface] of Object.entries(surfaces)) {
+      for (const style of ["campaign", "course", "announcement"] as const) {
+        const html = banner(theme, style);
+        expect(html, `${theme}, ${style}`).toContain("Diwali week");
+        expect(html, `${theme}, ${style}`).toContain(surface);
+        expect(html).toBe(banner(currentTheme(theme), style));
+      }
+    }
+    for (const theme of Object.keys(LEGACY_THEMES) as (keyof typeof LEGACY_THEMES)[]) expect(promotionProblems(draft({ theme }))).toEqual([]);
   });
 });
 

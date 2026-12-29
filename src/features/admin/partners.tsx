@@ -58,7 +58,7 @@ export function Partners() {
                       cell: (row) => (
                         <button
                           type="button"
-                          className="inline-flex items-center gap-2 whitespace-nowrap font-semibold hover:underline"
+                          className="inline-flex items-center gap-2 whitespace-nowrap font-semibold transition-colors hover:text-brand"
                           onClick={async () => {
                             await navigator.clipboard.writeText(row.url);
                             toast.success("Link copied");

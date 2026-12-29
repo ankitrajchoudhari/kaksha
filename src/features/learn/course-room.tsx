@@ -46,7 +46,7 @@ function RoomView({ room }: { room: Room }) {
               <li key={session.id} className="grid items-center gap-x-6 gap-y-2 border-b border-line py-4 sm:grid-cols-[9.5rem_1fr_auto]">
                 <div className="leading-snug">
                   <p className="font-semibold">{formatWeekday(session.startsAt)}</p>
-                  <p className="tabular text-[15px] text-muted">{formatTimeRange(session.startsAt, session.endsAt)}</p>
+                  <p className="tabular text-base text-muted">{formatTimeRange(session.startsAt, session.endsAt)}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <h3>{session.title}</h3>
@@ -129,7 +129,7 @@ function RecordingState({ session, onWatch }: { session: RoomSession; onWatch: (
       <Button variant="outline" size="sm" onClick={onWatch} aria-label={`Watch ${session.title}`}>
         <Play size={16} weight="fill" /> Watch
       </Button>
-      <span className="text-[15px] text-muted">Until {formatDate(recording.availableUntil)}</span>
+      <span className="text-base text-muted">Until {formatDate(recording.availableUntil)}</span>
     </div>
   );
 }

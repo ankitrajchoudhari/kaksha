@@ -52,7 +52,7 @@ export function Emails() {
                   {
                     header: "Subject",
                     cell: (row) => (
-                      <button type="button" className="text-left font-semibold underline-offset-4 hover:underline" onClick={() => setReading(row)}>
+                      <button type="button" className="text-left font-semibold transition-colors hover:text-brand" onClick={() => setReading(row)}>
                         {row.subject}
                       </button>
                     ),
@@ -137,7 +137,7 @@ export function Integrations() {
             <div>
               <h2 className="text-xl">{name}</h2>
               <p className="text-muted">{purpose}</p>
-              <p className="mt-1.5 break-words text-[15px]">Needs {keys.join(", ")}</p>
+              <p className="mt-1.5 break-words text-base">Needs {keys.join(", ")}</p>
             </div>
             <div>
               <Tag>Not connected</Tag>

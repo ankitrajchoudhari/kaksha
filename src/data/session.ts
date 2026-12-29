@@ -62,12 +62,12 @@ export function writeSessionHint(state: SessionState) {
 }
 
 /**
- * Where the Kaksha logo leads. A signed-in person stays inside their own part of the site (My
+ * Where the logo leads. A signed-in person stays inside their own part of the site (My
  * classes, Teaching or Admin); a guest, and anyone while the session is loading, goes to "/".
  * The home page itself stays open to everyone who types its address.
  */
 export function logoTarget(state: SessionState, roles: Role[] | undefined): { href: string; label: string } {
-  if (state !== "member" || !roles) return { href: "/", label: "Kaksha home" };
+  if (state !== "member" || !roles) return { href: "/", label: "DeepTrustxAI home" };
   const home = memberHome(roles);
-  return { href: home.href, label: `Kaksha: ${home.label}` };
+  return { href: home.href, label: `DeepTrustxAI: ${home.label}` };
 }

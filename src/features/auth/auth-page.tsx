@@ -1,5 +1,11 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Coin3d } from "@/components/art/coin";
+import { ParticleWord } from "@/components/art/particle-word";
+import { SUB_BRAND } from "@/config/brand";
+import { CoinRate } from "@/features/wallet/coin-rate";
+import { cn } from "@/lib/cn";
 
 interface AuthPageProps {
   title: string;
@@ -28,14 +34,27 @@ export const AuthPage = ({ title, intro, children, guestOnly = false }: AuthPage
 );
 
 const AuthForm = ({ title, intro, children, guestOnly }: AuthPageProps) => (
-  <main id="main" data-show={guestOnly ? "guest" : undefined} className="relative grid flex-1 place-items-center overflow-hidden bg-wall px-4 py-10 md:py-16 [&~footer]:mt-0">
-    <div aria-hidden className="dot-grid absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
-    <div aria-hidden className="absolute -right-24 -top-24 size-80 rounded-full bg-brand/10 blur-3xl" />
-    <div aria-hidden className="absolute -bottom-32 -left-20 size-96 rounded-full bg-marigold/15 blur-3xl" />
-    <div className="surface relative w-full max-w-md animate-rise p-6 shadow-lift sm:p-9">
-      <h1 className="text-[1.9rem]">{title}</h1>
-      {intro && <p className="mt-3 text-muted">{intro}</p>}
-      <div className="mt-7">{children}</div>
+  <main id="main" data-show={guestOnly ? "guest" : undefined} className="relative grid flex-1 place-items-center overflow-hidden bg-wall px-4 py-8 md:py-14 [&~footer]:mt-0">
+    <div className={cn("surface relative w-full overflow-hidden rounded-2xl", guestOnly ? "max-w-md lg:grid lg:max-w-[60rem] lg:grid-cols-2" : "max-w-md")}>
+      {guestOnly && <CoinSide />}
+      <div className="p-6 sm:p-9">
+        <h1 className="text-[1.9rem]">{title}</h1>
+        {intro && <p className="mt-3 text-muted">{intro}</p>}
+        <div className="mt-7">{children}</div>
+      </div>
     </div>
   </main>
+);
+
+/** What an account gets you, beside the form. Phone and tablet: one slim line above it. */
+const CoinSide = () => (
+  <aside className="flex items-center gap-3 bg-marigold-pale px-6 py-3 sm:px-9 lg:flex-col lg:justify-center lg:gap-0 lg:p-10 lg:text-center">
+    <ParticleWord word={SUB_BRAND} className="mb-4 max-w-[19rem] max-lg:hidden" />
+    <Coin3d className="w-12 shrink-0 lg:hidden" />
+    <Image src="/images/coin/pile.webp" alt="" width={900} height={688} sizes="380px" priority draggable={false} className="w-full max-w-[17rem] select-none max-lg:hidden" />
+    <p className="leading-snug lg:mt-7">
+      <CoinRate className="block font-semibold lg:font-display lg:text-2xl lg:text-balance" />
+      <span className="text-sm text-muted lg:mt-2 lg:block lg:text-base">Use them for any live course.</span>
+    </p>
+  </aside>
 );

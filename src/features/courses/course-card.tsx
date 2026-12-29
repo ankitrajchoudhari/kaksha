@@ -4,7 +4,7 @@ import { ArrowRight, BookOpenText } from "@phosphor-icons/react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { Coins } from "@/components/art/coin";
-import { CourseArt } from "@/components/art/course-art";
+import { SubjectPicture } from "@/components/art/subject-picture";
 import { ButtonLink } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/states";
 import { Tag } from "@/components/ui/tag";
@@ -57,31 +57,24 @@ export function CourseCard({ course, className }: { course: CourseSummary; class
   return (
     <article
       style={{ "--accent": color } as CSSProperties}
-      className={cn("surface lift group relative flex h-full flex-col overflow-hidden", className)}
+      className={cn("surface lift rounded-xl group relative flex h-full flex-col overflow-hidden", className)}
     >
-      <div className="tint relative flex h-40 items-center justify-center p-6 md:h-44">
-        <div aria-hidden className="dot-grid absolute inset-0 opacity-60" />
-        <CourseArt
-          category={course.category}
-          className="relative h-full w-auto drop-shadow-[0_12px_14px_rgb(26_24_29/0.18)] transition-transform duration-500 group-hover:-translate-y-1 group-hover:scale-105"
-        />
+      <div className="relative h-40 overflow-hidden md:h-48">
+        <SubjectPicture category={course.category} className="transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
         {badge && (
-          <span className="absolute left-3 top-3">
-            <Tag tone={badge.tone} className="shadow-xs">
-              {badge.tone === "live" && <span className="size-1.5 rounded-full bg-white" />}
-              {badge.text}
-            </Tag>
+          <span className="absolute left-3 top-3 rounded-md bg-paper px-2 py-1 shadow-xs">
+            <Tag tone={badge.tone}>{badge.text}</Tag>
           </span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col p-6">
         <div className="flex items-center justify-between gap-3">
           <p className="eyebrow truncate text-[var(--accent)]">{label}</p>
-          <span className="shrink-0 rounded-md border border-line px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted">{course.language}</span>
+          <span className="shrink-0 rounded-md border border-line px-2 py-0.5 text-xs font-semibold text-muted">{course.language}</span>
         </div>
         <h3 className="mt-2 text-lg leading-snug">
-          <Link href={href} className="outline-none after:absolute after:inset-0 focus-visible:underline">
+          <Link href={href} className="transition-colors group-hover:text-brand after:absolute after:inset-0">
             {course.title}
           </Link>
         </h3>
@@ -99,7 +92,7 @@ export function CourseCard({ course, className }: { course: CourseSummary; class
             <p className="mt-0.5 text-xs text-muted">{course.cpeCredits} CPE credits</p>
           </div>
           <div className="flex items-center gap-2">
-            <ButtonLink href={course.enrolled ? `/learn/${course.slug}` : `${href}#enrol`} size="sm" className="relative z-10 h-10 px-5">
+            <ButtonLink href={course.enrolled ? `/learn/${course.slug}` : `${href}#enrol`} size="sm" className="relative z-10">
               {course.enrolled ? "Open" : "Enrol"}
             </ButtonLink>
             {/* The whole card already opens the course through the title link, so this arrow is only a cue. */}
@@ -107,7 +100,7 @@ export function CourseCard({ course, className }: { course: CourseSummary; class
               aria-hidden
               className="grid size-10 place-items-center rounded-full border border-ink/15 text-ink transition-colors group-hover:border-ink/40 group-hover:bg-canvas"
             >
-              <ArrowRight size={16} weight="bold" className="transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight size={16} weight="bold" />
             </span>
           </div>
         </div>
@@ -119,8 +112,8 @@ export function CourseCard({ course, className }: { course: CourseSummary; class
 /** The same box, grey and shimmering, while the list loads. */
 export function CourseCardSkeleton() {
   return (
-    <div aria-hidden className="surface flex h-full flex-col overflow-hidden">
-      <Skeleton className="h-40 rounded-none md:h-44" />
+    <div aria-hidden className="surface flex h-full rounded-xl flex-col overflow-hidden">
+      <Skeleton className="h-40 rounded-none md:h-48" />
       <div className="grid gap-3 p-5">
         <div className="flex justify-between">
           <Skeleton className="h-3 w-24" />
@@ -132,7 +125,7 @@ export function CourseCardSkeleton() {
         <div className="mt-3 flex items-end justify-between">
           <Skeleton className="h-6 w-16" />
           <div className="flex gap-2">
-            <Skeleton className="h-10 w-20 rounded-full" />
+            <Skeleton className="h-10 w-20" />
             <Skeleton className="size-10 rounded-full" />
           </div>
         </div>

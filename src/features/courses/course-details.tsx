@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Coins } from "@/components/art/coin";
-import { CourseArt } from "@/components/art/course-art";
+import { SubjectPicture } from "@/components/art/subject-picture";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Load, Skeleton } from "@/components/ui/states";
 import { CourseStatusTag } from "@/components/ui/tag";
@@ -11,6 +11,7 @@ import { CATEGORIES } from "@/config/catalog";
 import { useData, useMe } from "@/data/hooks";
 import { formatDateRange, formatTimeRange, formatWeekday, plural } from "@/lib/format";
 import type { CoursePage } from "@/services/catalog";
+import { AddToCart } from "@/features/cart/add-to-cart";
 import { EnrollDialog } from "./enroll-dialog";
 import { ShareButtons } from "./share-buttons";
 import { usePartnerCode } from "./use-partner-code";
@@ -38,9 +39,8 @@ function Details({ course, memoryDays }: { course: CoursePage; memoryDays: numbe
   return (
     <>
       <div className="relative overflow-hidden border-b border-line bg-wall" style={{ "--accent": CATEGORIES[course.category].color } as CSSProperties}>
-        <div aria-hidden className="dot-grid absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
         <div className="container-page relative grid items-center gap-8 py-8 md:grid-cols-[1fr_16rem] md:py-12 lg:grid-cols-[1fr_24rem] lg:py-16">
-          <div className="animate-rise">
+          <div>
             <p className="eyebrow text-[var(--accent)]">
               {CATEGORIES[course.category].label} · {course.level}
             </p>
@@ -51,14 +51,13 @@ function Details({ course, memoryDays }: { course: CoursePage; memoryDays: numbe
             )}
             <h1 className="mt-3">{course.title}</h1>
             <p className="mt-4 max-w-xl text-lg leading-snug text-muted md:text-xl">{course.summary}</p>
-            <p className="mt-5 text-[15px] font-medium md:text-base">
+            <p className="mt-5 text-base font-medium md:text-base">
               Taught by {course.instructors.join(" and ")}
               {course.startsAt && course.endsAt && <>, {formatDateRange(course.startsAt, course.endsAt)}</>}
             </p>
           </div>
-          <div className="tint relative mx-auto grid h-44 w-full max-w-xs place-items-center rounded-3xl border border-ink/5 p-6 md:h-56 lg:h-72 lg:max-w-none">
-            <div aria-hidden className="dot-grid absolute inset-0 rounded-3xl opacity-60" />
-            <CourseArt category={course.category} className="relative drop-shadow-[0_16px_18px_rgb(26_24_29/0.2)]" />
+          <div className="relative aspect-video w-full overflow-hidden rounded-2xl md:aspect-square lg:aspect-[4/3]">
+            <SubjectPicture category={course.category} sizes="(min-width:1024px) 520px, 100vw" />
           </div>
         </div>
       </div>
@@ -67,7 +66,7 @@ function Details({ course, memoryDays }: { course: CoursePage; memoryDays: numbe
         <div className="min-w-0 max-md:order-2">
           <p className="max-w-prose text-lg leading-relaxed md:text-xl">{course.description}</p>
           {course.prerequisites && (
-            <p className="mt-6 max-w-prose rounded-xl border-l-4 border-marigold bg-marigold-pale/60 px-4 py-3 text-[15px]">
+            <p className="mt-6 max-w-prose rounded-xl border-l-4 border-accent bg-accent-pale px-4 py-3 text-base">
               <strong>Before you join:</strong> {course.prerequisites}
             </p>
           )}
@@ -80,7 +79,7 @@ function Details({ course, memoryDays }: { course: CoursePage; memoryDays: numbe
                   <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-brand/10 font-display text-sm font-semibold text-accent">{index + 1}</span>
                   {module.title}
                 </h3>
-                <ul className="list-disc space-y-0.5 pl-5 text-[15px] text-muted marker:text-accent/50 max-sm:pl-15">
+                <ul className="list-disc space-y-0.5 pl-5 text-base text-muted marker:text-accent/50 max-sm:pl-15">
                   {module.topics.map((topic) => (
                     <li key={topic}>{topic}</li>
                   ))}
@@ -104,7 +103,7 @@ function Details({ course, memoryDays }: { course: CoursePage; memoryDays: numbe
         <aside className="max-md:order-1">
           <div className="grid gap-5 md:sticky md:top-24">
             <EnrollBox course={course} memoryDays={memoryDays} />
-            <dl className="surface grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 p-5 text-[15px]">
+            <dl className="surface grid grid-cols-[auto_1fr] gap-x-6 gap-y-2.5 p-5 text-base">
               {facts.map(([label, value]) => (
                 <div key={label} className="contents">
                   <dt className="text-muted">{label}</dt>
@@ -174,7 +173,7 @@ function EnrollBox({ course, memoryDays }: { course: CoursePage; memoryDays: num
   }
 
   return (
-    <div id={ENROL_BOX_ID} className="surface scroll-mt-24 p-5 shadow-lift md:p-6">
+    <div id={ENROL_BOX_ID} className="surface scroll-mt-24 p-5 md:p-6">
       <p className="eyebrow mb-2 text-muted">Price</p>
       <div className="flex items-baseline gap-3">
         <Coins amount={price?.price ?? course.priceCoins} size={34} className="items-center text-4xl font-bold leading-none" />
@@ -211,6 +210,7 @@ function EnrollBox({ course, memoryDays }: { course: CoursePage; memoryDays: num
           </Button>
         )}
       </div>
+      {course.status === "approved" && !course.enrolled && !full && <AddToCart slug={course.slug} className="mt-3 w-full" />}
       {course.status === "approved" && !course.enrolled && !full && course.seatsLeft !== null && (
         <p className="mt-3 text-center text-sm text-muted">{plural(course.seatsLeft, "seat")} left</p>
       )}

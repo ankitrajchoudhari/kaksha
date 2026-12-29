@@ -3,6 +3,7 @@ import {
   Bank, BookOpenText, CalendarDots, Certificate, ChalkboardTeacher, ChartBar, ClipboardText, EnvelopeSimple, GearSix, Gift,
   Handshake, House, ListChecks, Megaphone, PlugsConnected, SealCheck, SignIn, SlidersHorizontal, SquaresFour, UserCircle, UsersThree, Wallet,
 } from "@phosphor-icons/react";
+import { SUB_BRAND } from "./brand";
 import { can, type Capability } from "@/domain/permissions";
 import type { User } from "@/domain/types";
 
@@ -65,14 +66,15 @@ export const FOOTER_NAV: { heading: string; items: { href: string; label: string
     heading: "Learn",
     items: [
       { href: "/courses", label: "All courses" },
+      { href: "/subscribe", label: "Subscribe" },
       { href: "/dashboard", label: "My classes" },
       { href: "/certificates", label: "My certificates" },
     ],
   },
   {
-    heading: "Kaksha",
+    heading: SUB_BRAND,
     items: [
-      { href: "/teach", label: "Teach a course" },
+      { href: "/#coins", label: "How coins work" },
       { href: "/verify", label: "Check a certificate" },
       { href: "/contact", label: "Contact" },
     ],

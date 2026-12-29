@@ -2,7 +2,7 @@
 
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
-import { BRAND } from "@/config/brand";
+import { BRAND, SUB_BRAND } from "@/config/brand";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateRange } from "@/lib/format";
 import type { CertificateView } from "@/services/certificates";
@@ -27,7 +27,8 @@ export function CertificateFace({ certificate, className }: { certificate: Certi
     <div className={cn("@container", className)}>
       <div className="relative flex aspect-[1.414] flex-col border-[1.2cqw] border-brand bg-paper p-[5cqw] shadow-lift">
         <p className="text-[2.6cqw] font-bold leading-none">{certificate.organisation}</p>
-        <p className="mt-[5cqw] text-[2.2cqw] leading-tight text-muted">This certifies that</p>
+        <p className="mt-[0.7cqw] text-[1.9cqw] leading-none text-muted">{SUB_BRAND}</p>
+        <p className="mt-[3.4cqw] text-[2.2cqw] leading-tight text-muted">This certifies that</p>
         <p className="text-[6.4cqw] font-display font-semibold leading-[1.1] tracking-tight">{certificate.namePrinted}</p>
         <p className="mt-[1.4cqw] text-[2.2cqw] leading-tight text-muted">took part in</p>
         <p className="max-w-[80%] text-[3.7cqw] font-semibold leading-[1.15]">{certificate.courseTitle}</p>

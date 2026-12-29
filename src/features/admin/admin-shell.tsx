@@ -28,7 +28,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     key={href}
                     href={href}
                     aria-current={isCurrent(href) ? "page" : undefined}
-                    className={cn("flex h-10 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 text-[15px] font-medium text-muted transition-colors hover:bg-ink/5 hover:text-ink", isCurrent(href) && "bg-brand text-chalk shadow-glow hover:bg-brand hover:text-chalk")}
+                    className={cn("flex h-10 items-center gap-2.5 whitespace-nowrap rounded-lg px-3 text-base font-medium text-muted transition-colors hover:bg-ink/5 hover:text-ink", isCurrent(href) && "bg-brand text-chalk hover:bg-brand hover:text-chalk")}
                   >
                     <ItemIcon size={20} weight="light" /> {label}
                   </Link>

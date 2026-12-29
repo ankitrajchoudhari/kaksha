@@ -41,7 +41,7 @@ export async function payWithRazorpay(order: { orderId: string; email: string; o
       order_id: order.orderId,
       name: order.organisation,
       prefill: { email: order.email },
-      theme: { color: BRAND.graphite },
+      theme: { color: BRAND.brand },
       handler: () => resolve("paid"),
       modal: { ondismiss: () => resolve("dismissed") },
     }).open();

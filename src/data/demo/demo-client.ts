@@ -1,4 +1,5 @@
 import type { Context, Database, Ports } from "@/services/context";
+import { COMPANY, SUB_BRAND } from "@/config/brand";
 import { PLACEMENTS } from "@/domain/promotions";
 import { commands, queries } from "@/services";
 import { runDueJobs } from "@/services/jobs";
@@ -8,6 +9,8 @@ import { createSeed, seedPromotions } from "./seed";
 
 const DATABASE_KEY = "kaksha.demo.database.v1";
 const SESSION_KEY = DEMO_SESSION_KEY;
+/** Set once this browser has been given the sample home page slides, so deleting them stays deleted. */
+const HOME_SLIDES_KEY = "kaksha.demo.home-slides";
 
 const ports: Ports = {
   // An address that can't lead into a stranger's meeting.
@@ -41,9 +44,20 @@ export function createDemoClient(): DataClient {
     // Browsers that saved the demo before promotions existed, or before they moved to the
     // dashboard, get the current sample ones.
     if (!db.promotions || db.promotions.some((row) => !PLACEMENTS.includes(row.placement))) db.promotions = seedPromotions(db, Date.now());
+    // Browsers that saved the demo before the home carousel existed get its sample slides once.
+    if (!localStorage.getItem(HOME_SLIDES_KEY)) {
+      if (!db.promotions.some((row) => row.placement === "home")) {
+        db.promotions.push(...seedPromotions(db, Date.now()).filter((row) => row.placement === "home"));
+      }
+      localStorage.setItem(HOME_SLIDES_KEY, "1");
+    }
+    // Browsers that saved the demo while the company was still called Kaksha.
+    if (db.settings.organisationName === SUB_BRAND) db.settings.organisationName = COMPANY;
     // Stands in for the background worker: catch up on anything that fell due.
     runDueJobs(contextFor(db, null));
-    write(db);
+    // Every screen reads through here, and most reads change nothing, so skip the slow save when they don't.
+    const next = JSON.stringify(db);
+    if (next !== saved) localStorage.setItem(DATABASE_KEY, next);
     return db;
   }
 

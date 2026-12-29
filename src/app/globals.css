@@ -1,18 +1,16 @@
-@import "@fontsource/poppins/500.css";
-@import "@fontsource/poppins/600.css";
-@import "@fontsource/poppins/700.css";
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/anek-devanagari/wdth.css";
+@import "@fontsource-variable/hanken-grotesk/wght.css";
+@import "@fontsource-variable/hanken-grotesk/wght-italic.css";
 @import "tailwindcss";
 
 /*
  * Design tokens. Every colour, font, radius, shadow and timing on the site comes from here,
  * so a rebrand is an edit to this block and nothing else.
  *
- * The palette is warm paper and graphite ink, with one terracotta accent. Two colours have
- * one job each and appear nowhere else:
+ * The palette is a soft off-white page (never pure white, which glares), violet for actions and links, and near-black
+ * navy for dark bands. The violet-to-pink gradient is for the home carousel and promotions only.
+ * Two colours have one job each:
  *   marigold = coins          ribbon = live right now, or something went wrong
- * PDFs, the 3D coin and QR codes read the same values from config/brand.ts.
+ * PDFs and QR codes read theirs from config/brand.ts, where paper stays pure white for print.
  *
  * Screen sizes (Tailwind's defaults, named here so layouts can be read at a glance):
  *   phone   < md (768px)     one column, thumb-reach navigation at the bottom
@@ -20,43 +18,51 @@
  *   desktop lg (1024px) +    full header, multi-column layouts
  */
 @theme {
-  --color-paper: #ffffff;
-  --color-canvas: #faf8f4;
-  --color-wall: #f4f0e8;
-  --color-wall-deep: #e7e0d3;
-  --color-line: #ebe5da;
-  --color-ink: #1a181d;
-  --color-muted: #6f6a63;
+  --color-paper: #fdfdfe;
+  --color-canvas: #f6f7fa;
+  --color-wall: #edeef4;
+  --color-wall-deep: #e2e5ec;
+  --color-line: #dcdfe6;
+  --color-ink: #2a2b3f;
+  --color-muted: #5a5d6e;
 
-  /* Primary buttons, selected states and dark sections. */
-  --color-brand: #1d1b20;
-  --color-brand-bright: #34313a;
-  --color-brand-deep: #0f0e11;
-  --color-chalk: #f7f4ee;
+  /* Main buttons and selected states; bright is their hover; deep is for dark bands and the footer. */
+  --color-brand: #6440b4;
+  --color-brand-bright: #7a58c4;
+  --color-brand-deep: #202230;
+  /* The offer line above the header: pale, so it does not glare, with its own dark text. */
+  --color-brand-strip: #e3dcf5;
+  --color-brand-strip-ink: #3a2a66;
+  /* White as text and controls on violet and navy, and its quieter partner. */
+  --color-chalk: #ffffff;
+  --color-chalk-soft: #c9c9d6;
 
-  /* Labels, links and highlights. */
-  --color-accent: #b4532c;
-  --color-accent-pale: #f8ebe3;
+  /* Links and highlights; bright is for links on dark bands. */
+  --color-accent: #6440b4;
+  --color-accent-bright: #b79cf5;
+  --color-accent-pale: #f1ebfb;
 
   --color-marigold: #f5b429;
   --color-marigold-deep: #7a4f00;
   --color-marigold-pale: #fdf5e2;
-  --color-ribbon: #c0253d;
-  --color-ribbon-pale: #fbe8eb;
+  --color-ribbon: #b3261e;
+  --color-ribbon-pale: #fbe9e7;
 
-  --font-sans: "Inter Variable", "Anek Devanagari Variable", system-ui, sans-serif;
-  --font-display: "Poppins", "Anek Devanagari Variable", system-ui, sans-serif;
-  --font-hindi: "Anek Devanagari Variable", sans-serif;
+  --font-sans: "Hanken Grotesk Variable", system-ui, sans-serif;
+  --font-display: "Hanken Grotesk Variable", system-ui, sans-serif;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  /* Nothing on the site is smaller than 13px. */
+  --text-xs: 0.8125rem;
 
-  --shadow-xs: 0 1px 2px rgb(26 24 29 / 0.06);
-  --shadow-card: 0 1px 2px rgb(26 24 29 / 0.04), 0 10px 28px -14px rgb(26 24 29 / 0.16);
-  --shadow-lift: 0 2px 4px rgb(26 24 29 / 0.04), 0 28px 56px -24px rgb(26 24 29 / 0.3);
-  --shadow-glow: 0 10px 30px -12px rgb(29 27 32 / 0.55);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  --shadow-xs: 0 1px 2px rgb(42 43 63 / 0.06);
+  /* card: under the pointer. lift: things that float, such as dialogs and round arrows. */
+  --shadow-card: 0 1px 2px rgb(42 43 63 / 0.06), 0 8px 24px -12px rgb(42 43 63 / 0.18);
+  --shadow-lift: 0 2px 6px rgb(42 43 63 / 0.1), 0 16px 40px -16px rgb(42 43 63 / 0.35);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -66,8 +72,29 @@
   --animate-sheet: sheet 360ms var(--ease-out) both;
   --animate-pop: pop 220ms var(--ease-out) both;
   --animate-pulse-dot: pulse-dot 1.8s ease-out infinite;
-  --animate-float: float 7s ease-in-out infinite;
 
+  /* The banner carousel: the old slide leaves as the new one arrives. */
+  --animate-in-right: in-right 650ms var(--ease-out) both;
+  --animate-in-left: in-left 650ms var(--ease-out) both;
+  --animate-out-left: out-left 650ms var(--ease-out) both;
+  --animate-out-right: out-right 650ms var(--ease-out) both;
+
+  @keyframes in-right {
+    from { transform: translateX(100%); }
+    to { transform: none; }
+  }
+  @keyframes in-left {
+    from { transform: translateX(-100%); }
+    to { transform: none; }
+  }
+  @keyframes out-left {
+    from { transform: none; visibility: visible; }
+    to { transform: translateX(-100%); visibility: hidden; }
+  }
+  @keyframes out-right {
+    from { transform: none; visibility: visible; }
+    to { transform: translateX(100%); visibility: hidden; }
+  }
   @keyframes rise {
     from { opacity: 0; transform: translateY(18px); }
     to { opacity: 1; transform: none; }
@@ -85,14 +112,14 @@
     from { opacity: 0; transform: translateY(2%) scale(0.96); }
     to { opacity: 1; transform: none; }
   }
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
-  }
   @keyframes pulse-dot {
-    0% { box-shadow: 0 0 0 0 rgb(192 37 61 / 0.55); }
-    100% { box-shadow: 0 0 0 10px rgb(192 37 61 / 0); }
+    0% { box-shadow: 0 0 0 0 rgb(179 38 30 / 0.55); }
+    100% { box-shadow: 0 0 0 10px rgb(179 38 30 / 0); }
   }
+}
+
+:root {
+  --gradient-hero: linear-gradient(135deg, #4b3a82 0%, #6f55a8 55%, #a05a8c 100%);
 }
 
 @layer base {
@@ -107,8 +134,7 @@
     overflow-x: clip;
   }
   body {
-    @apply bg-paper font-sans text-base leading-relaxed text-ink antialiased md:text-[16.5px];
-    font-feature-settings: "cv11", "ss01";
+    @apply bg-canvas font-sans text-base leading-relaxed text-ink antialiased;
   }
   h1,
   h2,
@@ -116,21 +142,26 @@
   h4 {
     font-family: var(--font-display);
     font-weight: 600;
-    line-height: 1.12;
-    letter-spacing: -0.022em;
+    line-height: 1.16;
+    letter-spacing: -0.01em;
     text-wrap: balance;
   }
   h1 {
-    font-size: clamp(1.9rem, 4.2vw, 3rem);
-    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 600;
   }
   h2 {
-    font-size: clamp(1.55rem, 3vw, 2.25rem);
+    font-size: clamp(1.625rem, 3vw, 2rem);
+    font-weight: 500;
   }
   h3 {
     font-size: 1.125rem;
     line-height: 1.3;
-    letter-spacing: -0.012em;
+    letter-spacing: 0;
+  }
+  /* Section headings lean on one word and press on another: "Learn <em>essential</em> ... <strong>life</strong>". */
+  h2 strong {
+    font-weight: 700;
   }
   p {
     text-wrap: pretty;
@@ -142,20 +173,31 @@
     cursor: pointer;
   }
   :focus-visible {
-    outline: 3px solid var(--color-marigold);
-    outline-offset: 2px;
+    @apply focus-ring;
     border-radius: var(--radius-sm);
   }
+  /* Violet is hard to see on navy, so the ring turns white there, with navy inside it. */
+  .bg-brand-deep :focus-visible {
+    outline-color: var(--color-chalk);
+    box-shadow: 0 0 0 4px var(--color-brand-deep) !important;
+  }
+  /* Links inside running text. Links with their own classes look after themselves. */
+  a:not([class]) {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
   ::selection {
-    background: var(--color-marigold);
-    color: var(--color-ink);
+    background: var(--color-brand);
+    color: var(--color-chalk);
   }
 }
 
 @utility container-page {
   margin-inline: auto;
   width: 100%;
-  max-width: 76rem;
+  max-width: 80.5rem;
   padding-inline: clamp(1rem, 4vw, 2.5rem);
 }
 
@@ -164,13 +206,21 @@
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * The one keyboard focus ring: violet with a white ring inside it, so it shows on white, grey and
+ * the gradient. Navy bands swap the colours (see the base layer). The shadow is important so that it also shows on things that have a shadow.
+ */
+@utility focus-ring {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--color-chalk) !important;
+}
+
 /* The small label above a heading. */
 @utility eyebrow {
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 /* The standard white card. */
@@ -178,35 +228,16 @@
   background: var(--color-paper);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
 }
 
-/* Cards that can be opened rise a little under the pointer. */
+/* Cards that can be opened get a soft shadow under the pointer. They don't move. */
 @utility lift {
-  transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out), border-color 240ms;
+  transition: box-shadow 160ms var(--ease-out);
   @media (hover: hover) {
     &:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-lift);
+      box-shadow: var(--shadow-card);
     }
   }
-}
-
-/* A key you can press: it has a side, and it goes down. */
-@utility key {
-  --key-side: #000000;
-  box-shadow: 0 3px 0 var(--key-side), 0 6px 14px -6px rgb(26 24 29 / 0.35);
-  transition: transform 90ms, box-shadow 90ms, background-color 160ms;
-  &:active:not(:disabled) {
-    transform: translateY(3px);
-    box-shadow: 0 0 0 var(--key-side);
-  }
-}
-
-/* Soft dotted paper behind hero areas. */
-@utility dot-grid {
-  background-image: radial-gradient(rgb(26 24 29 / 0.08) 1px, transparent 1px);
-  background-size: 22px 22px;
 }
 
 /* The carousel's progress dot filling up. */
@@ -243,6 +274,16 @@
   background-color: color-mix(in oklab, var(--accent, var(--color-ink)) 10%, var(--color-canvas));
 }
 
+/*
+ * Sections far down a long page. The browser skips drawing them until they are nearly on screen,
+ * so the top of the page is ready sooner. The size is only a guess to keep the scroll bar steady,
+ * so never use it above something a link jumps to (such as #timetable): the jump would land wrong.
+ */
+@utility below-fold {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 36rem;
+}
+
 /* Hides a scroll bar but keeps the area scrollable, for swipe rows on phones. */
 @utility no-scrollbar {
   scrollbar-width: none;
@@ -269,14 +310,9 @@ html:not([data-session="member"]) [data-show="member"] {
   display: none !important;
 }
 
-/* Set by <Reveal>: hidden until it scrolls into view. */
-[data-reveal="waiting"] {
-  opacity: 0;
-  transform: translateY(18px);
-}
-[data-reveal="shown"] {
-  animation: var(--animate-rise);
-  animation-delay: var(--reveal-delay, 0ms);
+/* Set by the close button on the offer line (see features/offers). */
+html[data-offer-closed] [data-offer-strip] {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -287,8 +323,36 @@ html:not([data-session="member"]) [data-show="member"] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
+}
+
+/* The banner still moves on when motion is reduced, but the new slide fades in instead of sliding. */
+@media (prefers-reduced-motion: reduce) {
+  .slide-in {
+    animation: fade 500ms ease-out both !important;
+  }
+}
+
+/*
+ * The coin turning, as 20 pictures side by side (public/images/coin/spin.webp). They cover half a
+ * turn, and both sides are the same, so two rounds are a full turn.
+ */
+@layer components {
+  .coin-3d {
+    display: block;
+    aspect-ratio: 1;
+    background: url("/images/coin/spin.webp") 0 0 / 2000% 100% no-repeat;
+  }
+}
+@keyframes coin-turn {
+  to {
+    background-position-x: 100%;
+  }
+}
+.coin-turning {
+  animation: coin-turn 480ms steps(20, jump-none) 4;
+}
+@media (hover: hover) {
+  .coin-3d:hover {
+    animation: coin-turn 700ms steps(20, jump-none) 2;
   }
 }

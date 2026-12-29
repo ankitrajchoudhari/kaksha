@@ -1,3 +1,4 @@
+import { COMPANY } from "@/config/brand";
 import { env } from "@/config/env";
 import type { CertificateView } from "@/services/certificates";
 
@@ -19,7 +20,7 @@ export const SAMPLE_CERTIFICATE: CertificateView = {
   instructors: ["your course's instructors"],
   startsAt: "2026-11-07T04:30:00Z",
   endsAt: "2026-11-29T06:30:00Z",
-  organisation: "Kaksha",
+  organisation: COMPANY,
   verifyUrl: `${env.appUrl}/verify`,
 };
 

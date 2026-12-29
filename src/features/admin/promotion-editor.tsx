@@ -7,7 +7,7 @@ import { Field, NumberField, Select, TextField, Textarea } from "@/components/ui
 import { SwitchField } from "@/components/ui/switch-field";
 import { PROMOTION_PLACEMENTS, PROMOTION_STYLES, PROMOTION_THEMES } from "@/config/promotions";
 import { useCommand, useData } from "@/data/hooks";
-import { LIMITS, MAX_OFFERS, PLACEMENTS, promotionProblems, STYLES, THEMES, type PromotionInput } from "@/domain/promotions";
+import { currentTheme, LIMITS, MAX_OFFERS, PLACEMENTS, promotionProblems, STYLES, THEMES, type PromotionInput } from "@/domain/promotions";
 import type { PromotionStyle } from "@/domain/types";
 import { cn } from "@/lib/cn";
 import { PromoBanner } from "@/features/promotions/promo-banner";
@@ -19,8 +19,7 @@ import { CourseSelect } from "./course-select";
 const BLANK: PromotionInput = {
   placement: "dashboard",
   style: "campaign",
-  theme: "graphite",
-  glow: false,
+  theme: "gradient",
   eyebrow: "",
   headline: "",
   body: "",
@@ -35,7 +34,11 @@ const BLANK: PromotionInput = {
   priority: 50,
 };
 
-const fromView = ({ id: _id, createdAt: _c, updatedAt: _u, course: _course, status: _s, ...input }: PromotionView): PromotionInput => input;
+const fromView = ({ id: _id, createdAt: _c, updatedAt: _u, course: _course, status: _s, ...input }: PromotionView): PromotionInput => ({
+  ...input,
+  // A promotion saved under an old colour name opens with the scheme it is shown in now.
+  theme: currentTheme(input.theme),
+});
 
 /** <input type="datetime-local"> speaks the browser's local time without a zone; the data speaks UTC. */
 const toLocalInput = (iso: string | null) => {
@@ -100,7 +103,7 @@ export function PromotionEditor({ promotion, onClose }: { promotion: PromotionVi
           }}
         >
           <fieldset className="grid gap-2.5">
-            <legend className="mb-2 text-[15px] font-semibold">Style</legend>
+            <legend className="mb-2 text-base font-semibold">Style</legend>
             {STYLES.map((style) => (
               <label
                 key={style}
@@ -131,25 +134,25 @@ export function PromotionEditor({ promotion, onClose }: { promotion: PromotionVi
           </Field>
 
           <fieldset>
-            <legend className="mb-2.5 text-[15px] font-semibold">Colours</legend>
-            <div className="flex flex-wrap gap-2.5">
+            <legend className="mb-2.5 text-base font-semibold">Colours</legend>
+            <div className="flex flex-wrap items-start gap-2.5">
               {THEMES.map((theme) => (
-                <label
-                  key={theme}
-                  className={cn(
-                    "flex cursor-pointer items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-sm font-medium transition-colors has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-marigold",
-                    form.theme === theme ? "border-brand" : "border-line hover:border-ink/25",
-                  )}
-                >
-                  <input type="radio" name="theme" className="sr-only" checked={form.theme === theme} onChange={() => set({ theme })} />
-                  <span className="size-6 rounded-full ring-1 ring-inset ring-ink/10" style={{ background: PROMOTION_THEMES[theme].swatch }} />
-                  {PROMOTION_THEMES[theme].label}
-                </label>
+                <div key={theme}>
+                  <label
+                    className={cn(
+                      "flex w-fit cursor-pointer items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-sm font-medium transition-colors has-[:focus-visible]:focus-ring",
+                      form.theme === theme ? "border-brand" : "border-line hover:border-ink/25",
+                    )}
+                  >
+                    <input type="radio" name="theme" className="sr-only" checked={form.theme === theme} onChange={() => set({ theme })} />
+                    <span className="size-6 rounded-full ring-1 ring-inset ring-ink/10" style={{ background: PROMOTION_THEMES[theme].swatch }} />
+                    {PROMOTION_THEMES[theme].label}
+                  </label>
+                  {PROMOTION_THEMES[theme].hint && <p className="mt-1.5 text-sm text-muted">{PROMOTION_THEMES[theme].hint}</p>}
+                </div>
               ))}
             </div>
           </fieldset>
-
-          <SwitchField label="Festive glow" hint="A soft light across the corners, for New Year, Diwali or a launch." checked={form.glow} onChange={(glow) => set({ glow })} />
 
           {form.style === "course" && <CourseSelect value={form.courseId ?? ""} onChange={chooseCourse} />}
           {form.style === "course" && errorFor("courseId") && <p className="-mt-4 text-sm font-medium text-ribbon">{errorFor("courseId")}</p>}
@@ -244,7 +247,7 @@ export function PromotionEditor({ promotion, onClose }: { promotion: PromotionVi
               ))}
             </div>
           </div>
-          <div className="dot-grid overflow-hidden rounded-2xl border border-line bg-canvas p-4 md:p-6">
+          <div className="overflow-hidden rounded-2xl border border-line bg-canvas p-4 md:p-6">
             <div className="mx-auto transition-[max-width] duration-500 ease-out" style={{ maxWidth: DEVICES.find((row) => row.id === device)?.width }}>
               <PromoBanner promotion={{ ...form, headline: form.headline || "Your headline", course }} preview />
             </div>
@@ -260,7 +263,7 @@ function OffersEditor({ form, set, error }: { form: PromotionInput; set: (change
     set({ offers: form.offers.map((offer, at) => (at === index ? { ...offer, ...value } : offer)) });
   return (
     <fieldset className="grid gap-3">
-      <legend className="mb-1 text-[15px] font-semibold">Offer boxes</legend>
+      <legend className="mb-1 text-base font-semibold">Offer boxes</legend>
       <p className="-mt-1 text-sm text-muted">Up to {MAX_OFFERS}. Each has a title and a short note in its footer.</p>
       {form.offers.map((offer, index) => (
         <div key={index} className="grid grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)_auto] items-end gap-2 rounded-xl bg-canvas p-3">

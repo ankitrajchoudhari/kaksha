@@ -1,8 +1,9 @@
+import { COMPANY } from "./brand";
 import type { Settings } from "@/domain/types";
 
 /** Starting values from the design document. Admin settings override them at run time. */
 export const DEFAULT_SETTINGS: Settings = {
-  organisationName: "Kaksha",
+  organisationName: COMPANY,
   organisationAddress: "Add your organisation's address in Admin settings",
   organisationContact: "support@example.com",
   invoicePrefix: "INV",

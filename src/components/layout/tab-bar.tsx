@@ -17,7 +17,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       <ul className="grid" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map(({ href, label, short, icon: ItemIcon }) => {
@@ -28,13 +28,11 @@ export function TabBar() {
                 href={href}
                 aria-current={current ? "page" : undefined}
                 className={cn(
-                  "flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-medium text-muted transition-colors active:bg-wall",
-                  current && "text-ink",
+                  "flex h-16 flex-col items-center justify-center gap-1 border-t-2 border-transparent text-xs font-medium text-muted transition-colors active:bg-wall",
+                  current && "border-brand text-brand",
                 )}
               >
-                <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-colors", current && "bg-ink/7")}>
-                  <ItemIcon size={22} weight={current ? "fill" : "regular"} />
-                </span>
+                <ItemIcon size={24} weight="regular" />
                 {short ?? label}
               </Link>
             </li>

@@ -36,6 +36,10 @@ export function toSummary(ctx: Context, course: Course) {
     currentStartsAt: current?.startsAt ?? null,
     /** When that class ends, so a screen can tell "on now" from "next class". */
     currentEndsAt: current?.endsAt ?? null,
+    /** When every class starts and ends, for the home page's timetable. */
+    classTimes: sessions.map(({ startsAt, endsAt }) => ({ startsAt, endsAt })),
+    /** The first few things it teaches, for the details that open beside a card. */
+    highlights: course.modules.slice(0, 3).map((module) => module.title),
     sessionCount: sessions.length,
     totalHours: totalHours(sessions),
     instructors: instructorNames(ctx, course),

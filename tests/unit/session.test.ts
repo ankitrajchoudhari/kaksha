@@ -157,17 +157,17 @@ describe("demo session lifetime", () => {
   });
 });
 
-describe("Kaksha logo", () => {
+describe("the logo", () => {
   it("takes a signed-in person to their own home, by role", () => {
-    expect(logoTarget("member", ["learner"])).toEqual({ href: "/dashboard", label: "Kaksha: Go to My classes" });
+    expect(logoTarget("member", ["learner"])).toEqual({ href: "/dashboard", label: "DeepTrustxAI: Go to My classes" });
     expect(logoTarget("member", ["instructor", "learner"]).href).toBe("/teach");
     expect(logoTarget("member", ["admin"]).href).toBe("/admin");
     expect(logoTarget("member", ["support", "learner"]).href).toBe("/admin");
   });
 
   it("goes to the home page for guests, and while the session is loading", () => {
-    expect(logoTarget("guest", undefined)).toEqual({ href: "/", label: "Kaksha home" });
-    expect(logoTarget("loading", undefined)).toEqual({ href: "/", label: "Kaksha home" });
+    expect(logoTarget("guest", undefined)).toEqual({ href: "/", label: "DeepTrustxAI home" });
+    expect(logoTarget("loading", undefined)).toEqual({ href: "/", label: "DeepTrustxAI home" });
     // Roles alone never count as signed in.
     expect(logoTarget("loading", ["admin"]).href).toBe("/");
   });
