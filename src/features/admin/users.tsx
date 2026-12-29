@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useState, type ReactNode } from "react";
 import { Coins } from "@/components/art/coin";
 import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/ui/data-table";
@@ -10,8 +10,10 @@ import { Load } from "@/components/ui/states";
 import { SwitchField } from "@/components/ui/switch-field";
 import { Tag } from "@/components/ui/tag";
 import { useCommand, useData, useMe } from "@/data/hooks";
+import { COMPANY } from "@/config/brand";
 import { can } from "@/domain/permissions";
 import type { Role, User } from "@/domain/types";
+import { formatDate, formatRupees, plural } from "@/lib/format";
 import { AdminTitle } from "./admin-shell";
 
 const ROLE_LABEL: Record<Role, string> = { learner: "Learner", instructor: "Instructor", support: "Support", admin: "Admin" };
@@ -21,6 +23,7 @@ export function Users() {
   const [search, setSearch] = useState("");
   const query = useData("account.list", { search: useDeferredValue(search) });
   const me = useMe().data?.user;
+  const [viewing, setViewing] = useState<string | null>(null);
   const [access, setAccess] = useState<User | null>(null);
   const [wallet, setWallet] = useState<User | null>(null);
   return (
@@ -55,12 +58,16 @@ export function Users() {
                   </>
                 ),
               },
-              { header: "Courses", numeric: true, value: (row) => row.enrollments, cell: (row) => row.enrollments },
+              { header: "Since", value: (row) => formatDate(row.createdAt), cell: (row) => <span className="whitespace-nowrap">{formatDate(row.createdAt)}</span> },
+              { header: "Workshops", numeric: true, value: (row) => row.enrollments, cell: (row) => row.enrollments },
               { header: "Wallet", numeric: true, value: (row) => row.balance, cell: (row) => <Coins amount={row.balance} size={16} /> },
               {
                 header: "Action",
                 cell: (row) => (
                   <div className="flex gap-2">
+                    <Button size="sm" variant="outline" onClick={() => setViewing(row.id)}>
+                      View
+                    </Button>
                     {can(me, "manage_money") && (
                       <Button size="sm" variant="outline" onClick={() => setWallet(row)}>
                         Adjust coins
@@ -78,11 +85,69 @@ export function Users() {
           />
         )}
       </Load>
+      {viewing && <PersonDialog userId={viewing} onClose={() => setViewing(null)} />}
       {access && <AccessDialog key={access.id} user={access} onClose={() => setAccess(null)} />}
       {wallet && <AdjustDialog key={wallet.id} user={wallet} onClose={() => setWallet(null)} />}
     </>
   );
 }
+
+/** Everything about one person in one place: workshops, payments and certificates. */
+function PersonDialog({ userId, onClose }: { userId: string; onClose: () => void }) {
+  const query = useData("account.detail", { userId });
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()} title={query.data?.user.name ?? "Loading"} description={query.data?.user.email} className="sm:w-[min(44rem,calc(100vw-2rem))]">
+      <Load query={query}>
+        {({ user, balance, courses, payments, certificates }) => (
+          <div className="grid gap-6">
+            <p className="flex flex-wrap items-center gap-x-5 gap-y-1">
+              <Coins amount={balance} size={18} /> <span>With {COMPANY} since {formatDate(user.createdAt)}</span>
+            </p>
+            <Part title="Workshops" empty="No workshops yet.">
+              {courses.map((course) => (
+                <li key={course.id} className="flex flex-wrap justify-between gap-x-6 py-2.5">
+                  <span className="font-medium">{course.title}</span>
+                  <span className="text-muted">
+                    Joined {course.progress.attended} of {plural(course.progress.total, "class", "classes")}, {plural(course.coins, "coin")}
+                  </span>
+                </li>
+              ))}
+            </Part>
+            <Part title="Payments" empty="No payments yet.">
+              {payments.map((payment) => (
+                <li key={payment.id} className="flex flex-wrap justify-between gap-x-6 py-2.5">
+                  <span className="tabular font-medium">{formatRupees(payment.amountInr)}</span>
+                  <span className="text-muted">
+                    {formatDate(payment.createdAt)}, {payment.status}
+                  </span>
+                </li>
+              ))}
+            </Part>
+            <Part title="Certificates" empty="No certificates yet.">
+              {certificates.map((certificate) => (
+                <li key={certificate.publicCode} className="flex flex-wrap justify-between gap-x-6 py-2.5">
+                  <a className="font-medium underline underline-offset-4" href={`/verify/${certificate.publicCode}`} target="_blank">
+                    {certificate.publicCode}
+                  </a>
+                  <span className="text-muted">
+                    {formatDate(certificate.issuedAt)}, {certificate.status}
+                  </span>
+                </li>
+              ))}
+            </Part>
+          </div>
+        )}
+      </Load>
+    </Dialog>
+  );
+}
+
+const Part = ({ title, empty, children }: { title: string; empty: string; children: ReactNode[] }) => (
+  <section>
+    <h3 className="mb-1">{title}</h3>
+    {children.length ? <ul className="divide-y divide-line border-t border-line">{children}</ul> : <p className="text-muted">{empty}</p>}
+  </section>
+);
 
 function AccessDialog({ user, onClose }: { user: User; onClose: () => void }) {
   const [roles, setRoles] = useState(user.roles);

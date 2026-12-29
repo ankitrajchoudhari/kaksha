@@ -51,7 +51,7 @@ export function Promotions() {
           </Button>
         }
       >
-        Promotions
+        Banners and promotions
       </AdminTitle>
       <Load
         query={query}
@@ -66,7 +66,7 @@ export function Promotions() {
         {(promotions) =>
           promotions.length === 0 ? (
             <Empty title="No promotions yet" action={<Button onClick={() => setEditing("new")}>Create the first one</Button>}>
-              A campaign for a festival, one course you want to push, or a line of news.
+              A campaign for a festival, one workshop you want to push, or a line of news.
             </Empty>
           ) : (
             <div className="grid gap-12">

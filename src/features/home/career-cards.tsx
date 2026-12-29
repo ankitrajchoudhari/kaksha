@@ -50,7 +50,7 @@ export function CareerCards() {
         })}
       </ul>
       <Link href="/courses" className="group mt-5 inline-flex h-11 items-center gap-2 font-semibold text-accent transition-colors hover:text-brand-bright">
-        All courses <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+        All workshops <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
       </Link>
     </section>
   );

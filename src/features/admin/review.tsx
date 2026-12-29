@@ -22,8 +22,8 @@ export function Review({ id }: { id: string }) {
 }
 
 const SEND_BACK: Record<Exclude<Decision, "approved">, { title: string; description: string; action: string }> = {
-  changes_requested: { title: "Ask for changes", description: "The course goes back to the instructor with your comment.", action: "Send back" },
-  rejected: { title: "Reject this course", description: "The instructor gets your reason by email.", action: "Reject course" },
+  changes_requested: { title: "Ask for changes", description: "The workshop goes back to the instructor with your comment.", action: "Send back" },
+  rejected: { title: "Reject this workshop", description: "The instructor gets your reason by email.", action: "Reject workshop" },
 };
 
 function ReviewSheet({ data }: { data: ReturnType<typeof getReview> }) {

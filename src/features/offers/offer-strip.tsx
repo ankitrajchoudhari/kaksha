@@ -11,7 +11,7 @@ import { closeStrip } from "./strip-state";
 import { useLowestPrice } from "./use-lowest-price";
 
 /** Pages where people are working, not shopping. */
-const QUIET = ["/admin", "/teach", "/learn", "/login", "/signup"];
+const QUIET = ["/teach", "/learn", "/login", "/signup"];
 
 /**
  * The pale violet line above the header, with the lowest course price. The price is read from the
@@ -28,7 +28,7 @@ export function OfferStrip() {
         className={cn("flex min-h-10 items-center justify-center gap-2 px-10 py-2 text-center text-xs font-bold leading-snug transition-opacity hover:opacity-75 sm:text-sm md:text-[0.9375rem]", price === undefined && "invisible")}
       >
         <CoinIcon size={22} />
-        {price ? `Top live courses from ${price} when you join ${COMPANY}` : "Live weekend courses, open to everyone"}
+        {price ? `Top live workshops from ${price} when you join ${COMPANY}` : "Live weekend workshops, open to everyone"}
       </Link>
       <button type="button" aria-label="Close offer" onClick={closeStrip} className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full hover:bg-brand-strip-ink/10 md:right-3">
         <X size={16} weight="bold" />

@@ -13,7 +13,7 @@ export function MyCertificates() {
       {(certificates) =>
         certificates.length === 0 ? (
           <Empty title="No certificates yet" action={<ButtonLink href="/dashboard">Go to my classes</ButtonLink>}>
-            Join enough classes in a course and your certificate appears here after the last one.
+            Join enough classes in a workshop and your certificate appears here after the last one.
           </Empty>
         ) : (
           <ul className="grid gap-14 lg:grid-cols-2">

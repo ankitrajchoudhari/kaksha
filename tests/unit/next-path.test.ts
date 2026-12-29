@@ -55,7 +55,7 @@ describe("next links after logging in", () => {
   it("sends a signed-in person home instead of following a bad next link", () => {
     expect(memberLanding(`?next=${encodeURIComponent("/\t/evil.com")}`, ["learner"])).toBe("/dashboard");
     expect(memberLanding("?next=/%09/evil.com", ["learner"])).toBe("/dashboard");
-    expect(memberLanding("?next=/%0A/evil.com", ["admin"])).toBe("/admin");
+    expect(memberLanding("?next=/%0A/evil.com", ["instructor"])).toBe("/teach");
     expect(memberLanding(`?next=${encodeURIComponent("/dashboard?x=1#y")}`, ["learner"])).toBe("/dashboard?x=1#y");
   });
 });

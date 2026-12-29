@@ -10,8 +10,8 @@ import { cn } from "@/lib/cn";
 export function TabBar() {
   const { data } = useMe();
   const pathname = usePathname();
-  // Admin and teaching screens have their own navigation and need the full height.
-  if (!data || pathname.startsWith("/admin") || pathname.startsWith("/learn/")) return null;
+  // The workshop room needs the full height.
+  if (!data || pathname.startsWith("/learn/")) return null;
   const items = visibleTo(data.user, TAB_BAR);
 
   return (

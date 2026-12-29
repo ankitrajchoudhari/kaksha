@@ -1,12 +1,13 @@
 import { DomainError } from "@/domain/errors";
-import { checkPartnerCode } from "@/domain/partners";
 import { requireCapability } from "@/domain/permissions";
 import { byStart } from "@/domain/schedule";
 import type { Course, EnrollmentSource, Id, PartnerLink, User } from "@/domain/types";
-import { checkAffordability, quotePrice } from "@/domain/wallet";
+import { checkAffordability } from "@/domain/wallet";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { audit, find, nowIso, type Context } from "./context";
+import { priceFor } from "./coupons";
 import { sendEmail } from "./email";
+import { rewardReferral } from "./referrals";
 import { balanceFor, postToLedger } from "./wallet";
 
 export const activeEnrollments = (ctx: Context, courseId: Id) =>
@@ -18,33 +19,33 @@ export const enrollmentOf = (ctx: Context, userId: Id, courseId: Id) =>
 export const seatsLeft = (ctx: Context, course: Course) =>
   course.maxSeats === null ? null : Math.max(0, course.maxSeats - activeEnrollments(ctx, course.id).length);
 
-const findLink = (ctx: Context, code: string) =>
-  ctx.db.partnerLinks.find((link) => link.code === code.trim().toUpperCase());
-
-/** The price this person would pay right now, with a partner code if it is valid. */
+/** The price this person would pay right now, with their code or the offer on the site, whichever is lower. */
 export function getQuote(ctx: Context, input: { courseId: Id; code: string }) {
   const course = find(ctx.db.courses, input.courseId, "course");
-  const check = input.code ? checkPartnerCode(findLink(ctx, input.code), course.id, ctx.now) : null;
-  const quote = quotePrice(course.priceCoins, check?.ok ? check.link.discountPercent : 0);
+  const { price, applied, codeApplied, codeNote } = priceFor(ctx, course, input.code);
   const balance = ctx.actor ? balanceFor(ctx, ctx.actor.id) : 0;
   return {
-    ...quote,
-    ...checkAffordability(balance, quote.price),
+    listPrice: course.priceCoins,
+    price,
+    ...checkAffordability(balance, price),
     balance,
-    codeNote: check && !check.ok ? check.reason : "",
-    codeApplied: check?.ok ?? false,
+    /** What made it cheaper, in words, or null at the usual price. */
+    discount: applied && price < course.priceCoins ? applied.label : null,
+    codeNote,
+    codeApplied,
   };
 }
 
 /** Takes the coins and creates the enrollment together. If either fails, neither happens. */
-export function enroll(ctx: Context, input: { courseId: Id; code: string; certificateName: string }) {
+export function enroll(ctx: Context, input: { courseId: Id; code: string; certificateName: string; expectedPrice?: number }) {
   const user = find(ctx.db.users, requireCapability(ctx.actor, "learn").id, "account");
   const course = find(ctx.db.courses, input.courseId, "course");
   if (!input.certificateName.trim()) throw new DomainError("invalid", "Enter the name for your certificate.");
 
-  const check = input.code ? checkPartnerCode(findLink(ctx, input.code), course.id, ctx.now) : null;
-  const partnerLink = check?.ok ? check.link : null;
-  const { price } = quotePrice(course.priceCoins, partnerLink?.discountPercent ?? 0);
+  const { price, applied } = priceFor(ctx, course, input.code);
+  // An offer can end while someone is reading. Never take more than the screen said.
+  if (input.expectedPrice !== undefined && price > input.expectedPrice) throw new DomainError("invalid", "The price has just changed. Close this window and look again.");
+  const partnerLink = applied?.partnerLink ?? null;
 
   user.certificateName = input.certificateName.trim();
   const enrollment = createEnrollment(ctx, {
@@ -53,12 +54,15 @@ export function enroll(ctx: Context, input: { courseId: Id; code: string; certif
     source: partnerLink ? "partner" : "paid",
     price,
     partnerLink,
+    couponId: applied?.coupon?.id,
   });
   if (price > 0) {
     postToLedger(ctx, { userId: user.id, type: "purchase", coins: -price, referenceId: enrollment.id, note: course.title });
   }
   if (partnerLink) recordPartnerUse(ctx, partnerLink, course);
-  return { slug: course.slug, balance: balanceFor(ctx, user.id) };
+  if (applied?.coupon) applied.coupon.usesCount += 1;
+  const bonusCoins = rewardReferral(ctx, enrollment, course);
+  return { slug: course.slug, balance: balanceFor(ctx, user.id), bonusCoins };
 }
 
 interface NewEnrollment {
@@ -67,13 +71,14 @@ interface NewEnrollment {
   source: EnrollmentSource;
   price: number;
   partnerLink?: PartnerLink | null;
+  couponId?: Id;
 }
 
-export function createEnrollment(ctx: Context, { user, courseId, source, price, partnerLink }: NewEnrollment) {
+export function createEnrollment(ctx: Context, { user, courseId, source, price, partnerLink, couponId }: NewEnrollment) {
   const course = find(ctx.db.courses, courseId, "course");
-  if (course.status !== "approved") throw new DomainError("not_open", "This course isn't open for enrolment.");
-  if (enrollmentOf(ctx, user.id, courseId)) throw new DomainError("already_enrolled", "You're already enrolled in this course.");
-  if (seatsLeft(ctx, course) === 0) throw new DomainError("course_full", "This course is full.");
+  if (course.status !== "approved") throw new DomainError("not_open", "This workshop isn't open for enrolment.");
+  if (enrollmentOf(ctx, user.id, courseId)) throw new DomainError("already_enrolled", "You're already enrolled in this workshop.");
+  if (seatsLeft(ctx, course) === 0) throw new DomainError("course_full", "This workshop is full.");
 
   const enrollment = {
     id: ctx.newId("enr"),
@@ -83,6 +88,7 @@ export function createEnrollment(ctx: Context, { user, courseId, source, price, 
     listPriceCoins: course.priceCoins,
     coinsCharged: price,
     partnerLinkId: partnerLink?.id ?? null,
+    couponId: couponId ?? null,
     status: "active" as const,
     createdAt: nowIso(ctx),
   };

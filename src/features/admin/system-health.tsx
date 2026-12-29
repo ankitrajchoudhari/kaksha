@@ -45,7 +45,7 @@ export function SystemHealth() {
         ))}
       </ul>
       {health.isError && <p className="text-ribbon">The health check didn&apos;t answer.</p>}
-      {env.dataSource === "demo" && <p className="mt-3 text-muted">The demo has no server behind it, so these stay unconnected.</p>}
+      {env.isDemo && <p className="mt-3 text-muted">The demo has no server behind it, so these stay unconnected.</p>}
     </section>
   );
 }

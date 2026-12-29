@@ -20,29 +20,29 @@ export function MyCourses() {
   return (
     <Page
       title="Teaching"
-      intro="Write a course, send it for approval, then find your learners and recordings here."
+      intro="Write a workshop, send it for approval, then find your learners and recordings here."
       action={
         <Button busy={create.isPending} onClick={() => create.mutate()}>
-          <Plus size={18} weight="bold" /> New course
+          <Plus size={18} weight="bold" /> New workshop
         </Button>
       }
     >
       <Load query={query}>
         {(courses) =>
           courses.length === 0 ? (
-            <Empty title="No courses yet">Start one with New course. Nobody sees it until you submit it and an admin approves it.</Empty>
+            <Empty title="No workshops yet">Start one with New workshop. Nobody sees it until you submit it and an admin approves it.</Empty>
           ) : (
             <ul className="border-t-2 border-ink/80">
               {courses.map((course) => (
                 <li key={course.id} className="grid grid-cols-[4.5rem_1fr] items-center gap-x-6 gap-y-3 border-b border-line py-5 md:grid-cols-[5.5rem_1fr_auto]">
                   <div className="relative h-18 overflow-hidden rounded-lg">
-                    <SubjectPicture category={course.category} sizes="160px" />
+                    <SubjectPicture category={course.category} cover={course.coverUrl} sizes="160px" />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-3">
                       <h2 className="text-2xl">
                         <Link href={`/teach/courses/${course.id}`} className="transition-colors hover:text-brand">
-                          {course.title || "Untitled course"}
+                          {course.title || "Untitled workshop"}
                         </Link>
                       </h2>
                       <CourseStatusTag status={course.status} />

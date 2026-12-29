@@ -1,12 +1,13 @@
 "use client";
 
 import * as HoverCard from "@radix-ui/react-hover-card";
-import { Check, SealCheck, Star } from "@phosphor-icons/react";
+import { Check, Star } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useState, type FocusEvent, type ReactNode } from "react";
 import { SubjectPicture } from "@/components/art/subject-picture";
 import { Skeleton } from "@/components/ui/states";
-import { sampleRating, type Badge } from "@/config/demo-content";
+import { OfferTag, OldPrice } from "@/components/ui/course-price";
+import { DAY } from "@/domain/time";
 import { AddToCart } from "@/features/cart/add-to-cart";
 import { startsOn } from "@/features/home/weekend";
 import { cn } from "@/lib/cn";
@@ -14,16 +15,23 @@ import { formatNumber, formatRupees, formatWeekday, plural } from "@/lib/format"
 import type { CourseSummary } from "@/services/catalog";
 import { inRupees, type Recharge } from "./open-courses";
 
-const BADGES: Record<Badge, string> = {
-  Bestseller: "bg-[#c5e6e3] text-[#0c4a47]",
-  Premium: "bg-brand text-chalk",
-  "Trending now": "bg-wall-deep text-ink",
-  New: "bg-marigold-pale text-marigold-deep",
+const BADGES = {
+  "Few seats left": "bg-brand text-chalk",
+  "Top rated": "bg-[#c5e6e3] text-[#0c4a47]",
+  "Starting soon": "bg-marigold-pale text-marigold-deep",
 };
+type Badge = keyof typeof BADGES;
+
+/** One badge at most, and only for something that is true right now. */
+export function badgeFor({ seatsLeft, rating, startsAt }: Pick<CourseSummary, "seatsLeft" | "rating" | "startsAt">, now: number): Badge | null {
+  if (seatsLeft !== null && seatsLeft > 0 && seatsLeft <= 5) return "Few seats left";
+  if (rating && rating.count >= 5 && rating.average >= 4.5) return "Top rated";
+  const wait = startsAt ? Date.parse(startsAt) - now : -1;
+  return wait > 0 && wait <= 10 * DAY ? "Starting soon" : null;
+}
 
 const BadgeTag = ({ badge }: { badge: Badge }) => (
   <span className={cn("inline-flex h-6 items-center gap-1 rounded px-2 text-xs font-bold", BADGES[badge])}>
-    {badge === "Premium" && <SealCheck size={14} weight="fill" />}
     {badge}
   </span>
 );
@@ -60,34 +68,33 @@ const keyboardOnly = (event: FocusEvent<HTMLElement>) => {
  * rupees. With a mouse or the keyboard, a panel opens beside it with what the course covers.
  */
 export function ProductCard({ course, recharge, now, withCart }: { course: CourseSummary; recharge: Recharge; now: number; withCart?: boolean }) {
-  const sample = sampleRating(course.slug);
+  const badge = badgeFor(course, now);
   const [open, setOpen] = useOnePanel();
   const begun = course.startsAt !== null && Date.parse(course.startsAt) <= now;
   const when = !course.startsAt ? "Dates to be announced" : begun ? `Next class ${formatWeekday(course.currentStartsAt ?? course.startsAt).replace(",", "")}` : startsOn(course.startsAt);
   const chips = (
     <>
-      {sample?.badge && <BadgeTag badge={sample.badge} />}
-      {sample ? (
+      {badge && <BadgeTag badge={badge} />}
+      {course.rating && (
         <>
           <Chip>
-            <Star size={12} weight="fill" className="text-[#b4690e]" />
+            <Star size={13} weight="fill" className="text-star" />
             <span className="sr-only">Rated </span>
-            {sample.rating}
+            {course.rating.average}
           </Chip>
-          <Chip>{plural(sample.count, "rating")}</Chip>
+          <Chip>{plural(course.rating.count, "rating")}</Chip>
         </>
-      ) : (
-        <Chip>{plural(course.sessionCount, "live class", "live classes")}</Chip>
       )}
+      <Chip>{plural(course.sessionCount, "live class", "live classes")}</Chip>
     </>
   );
-  const price = inRupees(course.priceCoins, recharge);
+  const price = inRupees(course.offer?.price ?? course.priceCoins, recharge);
   return (
     <HoverCard.Root open={open} onOpenChange={setOpen} openDelay={120} closeDelay={120}>
       <HoverCard.Trigger asChild onFocus={keyboardOnly}>
         <article className="group relative flex h-full flex-col rounded-2xl border border-line bg-paper p-2.5 transition-[background-color,box-shadow] duration-200 hover:bg-wall/70 hover:shadow-card data-[state=open]:bg-wall/70">
           <div className="relative aspect-video overflow-hidden rounded-xl">
-            <SubjectPicture category={course.category} sizes="(min-width:1024px) 280px, (min-width:640px) 50vw, 82vw" />
+            <SubjectPicture category={course.category} cover={course.coverUrl} sizes="(min-width:1024px) 280px, (min-width:640px) 50vw, 82vw" />
           </div>
           <div className="flex flex-1 flex-col px-1.5 pb-1.5 pt-3">
             <h3 className="text-[1.0625rem] font-semibold leading-snug">
@@ -99,14 +106,10 @@ export function ProductCard({ course, recharge, now, withCart }: { course: Cours
             <p className="mt-0.5 text-sm text-muted">{when}</p>
             <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-4">{chips}</div>
             <div className="mt-3 flex min-h-10 flex-wrap items-center justify-between gap-2">
-              <p className="tabular">
+              <p className="tabular flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className="text-lg font-bold">{formatRupees(price)}</span>
-                {sample && (
-                  <s className="ml-2 text-sm text-muted">
-                    <span className="sr-only">Before: </span>
-                    {formatRupees(sample.wasInr)}
-                  </s>
-                )}
+                {course.offer && <OldPrice className="text-sm">{formatRupees(inRupees(course.priceCoins, recharge))}</OldPrice>}
+                {course.offer && <OfferTag offer={course.offer} />}
               </p>
               {withCart && <AddToCart slug={course.slug} compact className="relative z-10" />}
             </div>
@@ -117,7 +120,7 @@ export function ProductCard({ course, recharge, now, withCart }: { course: Cours
         <HoverCard.Content side="right" sideOffset={2} arrowPadding={24} collisionPadding={12} hideWhenDetached className="z-40 w-[18.5rem] animate-fade rounded-xl border border-line bg-paper p-5 shadow-lift">
           <p className="text-lg font-semibold leading-snug">{course.title}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
-            {sample?.badge && <BadgeTag badge={sample.badge} />}
+            {badge && <BadgeTag badge={badge} />}
             <span className="font-semibold text-[#1f6b4f]">{when}</span>
           </div>
           <p className="mt-2 text-xs text-muted">

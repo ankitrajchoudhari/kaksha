@@ -7,10 +7,10 @@ import type { SiteInfo } from "@/services/catalog";
 
 /** What happens, in order. The numbers come from settings. */
 const steps = (site: SiteInfo) => [
-  { when: "The moment you enrol", what: "Your course room opens and every class date lands in your inbox." },
+  { when: "The moment you enrol", what: "Your workshop room opens and every class date lands in your inbox." },
   { when: `${plural(Math.max(...site.reminderHours), "hour")} before class`, what: "You get a Join link that belongs to you. It works for one class." },
   { when: "Class time", what: "The link takes you into Google Meet and marks you present. Nobody calls a register." },
-  { when: `For ${plural(site.recordingDays, "day")} after`, what: "Watch the recording in your course room, as often as you like." },
+  { when: `For ${plural(site.recordingDays, "day")} after`, what: "Watch the recording in your workshop room, as often as you like." },
   {
     when: `${plural(site.certificateDelayHours, "hour")} after the last class`,
     what: `If you joined at least ${site.thresholdPercent}% of the classes, your certificate arrives.`,

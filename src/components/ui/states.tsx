@@ -42,7 +42,7 @@ export function Load<Data>({ query, skeleton, children }: LoadProps<Data>) {
         title={query.error instanceof DomainError ? query.error.message : "This didn't load"}
         action={
           notFound ? (
-            <ButtonLink href="/courses">See all courses</ButtonLink>
+            <ButtonLink href="/courses">See all workshops</ButtonLink>
           ) : (
             <Button variant="outline" onClick={() => query.refetch()}>
               Try again

@@ -99,13 +99,13 @@ export function Reports() {
       <Load query={query}>
         {(rows) => (
           <DataTable
-            caption="Report by course"
+            caption="Report by workshop"
             rows={rows}
             rowKey={(row) => row.id}
-            empty="Reports start with your first published course."
+            empty="Reports start with your first published workshop."
             exportAs="course-report"
             columns={[
-              { header: "Course", value: (row) => row.title, cell: (row) => <span className="font-semibold">{row.title}</span> },
+              { header: "Workshop", value: (row) => row.title, cell: (row) => <span className="font-semibold">{row.title}</span> },
               { header: "Status", value: (row) => row.status, cell: (row) => <CourseStatusTag status={row.status} /> },
               { header: "Paid", numeric: true, value: (row) => row.paid, cell: (row) => row.paid },
               { header: "Partner", numeric: true, value: (row) => row.partner, cell: (row) => row.partner },

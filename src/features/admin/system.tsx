@@ -28,7 +28,7 @@ export function Emails() {
   const resend = useCommand("admin.resendEmail", { success: "Email sent again", onDone: () => setReading(null) });
   return (
     <>
-      <AdminTitle intro={env.dataSource === "demo" ? "The demo writes every email here instead of sending it." : undefined}>Emails</AdminTitle>
+      <AdminTitle intro={env.isDemo ? "The demo writes every email here instead of sending it." : undefined}>Emails</AdminTitle>
       <Load query={query}>
         {({ log, templates }) => (
           <Tabs.Root defaultValue="sent">

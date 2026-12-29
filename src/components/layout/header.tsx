@@ -153,7 +153,7 @@ function ExploreMenu() {
           <Menu.Separator className="my-1.5 h-px bg-line" />
           <Menu.Item asChild>
             <Link href="/courses" className={cn(menuItem, "text-brand")}>
-              All courses
+              All workshops
             </Link>
           </Menu.Item>
         </Menu.Content>

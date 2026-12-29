@@ -12,7 +12,7 @@ const SPOTS = ["left-[6%] top-[10%]", "right-[8%] top-[22%]", "left-[30%] top-[4
 
 /** The backend answers this address with a short-lived, encrypted HLS playlist for this learner only. */
 const playlistFor = (recordingId: string) =>
-  env.dataSource === "demo"
+  env.isDemo
     ? { src: "/demo/sample/index.m3u8", type: "application/x-mpegURL" }
     : { src: `/api/recordings/${encodeURIComponent(recordingId)}/index.m3u8`, type: "application/x-mpegURL" };
 

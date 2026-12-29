@@ -7,7 +7,7 @@ export default function GlobalError() {
       <body style={{ margin: 0, minHeight: "100vh", display: "grid", placeItems: "center", background: "#f7f7fa", color: "#1c1d2b", fontFamily: "system-ui, sans-serif" }}>
         <main style={{ maxWidth: 460, padding: 24 }}>
           <h1 style={{ fontSize: 28 }}>The site didn&apos;t load</h1>
-          <p style={{ lineHeight: 1.6 }}>Your wallet and courses are safe. Load the page again.</p>
+          <p style={{ lineHeight: 1.6 }}>Your wallet and workshops are safe. Load the page again.</p>
           <button
             type="button"
             onClick={() => window.location.reload()}

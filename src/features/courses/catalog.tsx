@@ -112,14 +112,14 @@ export function Catalog() {
         {!hydrated ? <CourseGridSkeleton count={skeletonCount(undefined)} className={CATALOG_GRID} /> : <Load query={query} skeleton={<CourseGridSkeleton count={skeletonCount(known)} className={CATALOG_GRID} />}>
           {({ courses }) =>
             courses.length === 0 ? (
-              <Empty title="No courses match" action={<Button onClick={() => setFilters(NO_FILTERS)}>Clear filters</Button>}>
+              <Empty title="No workshops match" action={<Button onClick={() => setFilters(NO_FILTERS)}>Clear filters</Button>}>
                 Try another subject, or remove the month or price.
               </Empty>
             ) : (
               <>
                 <div className="mb-5 flex items-center justify-between gap-3">
                   <p aria-live="polite" className="font-display font-semibold">
-                    {plural(courses.length, "course")}
+                    {plural(courses.length, "workshop")}
                   </p>
                   {toUrl(filters) && (
                     <button type="button" onClick={() => setFilters(NO_FILTERS)} className="text-sm font-medium text-accent underline underline-offset-4">

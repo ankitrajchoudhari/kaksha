@@ -11,17 +11,25 @@ import { AdminTitle } from "./admin-shell";
 import { SystemHealth } from "./system-health";
 
 export function Overview() {
-  const query = useData("admin.overview", undefined, { refreshEvery: 60_000 });
+  const query = useData("admin.overview", undefined);
   return (
     <Load query={query}>
       {(data) => {
         const busiest = Math.max(1, ...data.byCourse.map((course) => course.total));
         return (
           <>
-            <AdminTitle>Overview</AdminTitle>
+            <AdminTitle
+              action={
+                <p className="flex items-center gap-2 text-sm font-medium text-muted">
+                  <span aria-hidden className="size-2.5 rounded-full bg-[#1f9d55]" /> Live, updates by itself
+                </p>
+              }
+            >
+              Overview
+            </AdminTitle>
             {data.waiting.length > 0 && (
               <section className="mb-10 rounded-lg border-2 border-ink p-5" aria-label="Waiting for approval">
-                <h2 className="text-2xl">{plural(data.waiting.length, "course")} waiting for you</h2>
+                <h2 className="text-2xl">{plural(data.waiting.length, "workshop")} waiting for you</h2>
                 <ul className="mt-3 divide-y divide-line">
                   {data.waiting.map((course) => (
                     <li key={course.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
@@ -39,6 +47,15 @@ export function Overview() {
               </section>
             )}
 
+            {data.newFeedback > 0 && (
+              <p className="mb-10 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-canvas p-5">
+                <span className="text-lg font-semibold">{plural(data.newFeedback, "learner review")} you can publish</span>
+                <ButtonLink href="/admin/feedback" variant="outline">
+                  Open feedback
+                </ButtonLink>
+              </p>
+            )}
+
             <div className="grid gap-x-12 gap-y-10 xl:grid-cols-2">
               <section>
                 <SectionTitle>Money</SectionTitle>
@@ -47,7 +64,7 @@ export function Overview() {
                     ["Recharges today", formatRupees(data.revenueToday)],
                     ["Recharges this month", formatRupees(data.revenueMonth)],
                     ["Coins sold", <Coins key="sold" amount={data.coinsSold} />],
-                    ["Coins spent on courses", <Coins key="spent" amount={data.coinsSpent} />],
+                    ["Coins spent on workshops", <Coins key="spent" amount={data.coinsSpent} />],
                     ["Coins still in wallets", <Coins key="held" amount={data.coinsHeld} />],
                   ].map(([label, value]) => (
                     <div key={String(label)} className="flex items-baseline justify-between border-b border-line py-2.5">
@@ -56,6 +73,20 @@ export function Overview() {
                     </div>
                   ))}
                 </dl>
+              </section>
+
+              <section>
+                <SectionTitle>Latest activity</SectionTitle>
+                <ul className="border-t-2 border-ink/80">
+                  {data.activity.map((row) => (
+                    <li key={row.id} className="flex justify-between gap-x-6 border-b border-line py-2.5 leading-snug">
+                      <span>
+                        <span className="font-semibold">{row.who}</span> {row.what}
+                      </span>
+                      <span className="shrink-0 whitespace-nowrap text-right text-sm text-muted">{formatDateTime(row.at)}</span>
+                    </li>
+                  ))}
+                </ul>
               </section>
 
               <section>
@@ -77,7 +108,7 @@ export function Overview() {
               </section>
 
               <section>
-                <SectionTitle action={<Link href="/admin/reports" className="font-semibold underline underline-offset-4">Full report</Link>}>Enrolments by course</SectionTitle>
+                <SectionTitle action={<Link href="/admin/reports" className="font-semibold underline underline-offset-4">Full report</Link>}>Enrolments by workshop</SectionTitle>
                 <ul className="grid gap-3">
                   {data.byCourse.map((course) => (
                     <li key={course.id}>

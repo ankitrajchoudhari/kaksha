@@ -2,7 +2,7 @@ import { DEFAULT_EMAIL_TEMPLATES } from "@/config/email-templates";
 import { DEFAULT_SETTINGS } from "@/config/default-settings";
 import { generateSchedule, totalHours, type SessionSlot } from "@/domain/schedule";
 import { DAY, HOUR, istDate, MINUTE, ms } from "@/domain/time";
-import type { Course, Promotion, Role, User } from "@/domain/types";
+import type { Course, Feedback, Promotion, Role, User } from "@/domain/types";
 import type { Context, Database } from "@/services/context";
 import { enroll, grantComplimentary } from "@/services/enrollment";
 import { runDueJobs } from "@/services/jobs";
@@ -87,6 +87,10 @@ export function createSeed(now: number): Database {
     emailLog: [],
     auditLog: [],
     promotions: [],
+    feedback: seedFeedback(now),
+    budgets: [],
+    coupons: [],
+    referrals: [],
     settings: structuredClone(DEFAULT_SETTINGS),
     emailTemplates: structuredClone(DEFAULT_EMAIL_TEMPLATES),
   };
@@ -203,6 +207,17 @@ export function createSeed(now: number): Database {
   return db;
 }
 
+/** What the first three learners told us, in their own words. Everything after this comes from the feedback form. */
+export const seedFeedback = (now: number): Feedback[] =>
+  [
+    ["ankit", "Ankit", "Very nice"],
+    ["aryan", "Aryan", "Very satisfied"],
+    ["pooja", "Pooja", "Very useful"],
+  ].map(([key, name, text], at) => {
+    const stamp = new Date(now - (at + 1) * HOUR).toISOString();
+    return { id: `fbk_${key}`, userId: null, courseId: null, name: name!, stars: 5, text: text!, mayPublish: true, publishedAt: stamp, createdAt: stamp };
+  });
+
 /**
  * Sample promotions, built from the sample courses so their names and dates always match.
  * In the real product an admin writes these; nothing here is shown unless the seed is used.
@@ -228,9 +243,9 @@ export function seedPromotions(db: Database, now: number): Promotion[] {
     style: "course",
     theme,
     eyebrow,
-    headline: course?.title ?? "A new course",
+    headline: course?.title ?? "A new workshop",
     body: course?.summary ?? "",
-    ctaLabel: "See the course",
+    ctaLabel: "See the workshop",
     href: "",
     courseId: course?.id ?? null,
     offers: [],
@@ -246,8 +261,8 @@ export function seedPromotions(db: Database, now: number): Promotion[] {
       theme: "gradient",
       eyebrow: `New Year ${newYear}`,
       headline: "New year, new skill",
-      body: "Start the year with a weekend course. Every class is live, recorded, and counts towards a certificate.",
-      ctaLabel: "See the courses",
+      body: "Start the year with a weekend workshop. Every class is live, recorded, and counts towards a certificate.",
+      ctaLabel: "See the workshops",
       href: "/courses",
       courseId: null,
       offers: upcoming.slice(0, 3).map(({ course, startsAt }) => ({ title: course.title, note: `Starts ${startDay(startsAt)}` })),
@@ -264,7 +279,7 @@ export function seedPromotions(db: Database, now: number): Promotion[] {
       theme: "gradient",
       eyebrow: "Good to know",
       headline: "Missed a Saturday? Every class is recorded.",
-      body: "Watch it in your course room, as often as you like, for weeks after the class.",
+      body: "Watch it in your workshop room, as often as you like, for weeks after the class.",
       ctaLabel: "How it works",
       href: "/#journey",
       courseId: null,

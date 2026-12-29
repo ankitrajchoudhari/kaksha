@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Coins } from "@/components/art/coin";
+import { CoursePrice } from "@/components/ui/course-price";
 import { SubjectPicture } from "@/components/art/subject-picture";
 import { ButtonLink } from "@/components/ui/button";
 import { Carousel, type Slide } from "@/components/ui/carousel";
@@ -16,7 +16,7 @@ import { HeroPanel } from "./hero-panel";
 const HEADING = "text-[1.75rem] font-medium leading-tight md:text-[2rem]";
 const WORKSHOP_TITLE = "Join our next workshop";
 
-/** Under the big "Kaksha": the price offer, the workshop, then the live promotions for "home". */
+/** The top of the home page: the price offer, the workshop, then the live promotions for "home". */
 export function HeroCarousel({ banner }: { banner: string | null }) {
   const promotions = useData("promotion.live", { placement: "home" }).data ?? [];
   const slides: Slide[] = [
@@ -49,10 +49,10 @@ function OfferSlide() {
       }
     >
       <h2 className={HEADING}>Your weekend, well spent!</h2>
-      <p className="mt-2 text-muted">{price ? `Top live courses from ${price} when you join ${COMPANY}` : "Live courses on Saturdays and Sundays"}</p>
+      <p className="mt-2 text-muted">{price ? `Top live workshops from ${price} when you join ${COMPANY}` : "Live workshops on Saturdays and Sundays"}</p>
       <div className="mt-5 flex flex-wrap gap-2">
         <ButtonLink href="/courses" size="sm">
-          Browse courses
+          Browse workshops
         </ButtonLink>
       </div>
     </HeroPanel>
@@ -92,7 +92,7 @@ function PromotionSlide({ promotion }: { promotion: PromotionView }) {
     <img src={promotion.imageUrl} alt="" className="absolute inset-0 size-full object-contain p-6" />
   ) : (
     <div className="absolute inset-0 md:[clip-path:polygon(32%_0,100%_0,100%_100%,0_100%)]">
-      <SubjectPicture category={course?.category ?? "ai"} sizes="(min-width:768px) 700px, 100vw" />
+      <SubjectPicture category={course?.category ?? "ai"} cover={course?.coverUrl} sizes="(min-width:768px) 700px, 100vw" />
     </div>
   );
   return (
@@ -102,7 +102,7 @@ function PromotionSlide({ promotion }: { promotion: PromotionView }) {
       {promotion.body && <p className="mt-2 text-muted">{promotion.body}</p>}
       {course && (
         <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-          <Coins amount={course.priceCoins} size={18} className="text-base text-ink" />
+          <CoursePrice course={course} size={18} className="text-base text-ink" />
           {course.startsAt && <span>Starts {formatDayMonth(course.startsAt)}</span>}
           <span>{plural(course.sessionCount, "class", "classes")}</span>
         </p>

@@ -17,7 +17,7 @@ export const PlanPanel = () => (
         <h2 id="plan" className="text-chalk">
           Build your career with a <strong>Personal Plan</strong>
         </h2>
-        <p className="mt-3 text-chalk-soft">One plan for our weekend courses, so you can stop paying course by course. Opening soon.</p>
+        <p className="mt-3 text-chalk-soft">One plan for our weekend workshops, so you can stop paying workshop by workshop. Opening soon.</p>
         <ul className="mt-6 grid gap-x-5 gap-y-4 text-[0.9375rem] leading-snug sm:grid-cols-2">
           {POINTS.map(({ icon: PointIcon, text, color }) => (
             <li key={text} className="flex items-center gap-3">

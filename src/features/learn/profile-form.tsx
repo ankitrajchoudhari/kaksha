@@ -40,7 +40,7 @@ function Form({ user }: { user: User }) {
       <TextField label="Email" value={user.email} disabled hint="Contact support to change your email." readOnly />
       <TextField label="Phone (optional)" type="tel" autoComplete="tel" value={values.phone} onChange={(event) => set({ phone: event.target.value })} />
       <SwitchField
-        label="Contact me on WhatsApp about my courses"
+        label="Contact me on WhatsApp about my workshops"
         hint="Only class updates and group invites. You can turn this off at any time."
         checked={values.whatsappConsent}
         onChange={(whatsappConsent) => set({ whatsappConsent })}

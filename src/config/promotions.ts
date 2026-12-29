@@ -63,14 +63,14 @@ export const promotionLook = (theme: string): ThemeLook => PROMOTION_THEMES[curr
 
 export const PROMOTION_STYLES: Record<PromotionStyle, { label: string; hint: string }> = {
   campaign: { label: "Campaign", hint: "A headline with up to three offers listed beside it. Good for festivals and sales." },
-  course: { label: "Course", hint: "One course with its picture and price. The button opens the course." },
+  course: { label: "Workshop", hint: "One workshop with its picture and price. The button opens the workshop." },
   announcement: { label: "Announcement", hint: "One line of news across the top of the page." },
 };
 
 export const PROMOTION_PLACEMENTS: Record<PromotionPlacement, { label: string }> = {
   home: { label: "Home page, in the big carousel" },
-  dashboard: { label: "Learner dashboard, above the courses" },
-  courses: { label: "Courses page, above the list" },
+  dashboard: { label: "Learner dashboard, above the workshops" },
+  courses: { label: "Workshops page, above the list" },
 };
 
 /** How long each banner stays before the carousel moves on. */

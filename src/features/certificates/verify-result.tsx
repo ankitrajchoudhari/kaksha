@@ -11,7 +11,7 @@ import { VerifyForm } from "./verify-form";
 
 const detailsOf = (certificate: CertificateView): [string, string | number][] => [
   ["Name", certificate.namePrinted],
-  ["Course", certificate.courseTitle],
+  ["Workshop", certificate.courseTitle],
   ["Instructor", certificate.instructors.join(" and ")],
   ["Dates", formatDateRange(certificate.startsAt, certificate.endsAt)],
   ["Hours", certificate.totalHours],
@@ -57,7 +57,7 @@ export function VerifyResult({ code }: { code: string }) {
               ))}
             </dl>
             <Link href={`/courses/${certificate.courseSlug}`} className="mt-6 inline-block font-semibold underline underline-offset-4">
-              See what this course covered
+              See what this workshop covered
             </Link>
           </>
         );

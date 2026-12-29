@@ -45,7 +45,7 @@ export function Certificates() {
                 ),
               },
               { header: "Name", value: (row) => row.namePrinted, cell: (row) => row.namePrinted },
-              { header: "Course", value: (row) => row.courseTitle, cell: (row) => row.courseTitle },
+              { header: "Workshop", value: (row) => row.courseTitle, cell: (row) => row.courseTitle },
               { header: "CPE", numeric: true, value: (row) => row.cpeCredits, cell: (row) => row.cpeCredits },
               { header: "Issued", value: (row) => formatDate(row.issuedAt), cell: (row) => <span className="whitespace-nowrap">{formatDate(row.issuedAt)}</span> },
               {

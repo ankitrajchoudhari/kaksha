@@ -54,7 +54,7 @@ export function FreePlaces() {
             exportAs="free-places"
             columns={[
               { header: "Email", value: (row) => row.email, cell: (row) => row.email },
-              { header: "Course", value: (row) => row.course, cell: (row) => row.course },
+              { header: "Workshop", value: (row) => row.course, cell: (row) => row.course },
               { header: "Reason", value: (row) => row.reason, cell: (row) => row.reason },
               { header: "Given by", value: (row) => row.by, cell: (row) => row.by },
               { header: "Date", value: (row) => formatDate(row.createdAt), cell: (row) => formatDate(row.createdAt) },

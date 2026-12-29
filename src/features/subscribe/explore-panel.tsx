@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Coins } from "@/components/art/coin";
+import { CoursePrice } from "@/components/ui/course-price";
 import { SubjectPicture } from "@/components/art/subject-picture";
 import { Load, Skeleton } from "@/components/ui/states";
 import { CATEGORIES, CATEGORY_IDS } from "@/config/catalog";
@@ -44,7 +44,7 @@ export function ExplorePanel() {
           <Load query={catalog} skeleton={<Skeleton className="h-64 opacity-50" />}>
             {({ courses }) => {
               const shown = courses.filter((course) => !subject || course.category === subject).slice(0, SHOWN);
-              if (shown.length === 0) return <p className="rounded-xl bg-paper p-5">Nothing open in this subject right now. New courses are added through the year.</p>;
+              if (shown.length === 0) return <p className="rounded-xl bg-paper p-5">Nothing open in this subject right now. New workshops are added through the year.</p>;
               return (
                 <ul className="grid gap-4 sm:grid-cols-2">
                   {shown.map((course) => (
@@ -60,7 +60,7 @@ export function ExplorePanel() {
                             <span className="rounded bg-brand px-2 py-0.5 font-bold text-chalk">Live</span>
                             <span className="rounded bg-[#c1e9ea] px-2 py-0.5 font-bold text-[#0b3b47]">{course.level}</span>
                             <span className="rounded border border-line px-2 py-0.5 text-muted">{plural(course.sessionCount, "class", "classes")}</span>
-                            <Coins amount={course.priceCoins} size={14} className="text-xs" />
+                            <CoursePrice course={course} size={14} className="text-xs" />
                           </span>
                         </span>
                       </Link>

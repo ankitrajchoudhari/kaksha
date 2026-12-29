@@ -2,7 +2,7 @@ import { env } from "@/config/env";
 
 /** Sends the file straight to storage through an address the backend signs, so the web server never carries video. */
 export async function uploadRecording(sessionId: string, file: File, onProgress: (percent: number) => void): Promise<void> {
-  if (env.dataSource === "demo") return onProgress(100);
+  if (env.isDemo) return onProgress(100);
 
   const response = await fetch(`/api/recordings/upload-url`, {
     method: "POST",

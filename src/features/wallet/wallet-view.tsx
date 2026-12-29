@@ -20,9 +20,10 @@ import { demoEvent, payWithRazorpay } from "./payment-gateway";
 
 const TYPE_LABEL: Record<WalletTransactionType, string> = {
   recharge: "Recharge",
-  purchase: "Course",
+  purchase: "Workshop",
   refund: "Refund",
   adjustment: "Adjustment",
+  referral: "Referral",
 };
 const METHODS = ["UPI", "Card", "Net banking", "Wallet"];
 
@@ -43,7 +44,7 @@ export function WalletView() {
 
   async function recharge(organisation: string) {
     const order = await start.mutateAsync(undefined);
-    if (env.dataSource === "demo") return setDemoOrder(order.orderId);
+    if (env.isDemo) return setDemoOrder(order.orderId);
     try {
       const outcome = await payWithRazorpay({ ...order, organisation });
       if (outcome === "paid") {
@@ -75,7 +76,7 @@ export function WalletView() {
               <p className="text-center text-sm text-muted">Adds {formatNumber(offer.coins)} coins</p>
               {next && (
                 <ButtonLink href={next} variant="outline">
-                  Back to the course
+                  Back to the workshop
                 </ButtonLink>
               )}
             </div>

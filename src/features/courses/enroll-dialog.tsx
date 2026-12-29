@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 import { Coins } from "@/components/art/coin";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -26,7 +27,10 @@ export function EnrollDialog({ course, code, onCodeChange, open, onOpenChange }:
   const [typedCode, setTypedCode] = useState<string | null>(null);
   const enroll = useCommand("enrollment.enroll", {
     success: "You're enrolled",
-    onDone: ({ slug }) => router.push(`/learn/${slug}`),
+    onDone: ({ slug, bonusCoins }) => {
+      if (bonusCoins > 0) toast.success(`${bonusCoins} referral coins are in your wallet`);
+      router.push(`/learn/${slug}`);
+    },
   });
   const name = typedName ?? me.data?.user?.certificateName ?? "";
 
@@ -38,7 +42,7 @@ export function EnrollDialog({ course, code, onCodeChange, open, onOpenChange }:
             className="grid gap-5"
             onSubmit={(event) => {
               event.preventDefault();
-              enroll.mutate({ courseId: course.id, code, certificateName: name });
+              enroll.mutate({ courseId: course.id, code, certificateName: name, expectedPrice: price.price });
             }}
           >
             <TextField
@@ -50,12 +54,12 @@ export function EnrollDialog({ course, code, onCodeChange, open, onOpenChange }:
             />
             <div className="flex items-start gap-2">
               <TextField
-                label="Partner code (optional)"
+                label="Coupon or partner code (optional)"
                 className="flex-1"
                 autoComplete="off"
                 spellCheck={false}
                 error={price.codeNote || undefined}
-                hint={price.codeApplied ? `${price.discountPercent}% off applied` : undefined}
+                hint={price.discount ? `Applied: ${price.discount}` : undefined}
                 value={typedCode ?? code}
                 onChange={(event) => setTypedCode(event.target.value.toUpperCase())}
               />
@@ -68,13 +72,15 @@ export function EnrollDialog({ course, code, onCodeChange, open, onOpenChange }:
               <dd className="text-right">
                 <Coins amount={price.balance} />
               </dd>
-              {price.codeApplied && (
+              {price.discount && (
                 <>
-                  <dt>Partner discount</dt>
-                  <dd className="tabular text-right font-semibold">−{price.listPrice - price.price}</dd>
+                  <dt>Usual price</dt>
+                  <dd className="tabular text-right">
+                    <s>{price.listPrice}</s>
+                  </dd>
                 </>
               )}
-              <dt>This course</dt>
+              <dt>This workshop</dt>
               <dd className="tabular text-right font-semibold">−{price.price}</dd>
               <dt className="border-t border-marigold-deep/25 pt-2 font-semibold">{price.canAfford ? "Left after enrolling" : "You need"}</dt>
               <dd className="border-t border-marigold-deep/25 pt-2 text-right">

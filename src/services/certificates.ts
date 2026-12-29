@@ -1,3 +1,4 @@
+import { randomCode, tidyCode } from "@/domain/codes";
 import { DomainError } from "@/domain/errors";
 import { requireCapability } from "@/domain/permissions";
 import type { Certificate, Id, User } from "@/domain/types";
@@ -31,7 +32,7 @@ function toPublicView(ctx: Context, certificate: Certificate) {
 export type CertificateView = ReturnType<typeof toPublicView>;
 
 export function verifyCertificate(ctx: Context, input: { code: string }): CertificateView | null {
-  const certificate = ctx.db.certificates.find((row) => row.publicCode === input.code.trim().toUpperCase());
+  const certificate = ctx.db.certificates.find((row) => row.publicCode === tidyCode(input.code).replaceAll("/", "-"));
   return certificate ? toPublicView(ctx, certificate) : null;
 }
 
@@ -40,12 +41,19 @@ export function listMyCertificates(ctx: Context) {
   return ctx.db.certificates.filter((row) => row.userId === user.id).map((row) => toPublicView(ctx, row));
 }
 
+/** DT-2026-7K3M9Q. Random, so nobody can walk through other people's certificates by counting up. */
+function newCertificateCode(ctx: Context) {
+  for (;;) {
+    const code = `DT-${new Date(ctx.now).getUTCFullYear()}-${randomCode(6)}`;
+    if (!ctx.db.certificates.some((row) => row.publicCode === code)) return code;
+  }
+}
+
 export function issueCertificate(ctx: Context, user: User, courseId: Id) {
   const course = find(ctx.db.courses, courseId, "course");
-  const year = new Date(ctx.now).getUTCFullYear();
   const certificate: Certificate = {
     id: ctx.newId("crt"),
-    publicCode: `CERT-${year}-${String(ctx.db.certificates.length + 1).padStart(6, "0")}`,
+    publicCode: newCertificateCode(ctx),
     userId: user.id,
     courseId,
     namePrinted: user.certificateName,
@@ -91,10 +99,10 @@ export function issueManually(ctx: Context, input: { email: string; courseId: Id
   if (!input.reason.trim()) throw new DomainError("invalid", "Give a reason for issuing this by hand.");
   const user = ctx.db.users.find((row) => row.email === input.email.trim().toLowerCase());
   if (!user || !enrollmentOf(ctx, user.id, input.courseId)) {
-    throw new DomainError("invalid", "This person isn't enrolled in that course.");
+    throw new DomainError("invalid", "This person isn't enrolled in that workshop.");
   }
   if (ctx.db.certificates.some((row) => row.userId === user.id && row.courseId === input.courseId && row.status === "valid")) {
-    throw new DomainError("invalid", "This learner already has a valid certificate for the course.");
+    throw new DomainError("invalid", "This learner already has a valid certificate for the workshop.");
   }
   const certificate = issueCertificate(ctx, user, input.courseId);
   audit(ctx, "Issued certificate", certificate.publicCode, input.reason);

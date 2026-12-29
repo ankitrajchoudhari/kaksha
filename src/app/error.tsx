@@ -7,7 +7,7 @@ export default function ErrorPage({ error, reset }: { error: Error; reset: () =>
   // After an update the old page's scripts can be gone. Only a full reload fetches the new ones.
   const retry = () => (error.name === "ChunkLoadError" ? window.location.reload() : reset());
   return (
-    <Page title="Something broke on this page" intro="Your wallet and courses are safe. Try loading the page again.">
+    <Page title="Something broke on this page" intro="Your wallet and workshops are safe. Try loading the page again.">
       <Button onClick={retry}>Try again</Button>
     </Page>
   );

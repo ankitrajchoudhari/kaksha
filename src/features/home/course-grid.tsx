@@ -2,7 +2,6 @@
 
 import { CardRow } from "@/components/ui/card-row";
 import { Empty, Load } from "@/components/ui/states";
-import { SHOW_SAMPLES } from "@/config/demo-content";
 import { useNow } from "@/lib/use-now";
 import { trending, useShop } from "./open-courses";
 import { ProductCard, ProductRowSkeleton } from "./product-card";
@@ -14,15 +13,15 @@ export function CourseGrid() {
   return (
     <section className="container-page pb-14" aria-labelledby="trending">
       <h2 id="trending" className="mb-5">
-        <em>Trending</em> <strong>courses</strong>
+        <em>Trending</em> <strong>workshops</strong>
       </h2>
       <Load query={catalog} skeleton={<ProductRowSkeleton />}>
         {({ courses }) => {
           if (now === null || !recharge) return <ProductRowSkeleton />;
           const shown = trending(courses, now);
-          if (shown.length === 0) return <Empty title="No new courses have dates yet" />;
+          if (shown.length === 0) return <Empty title="No new workshops have dates yet" />;
           return (
-            <CardRow label="trending courses">
+            <CardRow label="trending workshops">
               {shown.map((course) => (
                 <ProductCard key={course.id} course={course} recharge={recharge} now={now} />
               ))}
@@ -30,7 +29,6 @@ export function CourseGrid() {
           );
         }}
       </Load>
-      {SHOW_SAMPLES && <p className="mt-3 text-xs text-muted">Demo: the ratings, badges and struck-out prices are samples.</p>}
     </section>
   );
 }

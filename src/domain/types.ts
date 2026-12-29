@@ -18,6 +18,8 @@ export interface User {
   whatsappConsent: boolean;
   roles: Role[];
   active: boolean;
+  /** What this person shares with friends. */
+  referralCode?: string;
   createdAt: IsoDate;
 }
 
@@ -64,6 +66,11 @@ export interface CourseContent {
   maxSeats: number | null;
   whatsappGroupLink: string;
   links: CourseLink[];
+  /** The course's own picture. Without one, its subject's picture is shown. */
+  coverUrl?: string | null;
+  /** For search engines and shared links. Empty means the title and the short description. */
+  seoTitle?: string;
+  seoDescription?: string;
 }
 
 export interface Course extends CourseContent {
@@ -105,11 +112,12 @@ export interface Enrollment {
   listPriceCoins: number;
   coinsCharged: number;
   partnerLinkId: Id | null;
+  couponId?: Id | null;
   status: "active" | "cancelled";
   createdAt: IsoDate;
 }
 
-export type WalletTransactionType = "recharge" | "purchase" | "refund" | "adjustment";
+export type WalletTransactionType = "recharge" | "purchase" | "refund" | "adjustment" | "referral";
 
 export interface WalletTransaction {
   id: Id;
@@ -234,6 +242,63 @@ export interface EmailTemplate {
   body: string;
 }
 
+/** What a learner says after a workshop. It is on the site only while `publishedAt` is set. */
+export interface Feedback {
+  id: Id;
+  /** Null when someone gave it to us outside the site. */
+  userId: Id | null;
+  courseId: Id | null;
+  name: string;
+  stars: number;
+  text: string;
+  /** The person agreed that we may show it with their name. */
+  mayPublish: boolean;
+  publishedAt: IsoDate | null;
+  createdAt: IsoDate;
+}
+
+/** A discount an admin gives, on one workshop or on all of them. */
+export interface Coupon {
+  id: Id;
+  code: string;
+  /** Null means every workshop. */
+  courseId: Id | null;
+  kind: "percent" | "coins";
+  amount: number;
+  /** On: everyone sees the lower price. Off: only someone who types the code gets it. */
+  showOnSite: boolean;
+  expiresAt: IsoDate | null;
+  maxUses: number | null;
+  usesCount: number;
+  active: boolean;
+  createdAt: IsoDate;
+}
+
+/** One friend who signed up with someone's code. Each account can be a friend once. */
+export interface Referral {
+  id: Id;
+  referrerId: Id;
+  friendId: Id;
+  createdAt: IsoDate;
+  /** Set when the friend's first paid workshop gave both their coins. */
+  rewardedAt: IsoDate | null;
+  courseId: Id | null;
+  referrerCoins: number;
+  friendCoins: number;
+}
+
+export interface BudgetItem {
+  label: string;
+  amountInr: number;
+}
+
+/** What a workshop may cost and has cost. Kept apart from the course, so it can never slip into a public answer. */
+export interface CourseBudget {
+  courseId: Id;
+  plannedInr: number;
+  items: BudgetItem[];
+}
+
 export interface AuditEntry {
   id: Id;
   actorId: Id;
@@ -259,6 +324,9 @@ export interface Settings {
   reminderHoursBefore: number[];
   partnerDiscountPercent: number;
   partnerCodeMemoryDays: number;
+  /** Coins for the person who invited, and for the friend who came. */
+  referralReferrerCoins: number;
+  referralFriendCoins: number;
   meetLinkMode: "google_calendar" | "manual";
 }
 

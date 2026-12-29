@@ -1,3 +1,4 @@
+import { isPictureAddress } from "./pictures";
 import { ms } from "./time";
 import type { LegacyPromotionTheme, Promotion, PromotionPlacement, PromotionStyle, PromotionTheme } from "./types";
 
@@ -59,12 +60,12 @@ export function promotionProblems(input: PromotionInput): { field: keyof Promoti
   tooLong("body", "The text");
   tooLong("ctaLabel", "The button");
 
-  if (input.style === "course" && !input.courseId) problems.push({ field: "courseId", message: "Choose the course to promote." });
+  if (input.style === "course" && !input.courseId) problems.push({ field: "courseId", message: "Choose the workshop to promote." });
   if (input.style !== "course" && input.ctaLabel.trim() && !input.href.trim()) {
     problems.push({ field: "href", message: "Add where the button goes." });
   }
   if (input.href && !/^(\/|https:\/\/)/.test(input.href)) problems.push({ field: "href", message: "Use a page on this site (starting with /) or an https:// address." });
-  if (input.imageUrl && !/^(\/|https:\/\/)/.test(input.imageUrl)) problems.push({ field: "imageUrl", message: "Use an image on this site (starting with /) or an https:// address." });
+  if (input.imageUrl && !isPictureAddress(input.imageUrl)) problems.push({ field: "imageUrl", message: "Upload a JPG, PNG or WebP picture, or use an https:// address." });
 
   if (input.offers.length > MAX_OFFERS) problems.push({ field: "offers", message: `Add at most ${MAX_OFFERS} offers.` });
   if (input.offers.some((offer) => !offer.title.trim())) problems.push({ field: "offers", message: "Every offer needs a title." });

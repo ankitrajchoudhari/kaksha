@@ -54,7 +54,7 @@ const CoinSide = () => (
     <Image src="/images/coin/pile.webp" alt="" width={900} height={688} sizes="380px" priority draggable={false} className="w-full max-w-[17rem] select-none max-lg:hidden" />
     <p className="leading-snug lg:mt-7">
       <CoinRate className="block font-semibold lg:font-display lg:text-2xl lg:text-balance" />
-      <span className="text-sm text-muted lg:mt-2 lg:block lg:text-base">Use them for any live course.</span>
+      <span className="text-sm text-muted lg:mt-2 lg:block lg:text-base">Use them for any live workshop.</span>
     </p>
   </aside>
 );

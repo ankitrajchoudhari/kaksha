@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { useAuth, useCommand } from "@/data/hooks";
 import { signUpSchema } from "@/domain/sign-up";
+import { forgetReferral, rememberReferral, savedReferral } from "@/features/referrals/referral-code";
 import { safeNext } from "./next-path";
 
 type Fields = Record<"name" | "email" | "password", string>;
@@ -18,6 +19,12 @@ export function SignUpForm() {
   const { logIn } = useAuth();
   const [values, setValues] = useState<Fields>({ name: "", email: params.get("email") ?? "", password: "" });
   const [errors, setErrors] = useState<Partial<Fields>>({});
+  const fromLink = params.get("ref") ?? "";
+  const [referral, setReferral] = useState(fromLink);
+  useEffect(() => {
+    if (fromLink) rememberReferral(fromLink);
+    else setReferral(savedReferral());
+  }, [fromLink]);
   const signUp = useCommand("account.signUp", { quiet: true });
   const bind = (key: keyof Fields) => ({
     value: values[key],
@@ -33,7 +40,8 @@ export function SignUpForm() {
     }
     setErrors({});
     try {
-      await signUp.mutateAsync(parsed.data);
+      await signUp.mutateAsync({ ...parsed.data, referral });
+      forgetReferral();
       await logIn(parsed.data);
       router.push(next ?? "/courses");
     } catch (reason) {
@@ -54,6 +62,7 @@ export function SignUpForm() {
         <TextField label="Full name" autoComplete="name" {...bind("name")} />
         <TextField label="Email" type="email" autoComplete="email" {...bind("email")} />
         <TextField label="Password" type="password" autoComplete="new-password" hint="At least 8 characters." {...bind("password")} />
+        <TextField label="Friend's referral code (optional)" autoComplete="off" spellCheck={false} value={referral} onChange={(event) => setReferral(event.target.value.toUpperCase())} />
         <Button type="submit" size="lg" busy={signUp.isPending}>
           Create account
         </Button>

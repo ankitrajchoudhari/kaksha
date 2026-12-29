@@ -8,8 +8,8 @@ export function StatsBand() {
   const { data: site } = useData("site.info", undefined);
   const facts = [
     { title: "Live weekend classes", text: "Ask your question while the class is on, and get an answer." },
-    { title: site ? `${plural(site.recordingDays, "day")} of recordings` : "Recordings", text: "Missed a class? Watch it in your course room, as often as you like." },
-    { title: "CPE credits", text: "Every course counts towards your professional hours." },
+    { title: site ? `${plural(site.recordingDays, "day")} of recordings` : "Recordings", text: "Missed a class? Watch it in your workshop room, as often as you like." },
+    { title: "CPE credits", text: "Every workshop counts towards your professional hours." },
     { title: "Certificates anyone can check", text: site ? `Join at least ${site.thresholdPercent}% of the classes and it's yours, with a QR code.` : "Each one carries its own ID and a QR code." },
   ];
   return (

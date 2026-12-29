@@ -35,14 +35,14 @@ export function JoinClass({ token }: { token: string }) {
 
   const room = (
     <ButtonLink href={`/learn/${data.courseSlug}`} variant={data.phase === "upcoming" ? "primary" : "outline"}>
-      Open course room
+      Open workshop room
     </ButtonLink>
   );
   if (data.meetLink) {
     return (
       <AuthPage title="You're marked present" intro={`${data.sessionTitle}, until ${formatTime(data.endsAt)}`}>
         <p className="mb-6">
-          {env.dataSource === "demo" ? "On the live site, Google Meet opens at this point. The demo has no real meeting." : "Opening Google Meet."}
+          {env.isDemo ? "On the live site, Google Meet opens at this point. The demo has no real meeting." : "Opening Google Meet."}
         </p>
         {room}
       </AuthPage>
@@ -54,7 +54,7 @@ export function JoinClass({ token }: { token: string }) {
       title={over ? "This class has ended" : "It's not time yet"}
       intro={
         over
-          ? "The recording will be in your course room."
+          ? "The recording will be in your workshop room."
           : `${data.sessionTitle} starts on ${formatDateTime(data.startsAt)}. This link opens ${data.opensMinutesBefore} minutes before.`
       }
     >

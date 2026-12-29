@@ -4,6 +4,7 @@ import { ArrowLeft, DesktopTower, DeviceMobile, DeviceTablet, Plus, Trash, type 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, NumberField, Select, TextField, Textarea } from "@/components/ui/field";
+import { PictureField } from "@/components/ui/picture-field";
 import { SwitchField } from "@/components/ui/switch-field";
 import { PROMOTION_PLACEMENTS, PROMOTION_STYLES, PROMOTION_THEMES } from "@/config/promotions";
 import { useCommand, useData } from "@/data/hooks";
@@ -23,7 +24,7 @@ const BLANK: PromotionInput = {
   eyebrow: "",
   headline: "",
   body: "",
-  ctaLabel: "See the courses",
+  ctaLabel: "See the workshops",
   href: "/courses",
   courseId: null,
   imageUrl: null,
@@ -77,7 +78,7 @@ export function PromotionEditor({ promotion, onClose }: { promotion: PromotionVi
   }
 
   function chooseStyle(style: PromotionStyle) {
-    set({ style, ...(style === "course" ? { href: "", ctaLabel: form.ctaLabel || "See the course" } : {}) });
+    set({ style, ...(style === "course" ? { href: "", ctaLabel: form.ctaLabel || "See the workshop" } : {}) });
   }
 
   return (
@@ -183,7 +184,7 @@ export function PromotionEditor({ promotion, onClose }: { promotion: PromotionVi
             <TextField label="Button" maxLength={LIMITS.ctaLabel} value={form.ctaLabel} onChange={(event) => set({ ctaLabel: event.target.value })} error={errorFor("ctaLabel")} />
             <TextField
               label="Button goes to"
-              placeholder={form.style === "course" ? "The course page" : "/courses"}
+              placeholder={form.style === "course" ? "The workshop page" : "/courses"}
               value={form.href}
               onChange={(event) => set({ href: event.target.value })}
               error={errorFor("href")}
@@ -193,14 +194,21 @@ export function PromotionEditor({ promotion, onClose }: { promotion: PromotionVi
           {form.style === "campaign" && <OffersEditor form={form} set={set} error={errorFor("offers")} />}
 
           {form.style !== "announcement" && (
-            <TextField
-              label="Picture address"
-              hint={form.style === "campaign" ? "Shown when there are no offers. Optional." : "Leave empty to use the course drawing."}
-              placeholder="https://… or /images/…"
-              value={form.imageUrl ?? ""}
-              onChange={(event) => set({ imageUrl: event.target.value || null })}
-              error={errorFor("imageUrl")}
-            />
+            <>
+              <PictureField
+                label="Banner picture"
+                hint={form.style === "campaign" ? "Shown when there are no offers. Optional." : "Without one, the workshop's own picture is used."}
+                value={form.imageUrl}
+                onChange={(imageUrl) => set({ imageUrl })}
+              />
+              <TextField
+                label="Or a picture's address"
+                placeholder="https://… or /images/…"
+                value={form.imageUrl?.startsWith("data:") ? "" : (form.imageUrl ?? "")}
+                onChange={(event) => set({ imageUrl: event.target.value || null })}
+                error={errorFor("imageUrl")}
+              />
+            </>
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">

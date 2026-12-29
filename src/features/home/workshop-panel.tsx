@@ -3,7 +3,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { COMPANY, SUB_BRAND } from "@/config/brand";
 
 const WAYS = [
-  { title: "In the workshop room", note: "Our own class, with everyone on their laptop", photo: "/images/home/workshop-room.webp", position: "object-[50%_70%]" },
+  { title: "In our classroom", note: "Our own class, with everyone on their laptop", photo: "/images/home/workshop-room.webp", position: "object-[50%_70%]" },
   { title: "Online, from home", note: "Join live and ask as you go", photo: "/images/subscribe/online-class.webp", position: "object-center" },
 ];
 

@@ -53,7 +53,6 @@ describe("guest-only pages", () => {
   it("sends a member to the page they asked for, or their own home", () => {
     expect(memberLanding("", ["learner"])).toBe("/dashboard");
     expect(memberLanding("?next=%2Fwallet", ["learner"])).toBe("/wallet");
-    expect(memberLanding("", ["admin", "learner"])).toBe("/admin");
     expect(memberLanding("", ["instructor"])).toBe("/teach");
   });
 
@@ -161,8 +160,6 @@ describe("the logo", () => {
   it("takes a signed-in person to their own home, by role", () => {
     expect(logoTarget("member", ["learner"])).toEqual({ href: "/dashboard", label: "DeepTrustxAI: Go to My classes" });
     expect(logoTarget("member", ["instructor", "learner"]).href).toBe("/teach");
-    expect(logoTarget("member", ["admin"]).href).toBe("/admin");
-    expect(logoTarget("member", ["support", "learner"]).href).toBe("/admin");
   });
 
   it("goes to the home page for guests, and while the session is loading", () => {

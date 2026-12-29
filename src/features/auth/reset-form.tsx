@@ -29,7 +29,7 @@ export function ResetForm() {
         <p>
           {/* The same answer either way, so nobody can use this page to find out who has an account. */}
           If {email} has an account, a reset link is on its way.
-          {env.dataSource === "demo" && " (The demo doesn't send real email.)"}
+          {env.isDemo && " (The demo doesn't send real email.)"}
         </p>
         <ButtonLink href="/login">Back to log in</ButtonLink>
       </div>

@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient, type UseQueryResult } from "@tan
 import { toast } from "sonner";
 import type { commands, CommandName, InputOf, OutputOf, queries, QueryName } from "@/services";
 import { useHydrated } from "@/lib/use-hydrated";
-import { useDataClient } from "./provider";
+import { useArea, useDataClient } from "./provider";
 import { sessionState, writeSessionHint } from "./session";
 
 interface QueryOptions {
@@ -13,14 +13,18 @@ interface QueryOptions {
   refreshEvery?: number;
 }
 
+/** How often the admin site asks again, so staff see what happens as it happens. It stops while the tab is hidden. */
+export const ADMIN_REFRESH = 5_000;
+
 export function useData<N extends QueryName>(name: N, input: InputOf<(typeof queries)[N]>, options: QueryOptions = {}) {
   const client = useDataClient();
   const hydrated = useHydrated();
+  const area = useArea();
   const query = useQuery<OutputOf<(typeof queries)[N]>, Error>({
     queryKey: [name, input ?? null],
     queryFn: () => client.query(name, input),
     enabled: options.enabled,
-    refetchInterval: options.refreshEvery,
+    refetchInterval: options.refreshEvery ?? (area === "admin" ? ADMIN_REFRESH : undefined),
   });
   // The server always renders "still loading". A part of the page that hydrates late can find
   // the answer already in the cache, so until hydration ends it must say "loading" too, or
@@ -61,17 +65,19 @@ export function useSession() {
 
 export function useAuth() {
   const client = useDataClient();
+  // The hint on <html> is about the learners' site only.
+  const onSite = useArea() === "site";
   const cache = useQueryClient();
   return {
     logIn: async (credentials: { email: string; password: string }) => {
       await client.logIn(credentials);
       // Set before the cache empties, so the header never shows guest links in between.
-      writeSessionHint("member");
+      if (onSite) writeSessionHint("member");
       await cache.resetQueries();
     },
     logOut: async () => {
       await client.logOut();
-      writeSessionHint("guest");
+      if (onSite) writeSessionHint("guest");
       await cache.resetQueries();
     },
     resetDemo: client.reset

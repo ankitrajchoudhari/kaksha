@@ -16,7 +16,7 @@ export const DEFAULT_EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplate> = {
   },
   enrolled: {
     subject: "You're enrolled in {{course}}",
-    body: "Hi {{name}}, your course room is ready: {{url}}. Classes: {{dates}}. {{whatsapp}}",
+    body: "Hi {{name}}, your workshop room is ready: {{url}}. Classes: {{dates}}. {{whatsapp}}",
   },
   session_reminder: {
     subject: "{{course}}: class on {{date}}",
@@ -24,7 +24,7 @@ export const DEFAULT_EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplate> = {
   },
   recording_added: {
     subject: "Recording ready: {{session}}",
-    body: "Hi {{name}}, the recording of {{session}} is in your course room until {{date}}: {{url}}",
+    body: "Hi {{name}}, the recording of {{session}} is in your workshop room until {{date}}: {{url}}",
   },
   recording_expiring: {
     subject: "Recording leaving soon: {{session}}",
@@ -40,7 +40,7 @@ export const DEFAULT_EMAIL_TEMPLATES: Record<EmailTemplateId, EmailTemplate> = {
   },
   course_decision: {
     subject: "{{course}}: {{decision}}",
-    body: "Hi {{name}}, your course {{course}} was reviewed. Decision: {{decision}}. {{comment}}",
+    body: "Hi {{name}}, your workshop {{course}} was reviewed. Decision: {{decision}}. {{comment}}",
   },
   complimentary_invite: {
     subject: "You've been given a free place in {{course}}",

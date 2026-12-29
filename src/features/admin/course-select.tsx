@@ -13,10 +13,10 @@ interface CourseSelectProps {
 export function CourseSelect({ value, onChange, statuses = ["approved"] }: CourseSelectProps) {
   const query = useData("admin.courses", undefined);
   return (
-    <Field label="Course">
+    <Field label="Workshop">
       {(field) => (
         <Select {...field} required value={value} onChange={(event) => onChange(event.target.value)}>
-          <option value="">Choose a course</option>
+          <option value="">Choose a workshop</option>
           {query.data
             ?.filter((course) => statuses.includes(course.status))
             .map((course) => (

@@ -1,14 +1,15 @@
 import Image from "next/image";
-import { TRUSTED_BY } from "@/config/subscription";
+import { PARTNERS } from "@/config/partners";
 import { cn } from "@/lib/cn";
 
+/** Who we work with, each with what they are to us. */
 export const TrustedBy = ({ className }: { className?: string }) => (
-  <section aria-label="Trusted by" className={cn("container-page text-center", className)}>
-    <p className="text-muted">DeepTrustxAI is trusted by</p>
-    <ul className="mt-5 flex flex-wrap items-center justify-center gap-x-14 gap-y-6 md:gap-x-20">
-      {TRUSTED_BY.map(({ name, logo, width, height }) => (
-        <li key={name}>
-          <Image src={logo} alt={name} width={width} height={height} sizes="140px" className="h-20 w-auto md:h-24" />
+  <section aria-label="Our partners" className={cn("container-page", className)}>
+    <ul className="flex flex-wrap items-center justify-center gap-x-16 gap-y-8 md:gap-x-28">
+      {PARTNERS.map(({ name, role, logo, width, height, size }) => (
+        <li key={name} className="grid justify-items-center gap-3">
+          <span className="text-sm text-muted">{role}</span>
+          <span className="flex h-16 items-center"><Image src={logo} alt={name} width={width} height={height} sizes="180px" className={cn("w-auto", size)} /></span>
         </li>
       ))}
     </ul>

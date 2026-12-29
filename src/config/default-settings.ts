@@ -17,5 +17,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reminderHoursBefore: [24, 1],
   partnerDiscountPercent: 10,
   partnerCodeMemoryDays: 30,
+  referralReferrerCoins: 50,
+  referralFriendCoins: 100,
   meetLinkMode: "google_calendar",
 };

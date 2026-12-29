@@ -2,6 +2,7 @@ import { canMove, completenessChecklist, isComplete } from "@/domain/course-revi
 import { DomainError } from "@/domain/errors";
 import { generatePartnerCode } from "@/domain/partners";
 import { requireCapability } from "@/domain/permissions";
+import { promotionStatus } from "@/domain/promotions";
 import { byStart } from "@/domain/schedule";
 import { DAY, istDate, ms } from "@/domain/time";
 import type { EmailTemplate, EmailTemplateId, Id, Settings } from "@/domain/types";
@@ -10,6 +11,8 @@ import { instructorNames, sessionsOf, toSummary } from "./catalog";
 import { audit, find, nowIso, type Context } from "./context";
 import { sendEmail } from "./email";
 import { activeEnrollments } from "./enrollment";
+import { bannerOf, setCourseBanner } from "./promotions";
+import { submitCourse } from "./teaching";
 import { postToLedger, withPayment } from "./wallet";
 
 export function getOverview(ctx: Context) {
@@ -30,6 +33,7 @@ export function getOverview(ctx: Context) {
     coinsHeld: balanceOf(db.walletTransactions),
     learners: db.users.filter((user) => user.roles.includes("learner")).length,
     enrollments: db.enrollments.filter((row) => row.status === "active").length,
+    newFeedback: db.feedback.filter((row) => row.mayPublish && !row.publishedAt).length,
     waiting: db.courses.filter((course) => course.status === "submitted").map((course) => ({
       ...toSummary(ctx, course),
       submittedAt: course.submittedAt,
@@ -46,7 +50,24 @@ export function getOverview(ctx: Context) {
         learners: activeEnrollments(ctx, session.courseId).length,
       })),
     byCourse: getReport(ctx),
+    activity: recentActivity(ctx),
   };
+}
+
+/** The last things that happened on the site, newest first. */
+function recentActivity(ctx: Context) {
+  const { db } = ctx;
+  const name = (id: Id | null) => db.users.find((user) => user.id === id)?.name ?? "Someone";
+  const title = (id: Id | null) => db.courses.find((course) => course.id === id)?.title ?? "a workshop";
+  const rows = [
+    ...db.users.filter((row) => row.roles.includes("learner")).map((row) => ({ id: row.id, at: row.createdAt, who: row.name, what: "created an account" })),
+    ...db.enrollments.map((row) => ({ id: row.id, at: row.createdAt, who: name(row.userId), what: `joined ${title(row.courseId)} for ${row.coinsCharged} coins` })),
+    ...db.payments.filter((row) => row.status !== "created").map((row) => ({ id: row.id, at: row.createdAt, who: name(row.userId), what: row.status === "captured" ? `recharged ₹${row.amountInr}` : `had a ₹${row.amountInr} recharge fail` })),
+    ...db.certificates.map((row) => ({ id: row.id, at: row.issuedAt, who: row.namePrinted, what: `got a certificate for ${title(row.courseId)}` })),
+    ...db.feedback.filter((row) => row.userId).map((row) => ({ id: row.id, at: row.createdAt, who: row.name, what: `gave ${row.stars} stars to ${title(row.courseId)}` })),
+    ...db.referrals.filter((row) => row.rewardedAt).map((row) => ({ id: row.id, at: row.rewardedAt!, who: name(row.referrerId), what: `earned ${row.referrerCoins} coins for inviting ${name(row.friendId)}` })),
+  ];
+  return rows.toSorted((a, b) => b.at.localeCompare(a.at)).slice(0, 12);
 }
 
 /** One row per course: who enrolled and how, coins earned and certificates issued. */
@@ -78,11 +99,15 @@ export function getReport(ctx: Context) {
 
 export function listCourses(ctx: Context) {
   requireCapability(ctx.actor, "view_admin");
-  return ctx.db.courses.map((course) => ({
-    ...toSummary(ctx, course),
-    submittedAt: course.submittedAt,
-    learners: activeEnrollments(ctx, course.id).length,
-  }));
+  return ctx.db.courses.map((course) => {
+    const banner = bannerOf(ctx, course.id);
+    return {
+      ...toSummary(ctx, course),
+      submittedAt: course.submittedAt,
+      learners: activeEnrollments(ctx, course.id).length,
+      onBanner: banner !== undefined && promotionStatus(banner, ctx.now) === "live",
+    };
+  });
 }
 
 export function getReview(ctx: Context, input: { id: Id }) {
@@ -109,7 +134,7 @@ const DECISION_TEXT: Record<Decision, string> = {
 export async function decideCourse(ctx: Context, input: { id: Id; decision: Decision; comment: string; cpeCredits: number }) {
   requireCapability(ctx.actor, "review_courses");
   const course = find(ctx.db.courses, input.id, "course");
-  if (!canMove(course.status, input.decision)) throw new DomainError("invalid", "This course isn't waiting for a decision.");
+  if (!canMove(course.status, input.decision)) throw new DomainError("invalid", "This workshop isn't waiting for a decision.");
 
   if (input.decision === "approved") {
     course.cpeCredits = input.cpeCredits;
@@ -131,12 +156,24 @@ export async function decideCourse(ctx: Context, input: { id: Id; decision: Deci
     for (const announcer of ctx.ports.announcers) await announcer.announce(course);
   }
   const author = find(ctx.db.users, course.createdBy, "account");
-  sendEmail(ctx, {
-    to: author.email,
-    template: "course_decision",
-    values: { name: author.name, course: course.title, decision: DECISION_TEXT[input.decision], comment: input.comment },
-  });
+  // An admin who publishes their own workshop needs no email about it.
+  if (author.id !== ctx.actor?.id) {
+    sendEmail(ctx, {
+      to: author.email,
+      template: "course_decision",
+      values: { name: author.name, course: course.title, decision: DECISION_TEXT[input.decision], comment: input.comment },
+    });
+  }
   audit(ctx, DECISION_TEXT[input.decision], course.title, input.comment);
+}
+
+/** An admin's shortcut from the workshop form: the same checks as sending and approving, in one step. */
+export async function publishCourse(ctx: Context, input: { id: Id; onBanner: boolean }) {
+  requireCapability(ctx.actor, "review_courses");
+  submitCourse(ctx, { id: input.id });
+  const { cpeCredits } = find(ctx.db.courses, input.id, "course");
+  await decideCourse(ctx, { id: input.id, decision: "approved", comment: "", cpeCredits });
+  if (input.onBanner) setCourseBanner(ctx, { courseId: input.id, on: true });
 }
 
 /** Cancelling gives every learner back exactly what they paid. */
@@ -144,7 +181,7 @@ export function cancelCourse(ctx: Context, input: { id: Id; reason: string }) {
   requireCapability(ctx.actor, "manage_money");
   if (!input.reason.trim()) throw new DomainError("invalid", "Give a reason for cancelling.");
   const course = find(ctx.db.courses, input.id, "course");
-  if (course.status !== "approved") throw new DomainError("invalid", "Only a published course can be cancelled.");
+  if (course.status !== "approved") throw new DomainError("invalid", "Only a published workshop can be cancelled.");
   const enrollments = activeEnrollments(ctx, course.id);
   for (const enrollment of enrollments) {
     enrollment.status = "cancelled";
@@ -159,7 +196,7 @@ export function cancelCourse(ctx: Context, input: { id: Id; reason: string }) {
     }
   }
   course.status = "archived";
-  audit(ctx, "Cancelled course", course.title, input.reason);
+  audit(ctx, "Cancelled workshop", course.title, input.reason);
   return { refunded: enrollments.length };
 }
 
@@ -304,6 +341,9 @@ export function saveSettings(ctx: Context, input: Settings) {
   );
   if (input.participationThresholdPercent < 1 || input.participationThresholdPercent > 100) {
     throw new DomainError("invalid", "The participation threshold has to be between 1 and 100.");
+  }
+  if (![input.referralReferrerCoins, input.referralFriendCoins].every((coins) => Number.isInteger(coins) && coins >= 0)) {
+    throw new DomainError("invalid", "Referral coins have to be whole numbers, zero or more.");
   }
   ctx.db.settings = input;
   for (const key of changed) audit(ctx, "Changed setting", key, `${before[key]} to ${input[key]}`);

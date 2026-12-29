@@ -30,8 +30,8 @@ export function safeNext(next: string | null): string | null {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
+/** Staff never sign in on this site, so they have no home here. */
 export const homeFor = (roles: Role[]): string => {
-  if (roles.includes("admin") || roles.includes("support")) return "/admin";
   if (roles.includes("instructor")) return "/teach";
   return "/dashboard";
 };
@@ -39,6 +39,6 @@ export const homeFor = (roles: Role[]): string => {
 /** The button that takes a signed-in person to their own home, named for where it goes. */
 export const memberHome = (roles: Role[]): { href: string; label: string } => {
   const href = homeFor(roles);
-  const label = href === "/admin" ? "Go to Admin" : href === "/teach" ? "Go to Teaching" : "Go to My classes";
+  const label = href === "/teach" ? "Go to Teaching" : "Go to My classes";
   return { href, label };
 };

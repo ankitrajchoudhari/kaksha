@@ -1,5 +1,6 @@
 "use client";
 
+import { Star } from "@phosphor-icons/react";
 import Link from "next/link";
 import { SubjectPicture } from "@/components/art/subject-picture";
 import { SectionTitle } from "@/components/layout/page";
@@ -21,8 +22,8 @@ export function Dashboard() {
         courses.length === 0 ? (
           <>
             <PromoCarousel placement="dashboard" className="mb-10 md:mb-12" />
-            <Empty title="You're not in a class yet" action={<ButtonLink href="/courses">See courses</ButtonLink>}>
-              Pick a course and it shows up here with your next class at the top.
+            <Empty title="You're not in a class yet" action={<ButtonLink href="/courses">See workshops</ButtonLink>}>
+              Pick a workshop and it shows up here with your next class at the top.
             </Empty>
           </>
         ) : (
@@ -42,7 +43,7 @@ export function Dashboard() {
                     <JoinButton session={upNext.next} large />
                   ) : (
                     <ButtonLink href={`/learn/${upNext.slug}`} variant="outline" size="lg">
-                      Open course room
+                      Open workshop room
                     </ButtonLink>
                   )}
                 </div>
@@ -50,12 +51,12 @@ export function Dashboard() {
             )}
             {/* The class to join comes first; offers come after it, never in its way. */}
             <PromoCarousel placement="dashboard" className="mb-10 md:mb-12" />
-            <SectionTitle>Your courses</SectionTitle>
+            <SectionTitle>Your workshops</SectionTitle>
             <ul className="grid gap-4 md:grid-cols-2 md:gap-5 lg:grid-cols-1">
               {courses.map((course) => (
                 <li key={course.id} className="surface lift relative grid grid-cols-[4rem_1fr] items-center gap-x-4 gap-y-4 p-4 md:p-5 lg:grid-cols-[5.5rem_1fr_19rem] lg:gap-x-6">
                   <div className="relative h-16 overflow-hidden rounded-xl lg:h-20">
-                    <SubjectPicture category={course.category} sizes="160px" />
+                    <SubjectPicture category={course.category} cover={course.coverUrl} sizes="160px" />
                   </div>
                   <div>
                     <h3 className="text-lg md:text-xl">
@@ -67,6 +68,11 @@ export function Dashboard() {
                   </div>
                   <div className="col-span-2 lg:col-span-1">
                     <AttendanceBar progress={course.progress} />
+                    {course.feedback.open && !course.feedback.mine && (
+                      <Link href={`/learn/${course.slug}#feedback`} className="relative mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-brand underline underline-offset-4">
+                        <Star size={16} weight="fill" className="text-star" /> Tell us how it was
+                      </Link>
+                    )}
                   </div>
                 </li>
               ))}

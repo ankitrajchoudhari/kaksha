@@ -3,7 +3,7 @@ import { logInAs } from "./log-in";
 
 test("an instructor writes a course and an admin publishes it", async ({ page }) => {
   await logInAs(page, "Instructor");
-  await page.getByRole("button", { name: "New course" }).click();
+  await page.getByRole("button", { name: "New workshop" }).click();
   const submit = page.getByRole("button", { name: "Submit for approval" });
   await expect(submit).toBeDisabled();
 
@@ -25,10 +25,10 @@ test("an instructor writes a course and an admin publishes it", async ({ page })
   await expect(page.getByText("Sent for approval")).toBeVisible();
 
   await page.goto("/courses");
-  await expect(page.getByText("6 courses")).toBeVisible();
+  await expect(page.getByText("6 workshops")).toBeVisible();
 
   await logInAs(page, "Admin");
-  await expect(page.getByRole("heading", { name: "2 courses waiting for you" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "2 workshops waiting for you" })).toBeVisible();
   await page.getByRole("listitem").filter({ hasText: "Reading a network capture" }).getByRole("link", { name: "Review" }).click();
   await page.getByRole("button", { name: "Approve and publish" }).click();
   await expect(page).toHaveURL(/\/admin\/approvals$/);
@@ -55,7 +55,7 @@ test("a revoked certificate says so", async ({ page }) => {
   await page.getByLabel("Reason").fill("Issued to the wrong person");
   await page.getByRole("button", { name: "Revoke certificate" }).click();
   await expect(page.getByText("Certificate revoked")).toBeVisible();
-  await page.getByRole("link", { name: /^CERT-/ }).click();
+  await page.getByRole("link", { name: /^DT-/ }).click();
   await expect(page.getByRole("heading", { name: "Revoked", exact: true })).toBeVisible();
 });
 
@@ -63,14 +63,84 @@ test("an admin makes a partner link and gives free places", async ({ page }) => 
   await logInAs(page, "Admin");
   await page.goto("/admin/partners");
   await page.getByRole("button", { name: "Generate link" }).click();
-  await page.getByLabel("Course").selectOption({ label: "Your first team" });
+  await page.getByLabel("Workshop").selectOption({ label: "Your first team" });
   await page.getByRole("dialog").getByRole("button", { name: "Generate link" }).click();
   await expect(page.getByRole("cell", { name: "Your first team" })).toBeVisible();
 
   await page.goto("/admin/free-places");
-  await page.getByLabel("Course").selectOption({ label: "Your first team" });
+  await page.getByLabel("Workshop").selectOption({ label: "Your first team" });
   await page.getByLabel("Email addresses").fill("arjun@kaksha.demo, someone@example.com");
   await page.getByLabel("Reason").fill("Volunteers");
   await page.getByRole("button", { name: "Give free places" }).click();
   await expect(page.getByText("1 enrolled, 1 invite sent")).toBeVisible();
+});
+
+test("a learner's feedback goes live with one button", async ({ page }) => {
+  await logInAs(page, "Learner");
+  await page.getByRole("link", { name: "Tell us how it was" }).first().click();
+  await page.getByText("You finished it. How was it?").waitFor();
+  await page.getByRole("radio", { name: "5 out of 5: Very good" }).check({ force: true });
+  await page.getByLabel("What was good, and what could be better?").fill("I use it at work every week.");
+  await page.getByLabel("You may show this on the website with my name.").check();
+  await page.getByRole("button", { name: "Send feedback" }).click();
+  await expect(page.getByText("Thank you for your feedback")).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByText("Very useful")).toBeVisible();
+  await expect(page.getByText("I use it at work every week.")).toHaveCount(0);
+
+  await logInAs(page, "Admin");
+  await page.goto("/admin/feedback");
+  await page.getByRole("button", { name: "Publish" }).click();
+  await expect(page.getByRole("row", { name: /I use it at work/ }).getByText("Live")).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByText("I use it at work every week.")).toBeVisible();
+});
+
+test("an admin adds a workshop with a picture and a home banner, and sets its budget", async ({ page }) => {
+  await logInAs(page, "Admin");
+  await page.goto("/admin/courses");
+  await page.getByRole("button", { name: "New workshop" }).click();
+  await page.getByLabel("Title", { exact: true }).fill("Passkeys from scratch");
+  await page.getByLabel("Short description").fill("Replace passwords in one weekend.");
+  await page.getByLabel("Kabir").first().check();
+  await page.getByRole("button", { name: "Add module" }).click();
+  await page.getByLabel("Module 1", { exact: true }).fill("Keys");
+  await page.getByLabel("Topics").fill("Signing");
+  await page.getByRole("button", { name: "Add every Saturday and Sunday" }).click();
+  await page.getByRole("button", { name: "Add link" }).click();
+  await page.getByLabel("Label").fill("Notes");
+  await page.getByLabel("Address").fill("https://example.com/notes");
+  await page.getByLabel("Workshop picture: choose a file").setInputFiles("public/images/share.jpg");
+  await expect(page.getByAltText("The chosen picture")).toHaveAttribute("src", /^data:image\/webp/);
+  await page.getByRole("switch", { name: /Show on the home banner/ }).click();
+  await page.getByRole("button", { name: "Publish now" }).click();
+  await expect(page).toHaveURL(/\/admin\/courses$/);
+  await expect(page.getByRole("switch", { name: "Passkeys from scratch on the home banner" })).toBeChecked();
+
+  await page.goto("/admin/budgets");
+  await page.getByRole("button", { name: "Budget for Passkeys from scratch" }).click();
+  await page.getByLabel("Budget in rupees").fill("20000");
+  await page.getByRole("button", { name: "Add cost" }).click();
+  await page.getByLabel("Cost 1", { exact: true }).fill("Instructor fee");
+  await page.getByLabel("Rupees", { exact: true }).fill("12000");
+  await page.getByRole("button", { name: "Save budget" }).click();
+  await expect(page.getByRole("row", { name: /Passkeys from scratch/ })).toContainText("₹8,000");
+
+  await page.goto("/courses/passkeys-from-scratch");
+  await expect(page.getByRole("heading", { level: 1, name: "Passkeys from scratch" })).toBeVisible();
+  await expect(page.locator("main img[src^='data:image/webp']").first()).toBeVisible();
+});
+
+test("a coupon cuts the price on the site", async ({ page }) => {
+  await logInAs(page, "Admin");
+  await page.goto("/admin/coupons");
+  await page.getByRole("button", { name: "New coupon" }).click();
+  await page.getByLabel("Code", { exact: true }).fill("newyear");
+  await page.getByLabel("Workshop").selectOption({ label: "Your first team" });
+  await page.getByLabel("Percent off").fill("20");
+  await page.getByRole("button", { name: "Save coupon" }).click();
+  await expect(page.getByRole("row", { name: /NEWYEAR/ })).toContainText("144");
+  await page.goto("/courses/your-first-team");
+  await expect(page.getByText("Coupon NEWYEAR, 20% off")).toBeVisible();
+  await expect(page.locator("#enrol s")).toContainText("180");
 });

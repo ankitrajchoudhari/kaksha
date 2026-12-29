@@ -20,6 +20,10 @@ export interface Database {
   emailLog: T.EmailLogEntry[];
   auditLog: T.AuditEntry[];
   promotions: T.Promotion[];
+  feedback: T.Feedback[];
+  budgets: T.CourseBudget[];
+  coupons: T.Coupon[];
+  referrals: T.Referral[];
   settings: T.Settings;
   emailTemplates: Record<T.EmailTemplateId, T.EmailTemplate>;
 }

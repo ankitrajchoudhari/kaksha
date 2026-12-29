@@ -1,27 +1,11 @@
-import { COMPANY } from "@/config/brand";
-import { env } from "@/config/env";
-import type { CertificateView } from "@/services/certificates";
-
 /**
- * The sample on the home page. It is labelled as a sample, invents no person, and its QR code
- * opens this site's real check page instead of an address that leads nowhere.
+ * The picture on the home page. "SAMPLE" is part of the picture and the signatures are left out,
+ * so a saved copy can't pass as a real certificate. Never put the clean design in `public`.
  */
-export const SAMPLE_CERTIFICATE: CertificateView = {
-  publicCode: "SAMPLE",
-  status: "valid",
-  revokedAt: null,
-  namePrinted: "Your name here",
-  cpeCredits: 16,
-  totalHours: 16,
-  issuedAt: "2026-11-29T12:00:00Z",
-  courseTitle: "The course you finished",
-  courseSlug: "",
-  category: "security",
-  instructors: ["your course's instructors"],
-  startsAt: "2026-11-07T04:30:00Z",
-  endsAt: "2026-11-29T06:30:00Z",
-  organisation: COMPANY,
-  verifyUrl: `${env.appUrl}/verify`,
+export const CERTIFICATE_SAMPLE = {
+  src: "/images/certificate-sample.webp",
+  width: 981,
+  height: 693,
+  alt: "A sample certificate of completion with SAMPLE written across it",
+  caption: "This is only a sample. A real certificate has its own ID that you can check here.",
 };
-
-export const SAMPLE_CAPTION = "Sample certificate. Yours shows your name, your course and its own ID.";

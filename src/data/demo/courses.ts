@@ -75,7 +75,7 @@ export const SAMPLE_COURSES: SampleCourse[] = [
     title: "Building with language models",
     summary: "Make one useful tool on top of a language model, and learn to tell when it is wrong.",
     description:
-      "You build a question-answering tool over your own documents. Half the course is building it. The other half is measuring it, because a demo that works once is not a product.",
+      "You build a question-answering tool over your own documents. Half the workshop is building it. The other half is measuring it, because a demo that works once is not a product.",
     category: "ai",
     level: "Intermediate",
     language: "English",

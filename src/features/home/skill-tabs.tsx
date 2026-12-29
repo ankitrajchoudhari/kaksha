@@ -1,5 +1,6 @@
 "use client";
 
+import { priceNow } from "@/services/catalog";
 import * as Tabs from "@radix-ui/react-tabs";
 import { ArrowRight } from "@phosphor-icons/react";
 import Link from "next/link";
@@ -29,7 +30,7 @@ const tabsFor = (recharge: Recharge): Tab[] => [
   { id: "technology", label: "Technology", fits: (course) => TECHNOLOGY.includes(course.category) },
   { id: "business", label: "Business", fits: (course) => BUSINESS.includes(course.category) },
   { id: "beginner", label: "Beginner friendly", fits: (course) => course.level === "Beginner" },
-  { id: "price", label: `${formatRupees(inRupees(LOW_PRICE, recharge))} or less`, fits: (course) => course.priceCoins <= LOW_PRICE, href: `/courses?maxPrice=${LOW_PRICE}` },
+  { id: "price", label: `${formatRupees(inRupees(LOW_PRICE, recharge))} or less`, fits: (course) => priceNow(course) <= LOW_PRICE, href: `/courses?maxPrice=${LOW_PRICE}` },
 ];
 
 /** Courses sorted into tabs, each card with its own Add to cart. */
@@ -47,10 +48,10 @@ export function SkillTabs() {
           if (now === null || !recharge) return <div className="mt-16"><ProductRowSkeleton /></div>;
           const open = trending(courses, now);
           const tabs = tabsFor(recharge).map((tab) => ({ ...tab, courses: open.filter(tab.fits) })).filter((tab) => tab.courses.length > 0);
-          if (tabs.length === 0) return <p className="mt-6 text-muted">New courses are added through the year.</p>;
+          if (tabs.length === 0) return <p className="mt-6 text-muted">New workshops are added through the year.</p>;
           return (
             <Tabs.Root defaultValue="popular">
-              <Tabs.List aria-label="Kinds of course" className="no-scrollbar mt-5 flex gap-6 overflow-x-auto border-b border-line">
+              <Tabs.List aria-label="Kinds of workshop" className="no-scrollbar mt-5 flex gap-6 overflow-x-auto border-b border-line">
                 {tabs.map((tab) => (
                   <Tabs.Trigger key={tab.id} value={tab.id} className="h-11 shrink-0 border-b-2 border-transparent font-medium text-muted transition-colors hover:text-ink data-[state=active]:border-ink data-[state=active]:text-ink">
                     {tab.label}
@@ -59,13 +60,13 @@ export function SkillTabs() {
               </Tabs.List>
               {tabs.map((tab) => (
                 <Tabs.Content key={tab.id} value={tab.id} className="pt-5">
-                  <CardRow label={`${tab.label} courses`}>
+                  <CardRow label={`${tab.label} workshops`}>
                     {tab.courses.map((course) => (
                       <ProductCard key={course.id} course={course} recharge={recharge} now={now} withCart />
                     ))}
                   </CardRow>
                   <Link href={tab.href ?? "/courses"} className="group mt-5 inline-flex h-11 items-center gap-2 font-semibold text-accent transition-colors hover:text-brand-bright">
-                    {tab.href ? `Show all courses at ${tab.label}` : "Show all courses"}
+                    {tab.href ? `Show all workshops at ${tab.label}` : "Show all workshops"}
                     <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
                   </Link>
                 </Tabs.Content>

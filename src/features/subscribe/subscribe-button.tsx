@@ -13,7 +13,7 @@ export const SubscribeButton = ({ className }: { className?: string }) => (
     </ShowFor>
     <ShowFor when="member">
       <ButtonLink href="/courses" className={className}>
-        Browse courses
+        Browse workshops
       </ButtonLink>
     </ShowFor>
   </>

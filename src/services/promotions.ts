@@ -1,6 +1,6 @@
 import { DomainError } from "@/domain/errors";
 import { requireCapability } from "@/domain/permissions";
-import { byPriority, promotionProblems, promotionStatus, type PromotionInput } from "@/domain/promotions";
+import { byPriority, LIMITS, promotionProblems, promotionStatus, type PromotionInput } from "@/domain/promotions";
 import type { Id, Promotion, PromotionPlacement } from "@/domain/types";
 import { toSummary } from "./catalog";
 import { audit, find, nowIso, type Context } from "./context";
@@ -70,6 +70,38 @@ export function savePromotion(ctx: Context, input: PromotionInput & { id?: Id })
   ctx.db.promotions.push(created);
   audit(ctx, "Added promotion", values.headline, values.placement);
   return { id: created.id };
+}
+
+/** The home page slide that belongs to one course, if it has one. */
+export const bannerOf = (ctx: Context, courseId: Id) =>
+  ctx.db.promotions.find((row) => row.placement === "home" && row.style === "course" && row.courseId === courseId);
+
+/** One switch: puts a course in the home page's big carousel, with its own picture and words, or takes it out. */
+export function setCourseBanner(ctx: Context, input: { courseId: Id; on: boolean }) {
+  requireCapability(ctx.actor, "manage_promotions");
+  const course = find(ctx.db.courses, input.courseId, "course");
+  if (input.on && course.status !== "approved") throw new DomainError("invalid", "Publish the workshop first.");
+  const existing = bannerOf(ctx, course.id);
+  // A slide that ended long ago has to show again when someone switches it on.
+  if (existing) return void Object.assign(existing, { active: input.on, updatedAt: nowIso(ctx) }, input.on ? { startsAt: null, endsAt: null } : {});
+  if (!input.on) return;
+  savePromotion(ctx, {
+    placement: "home",
+    style: "course",
+    theme: "night",
+    eyebrow: "",
+    headline: course.title.slice(0, LIMITS.headline),
+    body: course.summary.slice(0, LIMITS.body),
+    ctaLabel: "See the workshop",
+    href: "",
+    courseId: course.id,
+    imageUrl: null,
+    offers: [],
+    startsAt: null,
+    endsAt: null,
+    active: true,
+    priority: 80,
+  });
 }
 
 export function setPromotionActive(ctx: Context, input: { id: Id; active: boolean }) {

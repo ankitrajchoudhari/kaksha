@@ -3,7 +3,8 @@
 import { Check, FilmSlate, Minus, UploadSimple } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { Page, SectionTitle } from "@/components/layout/page";
+import { SectionTitle } from "@/components/layout/page";
+import { WorkPage } from "@/components/layout/work-page";
 import { Button } from "@/components/ui/button";
 import { DataTable, type TableColumn } from "@/components/ui/data-table";
 import { Load, Skeleton } from "@/components/ui/states";
@@ -22,13 +23,13 @@ export function Roster({ id }: { id: string }) {
   return (
     <Load query={query} skeleton={<div className="container-page py-12"><Skeleton className="h-150" /></div>}>
       {(roster) => (
-        <Page title={roster.title} intro={plural(roster.learners.length, "learner")}>
+        <WorkPage title={roster.title} intro={plural(roster.learners.length, "learner")}>
           <Recordings roster={roster} />
           <section className="mt-14">
             <SectionTitle>Attendance</SectionTitle>
             <AttendanceTable roster={roster} />
           </section>
-        </Page>
+        </WorkPage>
       )}
     </Load>
   );
@@ -134,7 +135,7 @@ function Recordings({ roster }: { roster: RosterData }) {
           </li>
         ))}
       </ul>
-      {env.dataSource === "demo" && <p className="mt-3 text-muted">In the demo the file stays on your computer. Learners see a sample clip instead.</p>}
+      {env.isDemo && <p className="mt-3 text-muted">In the demo the file stays on your computer. Learners see a sample clip instead.</p>}
     </section>
   );
 }

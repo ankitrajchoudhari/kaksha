@@ -1,5 +1,7 @@
 "use client";
 
+import { priceNow } from "@/services/catalog";
+import { CoursePrice } from "@/components/ui/course-price";
 import { ArrowCounterClockwise, Check, Plus } from "@phosphor-icons/react";
 import { useState } from "react";
 import { Coin3d, Coins } from "@/components/art/coin";
@@ -35,14 +37,14 @@ export function CoinPlanner() {
             const courses = catalog.data?.courses ?? [];
             const { left, usedShare } = plannerTotals(
               start.coins,
-              courses.filter((course) => chosen.includes(course.id)).map((course) => course.priceCoins),
+              courses.filter((course) => chosen.includes(course.id)).map(priceNow),
             );
-            const cheapest = Math.min(...courses.map((course) => course.priceCoins));
+            const cheapest = Math.min(...courses.map(priceNow));
             const idle = start.ownWallet
               ? start.coins < cheapest
                 ? `A recharge adds ${formatNumber(recharge.coins)} coins`
-                : "Pick courses to see what's left"
-              : "Pick courses to see what's left";
+                : "Pick workshops to see what's left"
+              : "Pick workshops to see what's left";
             return (
               <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-16">
                 <div className="lg:sticky lg:top-28 lg:self-start">
@@ -51,7 +53,7 @@ export function CoinPlanner() {
                     {formatRupees(recharge.amountInr)} puts {formatNumber(recharge.coins)} coins in your wallet
                   </h2>
                   <p className="mt-4 max-w-md text-muted md:text-lg">
-                    One coin is one rupee. A course takes its price from your wallet, and whatever is left stays there for the next one.
+                    One coin is one rupee. A workshop takes its price from your wallet, and whatever is left stays there for the next one.
                   </p>
 
                   <div className="mt-8 rounded-2xl border border-marigold/40 bg-paper p-6">
@@ -63,7 +65,7 @@ export function CoinPlanner() {
                         <p className="text-sm font-medium text-muted">{chosen.length > 0 ? "Coins left" : start.ownWallet ? "In your wallet" : "Coins to spend"}</p>
                         <p className="tabular font-display text-5xl font-bold leading-none tracking-tight md:text-6xl">{formatNumber(left)}</p>
                         <p className="mt-2 text-sm text-muted">
-                          {chosen.length === 0 ? idle : `${plural(chosen.length, "course")} picked`}
+                          {chosen.length === 0 ? idle : `${plural(chosen.length, "workshop")} picked`}
                         </p>
                       </div>
                     </div>
@@ -88,11 +90,11 @@ export function CoinPlanner() {
                 </div>
 
                 <fieldset>
-                  <legend className="mb-4 font-display text-lg font-semibold">Try it: which courses would you take?</legend>
+                  <legend className="mb-4 font-display text-lg font-semibold">Try it: which workshops would you take?</legend>
                   <div className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-1">
                     {courses.map((course) => {
                       const on = chosen.includes(course.id);
-                      const tooMuch = !on && course.priceCoins > left;
+                      const tooMuch = !on && priceNow(course) > left;
                       return (
                         <label
                           key={course.id}
@@ -113,7 +115,7 @@ export function CoinPlanner() {
                             {on ? <Check size={16} weight="bold" /> : <Plus size={16} weight="bold" />}
                           </span>
                           <span className="flex-1 text-base font-semibold leading-snug">{course.title}</span>
-                          <Coins amount={course.priceCoins} />
+                          <CoursePrice course={course} />
                         </label>
                       );
                     })}

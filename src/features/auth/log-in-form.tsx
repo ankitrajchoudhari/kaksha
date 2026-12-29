@@ -7,19 +7,22 @@ import { Button } from "@/components/ui/button";
 import { TextField } from "@/components/ui/field";
 import { env } from "@/config/env";
 import { useAuth } from "@/data/hooks";
-import { useDataClient } from "@/data/provider";
+import { useArea, useDataClient } from "@/data/provider";
 import { homeFor, safeNext } from "./next-path";
 
 export function LogInForm() {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get("next"));
+  const area = useArea();
+  const wanted = safeNext(useSearchParams().get("next"));
+  // Each login only leads to its own site.
+  const next = wanted && /^\/admin(\/|$)/.test(wanted) === (area === "admin") ? wanted : null;
   const client = useDataClient();
   const { logIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const isDemo = env.dataSource === "demo";
+  const isDemo = env.isDemo;
 
   async function enter(credentials: { email: string; password: string }) {
     setBusy(true);
@@ -27,7 +30,7 @@ export function LogInForm() {
     try {
       await logIn(credentials);
       const { user } = await client.query("account.me", undefined);
-      router.push(next ?? homeFor(user?.roles ?? []));
+      router.push(next ?? (area === "admin" ? "/admin" : homeFor(user?.roles ?? [])));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Logging in didn't work. Try again.");
       setBusy(false);
@@ -57,14 +60,16 @@ export function LogInForm() {
           Log in
         </Button>
       </form>
-      <p className="mt-5 flex justify-between gap-4">
-        <Link href="/reset-password" className="underline underline-offset-2">
-          Forgot your password?
-        </Link>
-        <Link href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"} className="underline underline-offset-2">
-          Create an account
-        </Link>
-      </p>
+      {area === "site" && (
+        <p className="mt-5 flex justify-between gap-4">
+          <Link href="/reset-password" className="underline underline-offset-2">
+            Forgot your password?
+          </Link>
+          <Link href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"} className="underline underline-offset-2">
+            Create an account
+          </Link>
+        </p>
+      )}
     </>
   );
 }

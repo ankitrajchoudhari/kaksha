@@ -3,7 +3,7 @@
 import { ArrowRight, BookOpenText } from "@phosphor-icons/react";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { Coins } from "@/components/art/coin";
+import { CoursePrice, OfferTag } from "@/components/ui/course-price";
 import { SubjectPicture } from "@/components/art/subject-picture";
 import { ButtonLink } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/states";
@@ -60,7 +60,7 @@ export function CourseCard({ course, className }: { course: CourseSummary; class
       className={cn("surface lift rounded-xl group relative flex h-full flex-col overflow-hidden", className)}
     >
       <div className="relative h-40 overflow-hidden md:h-48">
-        <SubjectPicture category={course.category} className="transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
+        <SubjectPicture category={course.category} cover={course.coverUrl} className="transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
         {badge && (
           <span className="absolute left-3 top-3 rounded-md bg-paper px-2 py-1 shadow-xs">
             <Tag tone={badge.tone}>{badge.text}</Tag>
@@ -88,7 +88,8 @@ export function CourseCard({ course, className }: { course: CourseSummary; class
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-5">
           <div>
-            <Coins amount={course.priceCoins} size={22} className="text-xl font-bold" />
+            <CoursePrice course={course} size={22} className="text-xl font-bold" />
+            {course.offer && <OfferTag offer={course.offer} className="ml-2" />}
             <p className="mt-0.5 text-xs text-muted">{course.cpeCredits} CPE credits</p>
           </div>
           <div className="flex items-center gap-2">
@@ -137,7 +138,7 @@ export function CourseCardSkeleton() {
 /** A grid of skeleton cards, laid out like the real grid. */
 export function CourseGridSkeleton({ count = 6, className }: { count?: number; className?: string }) {
   return (
-    <div role="status" aria-label="Loading courses" className={className}>
+    <div role="status" aria-label="Loading workshops" className={className}>
       {Array.from({ length: count }, (_, i) => (
         <CourseCardSkeleton key={i} />
       ))}

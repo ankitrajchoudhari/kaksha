@@ -23,7 +23,7 @@ export function Sessions() {
       <Load query={query}>
         {(sessions) => (
           <DataTable
-            caption="Classes of published courses"
+            caption="Classes of published workshops"
             rows={sessions}
             rowKey={(row) => row.id}
             empty="No classes are scheduled."

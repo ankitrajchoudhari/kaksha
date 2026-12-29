@@ -23,7 +23,7 @@ export function Partners() {
   return (
     <>
       <AdminTitle
-        intro="Each link gives a discount on one course. The partner gets an email every time it's used."
+        intro="Each link gives a discount on one workshop. The partner gets an email every time it's used."
         action={
           <Button onClick={() => setAdding(true)}>
             <Plus size={18} weight="bold" /> Add partner
@@ -52,7 +52,7 @@ export function Partners() {
                   rowKey={(row) => row.id}
                   empty="No links yet."
                   columns={[
-                    { header: "Course", cell: (row) => <span className="font-semibold">{row.course}</span> },
+                    { header: "Workshop", cell: (row) => <span className="font-semibold">{row.course}</span> },
                     {
                       header: "Code",
                       cell: (row) => (

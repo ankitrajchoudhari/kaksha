@@ -29,6 +29,13 @@ const NUMBERS: { title: string; fields: { key: KeysOf<number>; label: string; hi
     ],
   },
   {
+    title: "Refer a friend",
+    fields: [
+      { key: "referralReferrerCoins", label: "Coins for the person who invites", min: 0 },
+      { key: "referralFriendCoins", label: "Coins for the new friend", hint: "Both are given when the friend joins a first workshop that costs at least the two added together.", min: 0 },
+    ],
+  },
+  {
     title: "Classes and certificates",
     fields: [
       { key: "joinWindowMinutesBefore", label: "Minutes before class that Join opens", min: 0 },

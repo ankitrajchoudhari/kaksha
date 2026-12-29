@@ -1,7 +1,7 @@
 import { ArrowRight, CalendarBlank, Chalkboard } from "@phosphor-icons/react";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { Coins } from "@/components/art/coin";
+import { CoursePrice } from "@/components/ui/course-price";
 import { SubjectPicture } from "@/components/art/subject-picture";
 import { ButtonLink } from "@/components/ui/button";
 import { CATEGORIES } from "@/config/catalog";
@@ -124,7 +124,7 @@ function CourseBody({ promotion, preview }: { promotion: BannerData; preview?: b
             <div>
               <dt className="sr-only">Price</dt>
               <dd>
-                <Coins amount={course.priceCoins} size={20} className="text-lg font-bold" />
+                <CoursePrice course={course} size={20} className="text-lg font-bold" />
               </dd>
             </div>
             {course.startsAt && (
@@ -149,7 +149,7 @@ function CourseBody({ promotion, preview }: { promotion: BannerData; preview?: b
           <img src={promotion.imageUrl} alt="" className="relative max-h-full w-full object-contain" />
         ) : course ? (
           <div className="relative size-full overflow-hidden rounded-xl">
-            <SubjectPicture category={course.category} />
+            <SubjectPicture category={course.category} cover={course.coverUrl} />
           </div>
         ) : null}
       </div>

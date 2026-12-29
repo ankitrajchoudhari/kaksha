@@ -10,20 +10,17 @@ describe("home hero for a signed-in person", () => {
   it("offers their own home, named by role, instead of Create a free account", () => {
     expect(memberHome(["learner"])).toEqual({ href: "/dashboard", label: "Go to My classes" });
     expect(memberHome(["instructor", "learner"])).toEqual({ href: "/teach", label: "Go to Teaching" });
-    expect(memberHome(["admin"])).toEqual({ href: "/admin", label: "Go to Admin" });
-    expect(memberHome(["support", "learner"])).toEqual({ href: "/admin", label: "Go to Admin" });
   });
 });
 
 describe("account menu", () => {
   it("starts with My classes for everyone who learns", () => {
-    expect(menuFor(["learner"])).toEqual(["My classes", "My certificates", "Wallet", "Profile"]);
+    expect(menuFor(["learner"])).toEqual(["My classes", "My certificates", "Wallet", "Refer a friend", "Profile"]);
   });
 
-  it("adds Teaching and Admin by role", () => {
+  it("adds Teaching for instructors, and never shows the admin site", () => {
     expect(menuFor(["instructor", "learner"])).toContain("Teaching");
     expect(menuFor(["instructor", "learner"])).not.toContain("Admin");
-    expect(menuFor(["admin"])).toEqual(["My classes", "My certificates", "Wallet", "Profile", "Teaching", "Admin"]);
-    expect(menuFor(["support"])).toContain("Admin");
+    expect(menuFor(["admin"])).not.toContain("Admin");
   });
 });

@@ -1,7 +1,9 @@
 "use client";
 
+import { priceNow } from "@/services/catalog";
 import Link from "next/link";
 import { Coins } from "@/components/art/coin";
+import { CoursePrice } from "@/components/ui/course-price";
 import { SubjectPicture } from "@/components/art/subject-picture";
 import { ButtonLink } from "@/components/ui/button";
 import { Empty, Load, Skeleton } from "@/components/ui/states";
@@ -29,23 +31,23 @@ export function CartView() {
         const chosen = cart.flatMap((slug) => courses.find((course) => course.slug === slug && !course.enrolled) ?? []);
         if (chosen.length === 0) {
           return (
-            <Empty title="Your cart is empty" action={<ButtonLink href="/courses">Browse courses</ButtonLink>}>
-              Add a course from its page and it will wait for you here.
+            <Empty title="Your cart is empty" action={<ButtonLink href="/courses">Browse workshops</ButtonLink>}>
+              Add a workshop from its page and it will wait for you here.
             </Empty>
           );
         }
-        const total = chosen.reduce((sum, course) => sum + course.priceCoins, 0);
+        const total = chosen.reduce((sum, course) => sum + priceNow(course), 0);
         const balance = me.data?.user ? me.data.balance : null;
         const short = balance === null ? 0 : Math.max(0, total - balance);
         return (
           <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-12">
             <div>
-              <p className="font-semibold">{plural(chosen.length, "course")} in your cart</p>
+              <p className="font-semibold">{plural(chosen.length, "workshop")} in your cart</p>
               <ul className="mt-3 divide-y divide-line border-y border-line">
                 {chosen.map((course) => (
                   <li key={course.id} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-4 py-4 sm:grid-cols-[9rem_minmax(0,1fr)_auto]">
                     <div className="relative aspect-video self-start overflow-hidden rounded-lg">
-                      <SubjectPicture category={course.category} sizes="160px" />
+                      <SubjectPicture category={course.category} cover={course.coverUrl} sizes="160px" />
                     </div>
                     <div>
                       <h2 className="text-base font-semibold leading-snug">
@@ -63,7 +65,7 @@ export function CartView() {
                       </button>
                     </div>
                     <div className="flex items-center justify-between gap-3 max-sm:col-span-2 sm:flex-col sm:items-end sm:justify-start">
-                      <Coins amount={course.priceCoins} size={20} className="text-lg font-bold" />
+                      <CoursePrice course={course} size={20} className="text-lg font-bold" />
                       <ButtonLink href={`/courses/${course.slug}#enrol`} size="sm">
                         Enrol
                       </ButtonLink>
@@ -85,7 +87,7 @@ export function CartView() {
                   Log in to enrol
                 </ButtonLink>
               ) : (
-                <p className="mt-3 text-sm">You have enough coins for everything here. Enrol in each course to take your seat.</p>
+                <p className="mt-3 text-sm">You have enough coins for everything here. Enrol in each workshop to take your seat.</p>
               )}
             </aside>
           </div>

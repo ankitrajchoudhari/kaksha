@@ -61,7 +61,7 @@ describe("enrolment", () => {
   it("ignores a code made for another course", () => {
     const quote = getQuote(contextFor(db, "meera"), { courseId: courseBySlug(db, SQL).id, code: "PTR-7K3M9Q" });
     expect(quote).toMatchObject({ price: 200, codeApplied: false });
-    expect(quote.codeNote).toContain("different course");
+    expect(quote.codeNote).toContain("different workshop");
   });
   it("refuses when coins are short, the class is full or the learner is already in", () => {
     const course = courseBySlug(db, SQL);

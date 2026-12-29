@@ -3,14 +3,18 @@
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { Page } from "@/components/layout/page";
+import { WorkPage } from "@/components/layout/work-page";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Checklist } from "@/components/ui/checklist";
 import { Field, NumberField, Select, Textarea, TextField } from "@/components/ui/field";
+import { PictureField } from "@/components/ui/picture-field";
 import { Load, Skeleton } from "@/components/ui/states";
+import { SwitchField } from "@/components/ui/switch-field";
 import { CourseStatusTag } from "@/components/ui/tag";
 import { CATEGORIES, CATEGORY_IDS, LANGUAGES, LEVELS } from "@/config/catalog";
+import { env } from "@/config/env";
 import { useCommand, useData } from "@/data/hooks";
+import { useArea } from "@/data/provider";
 import { defaultCpeCredits } from "@/domain/certificates";
 import { completenessChecklist, isComplete } from "@/domain/course-review";
 import { totalHours } from "@/domain/schedule";
@@ -54,6 +58,9 @@ const contentOf = ({ course }: EditableCourse): CourseContent => ({
   maxSeats: course.maxSeats,
   whatsappGroupLink: course.whatsappGroupLink,
   links: course.links,
+  coverUrl: course.coverUrl ?? null,
+  seoTitle: course.seoTitle ?? "",
+  seoDescription: course.seoDescription ?? "",
 });
 
 /** Blank lines are fine while typing. They are dropped on the way out. */
@@ -64,6 +71,9 @@ const tidy = (content: CourseContent): CourseContent => ({
 
 function Editor({ data }: { data: EditableCourse }) {
   const router = useRouter();
+  const onAdminSite = useArea() === "admin";
+  const base = onAdminSite ? "/admin/courses" : "/teach/courses";
+  const [onBanner, setOnBanner] = useState(false);
   const { course, editable } = data;
   const [draft, setDraft] = useState(() => ({
     content: contentOf(data),
@@ -74,6 +84,10 @@ function Editor({ data }: { data: EditableCourse }) {
   const submit = useCommand("teach.submit", {
     success: "Sent for approval",
     onDone: () => router.push("/teach"),
+  });
+  const publish = useCommand("admin.publishCourse", {
+    success: "Published. It is on the site now.",
+    onDone: () => router.push("/admin/courses"),
   });
   const { state, flush } = useAutosave(draft, (value) => save.mutateAsync({ id: course.id, content: tidy(value.content), sessions: value.sessions }));
 
@@ -91,15 +105,16 @@ function Editor({ data }: { data: EditableCourse }) {
   async function send() {
     try {
       await flush();
-      submit.mutate({ id: course.id });
+      if (onAdminSite) publish.mutate({ id: course.id, onBanner });
+      else submit.mutate({ id: course.id });
     } catch {
-      toast.error("Your last change isn't saved yet, so the course wasn't sent.");
+      toast.error("Your last change isn't saved yet, so nothing was sent.");
     }
   }
 
   return (
-    <Page
-      title={content.title || "Untitled course"}
+    <WorkPage
+      title={content.title || "Untitled workshop"}
       intro={<CourseStatusTag status={course.status} />}
       action={
         <div className="flex items-center gap-4">
@@ -107,7 +122,7 @@ function Editor({ data }: { data: EditableCourse }) {
             {SAVE_TEXT[state]}
           </span>
           {locked && course.status !== "submitted" && (
-            <ButtonLink href={`/teach/courses/${course.id}/roster`} variant="outline">
+            <ButtonLink href={`${base}/${course.id}/roster`} variant="outline">
               Learners and recordings
             </ButtonLink>
           )}
@@ -119,14 +134,14 @@ function Editor({ data }: { data: EditableCourse }) {
           <strong>From the reviewer:</strong> {course.reviewComment}
         </p>
       )}
-      {locked && <p className="mb-10 rounded-md bg-wall/70 p-4">{course.status === "submitted" ? "This course is with the admin. You can edit it again if they send it back." : "This course is published. You can still change its links."}</p>}
+      {locked && <p className="mb-10 rounded-md bg-wall/70 p-4">{course.status === "submitted" ? (onAdminSite ? "This workshop is waiting for a decision under Approvals." : "This workshop is with the admin. You can edit it again if they send it back.") : "This workshop is published. You can still change its picture, search text and links."}</p>}
 
       <div className="grid gap-12 lg:grid-cols-[1fr_17rem]">
         <div className="grid min-w-0 gap-14">
           <fieldset disabled={locked} className="contents">
-            <Part title="The course">
+            <Part title="The workshop">
               <TextField label="Title" value={content.title} onChange={(event) => set({ title: event.target.value })} />
-              <TextField label="Short description" hint="One sentence. It shows in the course list and in shared links." maxLength={140} value={content.summary} onChange={(event) => set({ summary: event.target.value })} />
+              <TextField label="Short description" hint="One sentence. It shows in the workshop list and in shared links." maxLength={140} value={content.summary} onChange={(event) => set({ summary: event.target.value })} />
               <Field label="Full description (optional)">
                 {(field) => <Textarea {...field} className="min-h-36" value={content.description} onChange={(event) => set({ description: event.target.value })} />}
               </Field>
@@ -189,13 +204,35 @@ function Editor({ data }: { data: EditableCourse }) {
             </Part>
             <Part title="Price and places">
               <div className="grid gap-5 sm:grid-cols-3">
-                <NumberField label="Price in coins" min={1} step={1} hint="The admin approves this with the course." value={content.priceCoins || null} onChange={(value) => set({ priceCoins: value ?? 0 })} />
+                <NumberField label="Price in coins" min={1} step={1} hint={onAdminSite ? undefined : "The admin approves this with the workshop."} value={content.priceCoins || null} onChange={(value) => set({ priceCoins: value ?? 0 })} />
                 <NumberField label="CPE credits" min={0} step={0.5} hint="Filled in from class hours." value={content.cpeCredits || null} onChange={(value) => set({ cpeCredits: value ?? 0 })} />
                 <NumberField label="Most learners (optional)" min={1} step={1} hint="Leave empty for no limit." value={content.maxSeats} onChange={(maxSeats) => set({ maxSeats })} />
               </div>
             </Part>
           </fieldset>
           <fieldset disabled={course.status === "submitted"} className="contents">
+            <Part title="Picture">
+              <PictureField
+                label="Workshop picture"
+                hint="Shown on cards, the workshop's page and the home banner. A wide photo works best. Without one, the subject's picture is used."
+                value={content.coverUrl ?? null}
+                disabled={course.status === "submitted"}
+                onChange={(coverUrl) => set({ coverUrl })}
+              />
+            </Part>
+            <Part title="Google and shared links">
+              <TextField label="Title in search (optional)" hint={`Empty uses the workshop's title. ${content.seoTitle?.length ?? 0}/60`} maxLength={60} value={content.seoTitle ?? ""} onChange={(event) => set({ seoTitle: event.target.value })} />
+              <Field label="Text in search (optional)" hint={`Empty uses the short description. ${content.seoDescription?.length ?? 0}/160`}>
+                {(field) => <Textarea {...field} maxLength={160} value={content.seoDescription ?? ""} onChange={(event) => set({ seoDescription: event.target.value })} />}
+              </Field>
+              <div aria-label="Preview in search" role="group" className="max-w-xl rounded-lg border border-line p-4">
+                <p className="truncate text-sm text-muted">
+                  {new URL(env.appUrl).host} › courses › {course.slug}
+                </p>
+                <p className="mt-0.5 truncate text-lg text-[#1a0dab]">{content.seoTitle?.trim() || content.title || "Untitled workshop"}</p>
+                <p className="line-clamp-2 text-sm text-muted">{content.seoDescription?.trim() || content.summary || "The short description shows here."}</p>
+              </div>
+            </Part>
             <Part title="Links">
               <LinksEditor links={content.links} onChange={(links) => set({ links })} />
               {!locked && (
@@ -208,17 +245,18 @@ function Editor({ data }: { data: EditableCourse }) {
         {!locked && (
           <aside>
             <div className="grid gap-5 lg:sticky lg:top-24">
-              <h2 className="text-2xl">Before you submit</h2>
+              <h2 className="text-2xl">{onAdminSite ? "Before you publish" : "Before you submit"}</h2>
               <Checklist items={checklist} />
-              <Button size="lg" disabled={!ready} busy={submit.isPending} onClick={send}>
-                Submit for approval
+              {onAdminSite && <SwitchField label="Show on the home banner" hint="A slide with this picture and title." checked={onBanner} onChange={setOnBanner} />}
+              <Button size="lg" disabled={!ready} busy={submit.isPending || publish.isPending} onClick={send}>
+                {onAdminSite ? "Publish now" : "Submit for approval"}
               </Button>
-              {!ready && <p className="text-muted">Fill in the open items to submit.</p>}
+              {!ready && <p className="text-muted">Fill in the open items first.</p>}
             </div>
           </aside>
         )}
       </div>
-    </Page>
+    </WorkPage>
   );
 }
 

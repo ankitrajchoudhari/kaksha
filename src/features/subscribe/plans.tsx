@@ -37,21 +37,21 @@ export function Plans() {
               </div>
               <ul className="grid flex-1 content-start gap-3 px-5 py-6">
                 <Point>
-                  <strong>Every live course</strong> across AI, security, data, cloud, finance and leadership
+                  <strong>Every live workshop</strong> across AI, security, data, cloud, finance and leadership
                 </Point>
                 <Point>
-                  <strong>Every recording</strong> in your course room
+                  <strong>Every recording</strong> in your workshop room
                 </Point>
                 <Point>
-                  <strong>A certificate</strong> for each course you finish
+                  <strong>A certificate</strong> for each workshop you finish
                 </Point>
                 <Point>
-                  <strong>No choosing</strong> between two courses you want
+                  <strong>No choosing</strong> between two workshops you want
                 </Point>
               </ul>
               <div className="bg-accent-pale px-5 py-5">
                 <p className="font-bold">{monthly ? `${formatRupees(monthly)} a month` : "Price announced at launch"}</p>
-                <p className="mt-0.5 text-sm text-muted">{monthly ? "Billed monthly. Cancel anytime." : "Make a free account now and start with single courses."}</p>
+                <p className="mt-0.5 text-sm text-muted">{monthly ? "Billed monthly. Cancel anytime." : "Make a free account now and start with single workshops."}</p>
                 <div className="mt-4">
                   <SubscribeButton className="w-full" />
                 </div>
@@ -61,22 +61,22 @@ export function Plans() {
           <div className="flex flex-col md:pt-7">
             <div className="flex flex-1 flex-col overflow-hidden rounded-xl border border-line bg-paper shadow-card">
               <div className="bg-canvas px-5 py-5">
-                <h3 className="text-xl font-semibold">Buy individual courses</h3>
+                <h3 className="text-xl font-semibold">Buy individual workshops</h3>
                 <p className="mt-0.5 text-sm text-muted">Learn one thing</p>
               </div>
               <ul className="grid flex-1 content-start gap-3 px-5 py-6">
-                <Point>One live course, with its recordings</Point>
+                <Point>One live workshop, with its recordings</Point>
                 <Point>A certificate when you finish</Point>
                 <Point>Paid from your coin wallet, with no renewal</Point>
-                <Point no>Other courses are bought separately</Point>
+                <Point no>Other workshops are bought separately</Point>
               </ul>
               <div className="bg-canvas px-5 py-5">
                 <p className="flex items-baseline justify-between gap-3">
-                  <span className="font-bold">{from ? `From ${from}` : "Priced per course"}</span>
+                  <span className="font-bold">{from ? `From ${from}` : "Priced per workshop"}</span>
                   <span className="text-sm text-muted">One-time purchase</span>
                 </p>
                 <ButtonLink href="/courses" variant="outline" className="mt-4 w-full">
-                  See all courses
+                  See all workshops
                 </ButtonLink>
               </div>
             </div>

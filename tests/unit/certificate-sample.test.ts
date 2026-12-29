@@ -1,22 +1,15 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { env } from "@/config/env";
-import { SAMPLE_CAPTION, SAMPLE_CERTIFICATE } from "@/features/home/certificate-sample";
+import { PARTNERS } from "@/config/partners";
+import { CERTIFICATE_SAMPLE } from "@/features/home/certificate-sample";
 
-describe("home sample certificate", () => {
-  it("is labelled as a sample and names no invented person", () => {
-    expect(SAMPLE_CAPTION).toMatch(/^Sample certificate\./);
-    expect(SAMPLE_CERTIFICATE.publicCode).toBe("SAMPLE");
-    expect(SAMPLE_CERTIFICATE.namePrinted).toBe("Your name here");
-    expect(SAMPLE_CERTIFICATE.instructors).toEqual(["your course's instructors"]);
+describe("home pictures", () => {
+  it("says the certificate is a sample, also to people who can't see it", () => {
+    expect(CERTIFICATE_SAMPLE.caption).toMatch(/only a sample/);
+    expect(CERTIFICATE_SAMPLE.alt).toMatch(/SAMPLE/);
   });
 
-  it("has no placeholder text or example.com address left", () => {
-    const text = JSON.stringify(SAMPLE_CERTIFICATE);
-    expect(text).not.toMatch(/CERT-SAMPLE|example\.com|your instructor"/);
-  });
-
-  it("points its QR code at this site's real check page", () => {
-    expect(SAMPLE_CERTIFICATE.verifyUrl).toBe(`${env.appUrl}/verify`);
-    expect(new URL(SAMPLE_CERTIFICATE.verifyUrl).pathname).toBe("/verify");
+  it("has every picture it names", () => {
+    for (const path of [CERTIFICATE_SAMPLE.src, ...PARTNERS.map(({ logo }) => logo)]) expect(existsSync(`public${path}`), path).toBe(true);
   });
 });

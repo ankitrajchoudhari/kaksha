@@ -7,12 +7,18 @@ import { SubjectPicture } from "@/components/art/subject-picture";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Load, Skeleton } from "@/components/ui/states";
 import { CourseStatusTag } from "@/components/ui/tag";
+import { CoursePrice, OldPrice } from "@/components/ui/course-price";
+import { Stars } from "@/components/ui/stars";
+import { COMPANY } from "@/config/brand";
 import { CATEGORIES } from "@/config/catalog";
 import { useData, useMe } from "@/data/hooks";
-import { formatDateRange, formatTimeRange, formatWeekday, plural } from "@/lib/format";
+import { formatDate, formatDateRange, formatTimeRange, formatWeekday, plural } from "@/lib/format";
 import type { CoursePage } from "@/services/catalog";
 import { AddToCart } from "@/features/cart/add-to-cart";
+import { JsonLd } from "@/components/layout/json-ld";
+import { courseFacts } from "./course-facts";
 import { EnrollDialog } from "./enroll-dialog";
+import { Reviews } from "@/features/home/reviews";
 import { ShareButtons } from "./share-buttons";
 import { usePartnerCode } from "./use-partner-code";
 
@@ -24,11 +30,16 @@ export function CourseDetails({ slug }: { slug: string }) {
       <Load query={course} skeleton={<div className="container-page py-12"><Skeleton className="h-150" /></div>}>
         {(data) => <Details course={data} memoryDays={site.data?.partnerCodeMemoryDays ?? 0} />}
       </Load>
+      {course.data && <Reviews courseId={course.data.id} />}
     </main>
   );
 }
 
 function Details({ course, memoryDays }: { course: CoursePage; memoryDays: number }) {
+  // The server names the page before it knows every course, so the page sets its own title too.
+  useEffect(() => {
+    document.title = `${course.seo.title} | ${COMPANY}`;
+  }, [course.seo.title]);
   const facts = [
     ["Subject", CATEGORIES[course.category].label],
     ["Level", course.level],
@@ -38,6 +49,7 @@ function Details({ course, memoryDays }: { course: CoursePage; memoryDays: numbe
   ];
   return (
     <>
+      <JsonLd data={courseFacts(course)} />
       <div className="relative overflow-hidden border-b border-line bg-wall" style={{ "--accent": CATEGORIES[course.category].color } as CSSProperties}>
         <div className="container-page relative grid items-center gap-8 py-8 md:grid-cols-[1fr_16rem] md:py-12 lg:grid-cols-[1fr_24rem] lg:py-16">
           <div>
@@ -51,13 +63,18 @@ function Details({ course, memoryDays }: { course: CoursePage; memoryDays: numbe
             )}
             <h1 className="mt-3">{course.title}</h1>
             <p className="mt-4 max-w-xl text-lg leading-snug text-muted md:text-xl">{course.summary}</p>
+            {course.rating && (
+              <p className="mt-4 flex items-center gap-2 text-sm text-muted">
+                <Stars value={course.rating.average} /> {course.rating.average} from {plural(course.rating.count, "learner")}
+              </p>
+            )}
             <p className="mt-5 text-base font-medium md:text-base">
               Taught by {course.instructors.join(" and ")}
               {course.startsAt && course.endsAt && <>, {formatDateRange(course.startsAt, course.endsAt)}</>}
             </p>
           </div>
           <div className="relative aspect-video w-full overflow-hidden rounded-2xl md:aspect-square lg:aspect-[4/3]">
-            <SubjectPicture category={course.category} sizes="(min-width:1024px) 520px, 100vw" />
+            <SubjectPicture category={course.category} cover={course.coverUrl} sizes="(min-width:1024px) 520px, 100vw" />
           </div>
         </div>
       </div>
@@ -146,7 +163,7 @@ function PhoneEnrollBar({ course }: { course: CoursePage }) {
   return (
     <div className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 flex animate-rise items-center justify-between gap-3 rounded-2xl border border-line bg-paper/95 p-3 pl-4 shadow-lift backdrop-blur-xl md:hidden">
       <div className="min-w-0">
-        <Coins amount={course.priceCoins} size={22} className="text-lg font-bold" />
+        <CoursePrice course={course} size={22} className="text-lg font-bold" />
         <p className="truncate text-xs text-muted">{course.title}</p>
       </div>
       <Button onClick={() => document.getElementById(ENROL_BOX_ID)?.scrollIntoView({ behavior: "smooth", block: "center" })}>Enrol</Button>
@@ -176,23 +193,19 @@ function EnrollBox({ course, memoryDays }: { course: CoursePage; memoryDays: num
     <div id={ENROL_BOX_ID} className="surface scroll-mt-24 p-5 md:p-6">
       <p className="eyebrow mb-2 text-muted">Price</p>
       <div className="flex items-baseline gap-3">
-        <Coins amount={price?.price ?? course.priceCoins} size={34} className="items-center text-4xl font-bold leading-none" />
-        {price?.codeApplied && (
-          <s className="text-xl text-muted">
-            <span className="sr-only">Usual price </span>
-            {price.listPrice}
-          </s>
-        )}
+        <Coins amount={price?.price ?? course.offer?.price ?? course.priceCoins} size={34} className="items-center text-4xl font-bold leading-none" />
+        {price?.discount && <OldPrice className="text-xl">{price.listPrice}</OldPrice>}
       </div>
-      {price?.codeApplied && <p className="mt-2 font-semibold text-accent">Partner price, {price.discountPercent}% off</p>}
-      {price?.codeNote && <p className="mt-2 text-muted">{price.codeNote} You&apos;ll see the usual price.</p>}
+      {price?.discount && <p className="mt-2 font-semibold text-[#14532d]">{price.discount}</p>}
+      {price?.discount && course.offer?.endsAt && !price.codeApplied && <p className="mt-1 text-sm text-muted">Until {formatDate(course.offer.endsAt)}</p>}
+      {price?.codeNote && <p className="mt-2 text-muted">{price.codeNote}</p>}
       <div className="mt-5 grid">
         {course.enrolled ? (
           <ButtonLink href={`/learn/${course.slug}`} size="lg">
-            Open your course room
+            Open your workshop room
           </ButtonLink>
         ) : course.status !== "approved" ? (
-          <p className="font-semibold">{course.status === "submitted" || course.status === "draft" ? "Not published yet" : "This course has finished"}</p>
+          <p className="font-semibold">{course.status === "submitted" || course.status === "draft" ? "Not published yet" : "This workshop has finished"}</p>
         ) : full ? (
           <Button size="lg" disabled>
             Full

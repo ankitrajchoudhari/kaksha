@@ -5,6 +5,7 @@ import { useEffect, type ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { Empty, Load } from "@/components/ui/states";
 import { useMe } from "@/data/hooks";
+import { useArea } from "@/data/provider";
 import { can, type Capability } from "@/domain/permissions";
 
 export const NO_ACCESS_TITLE = "No access | DeepTrustxAI";
@@ -13,12 +14,13 @@ export const NO_ACCESS_TITLE = "No access | DeepTrustxAI";
 export function Gate({ needs, children }: { needs: Capability; children: ReactNode }) {
   const me = useMe();
   const pathname = usePathname();
+  const logIn = useArea() === "admin" ? "/admin/login" : "/login";
   const router = useRouter();
   const signedOut = me.data !== undefined && !me.data.user;
 
   useEffect(() => {
-    if (signedOut) router.replace(`/login?next=${encodeURIComponent(pathname)}`);
-  }, [signedOut, router, pathname]);
+    if (signedOut) router.replace(`${logIn}?next=${encodeURIComponent(pathname)}`);
+  }, [signedOut, router, pathname, logIn]);
 
   return (
     <Load query={me}>

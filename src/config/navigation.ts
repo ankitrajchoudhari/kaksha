@@ -1,7 +1,7 @@
 import type { Icon } from "@phosphor-icons/react";
 import {
-  Bank, BookOpenText, CalendarDots, Certificate, ChalkboardTeacher, ChartBar, ClipboardText, EnvelopeSimple, GearSix, Gift,
-  Handshake, House, ListChecks, Megaphone, PlugsConnected, SealCheck, SignIn, SlidersHorizontal, SquaresFour, UserCircle, UsersThree, Wallet,
+  Bank, BookOpenText, CalendarDots, Certificate, ChalkboardTeacher, ChartBar, ClipboardText, Coins, EnvelopeSimple, Gift,
+  Handshake, House, ListChecks, Megaphone, PlugsConnected, SealCheck, SignIn, SlidersHorizontal, SquaresFour, Star, Tag, UserCircle, UserPlus, UsersThree, Wallet,
 } from "@phosphor-icons/react";
 import { SUB_BRAND } from "./brand";
 import { can, type Capability } from "@/domain/permissions";
@@ -37,7 +37,7 @@ export const isInSection = (pathname: string, href: string) =>
 /** The header links on tablet and desktop. */
 export const MAIN_NAV: NavItem[] = [
   { href: "/dashboard", label: "My classes", short: "Classes", icon: SquaresFour, needs: "learn" },
-  { href: "/courses", label: "Courses", icon: BookOpenText },
+  { href: "/courses", label: "Workshops", icon: BookOpenText },
   { href: "/verify", label: "Check a certificate", short: "Verify", icon: SealCheck },
 ];
 
@@ -46,15 +46,15 @@ export const ACCOUNT_NAV: NavItem[] = [
   { href: "/dashboard", label: "My classes", icon: SquaresFour, needs: "learn" },
   { href: "/certificates", label: "My certificates", icon: Certificate, needs: "learn" },
   { href: "/wallet", label: "Wallet", icon: Wallet, needs: "learn" },
+  { href: "/refer", label: "Refer a friend", icon: UserPlus, needs: "learn" },
   { href: "/profile", label: "Profile", icon: UserCircle, needs: "learn" },
   { href: "/teach", label: "Teaching", icon: ChalkboardTeacher, needs: "teach" },
-  { href: "/admin", label: "Admin", icon: GearSix, needs: "view_admin" },
 ];
 
 /** The bar at the bottom of phone screens: the places people go most, in thumb reach. */
 export const TAB_BAR: NavItem[] = [
   { href: "/", label: "Home", icon: House },
-  { href: "/courses", label: "Courses", icon: BookOpenText },
+  { href: "/courses", label: "Workshops", icon: BookOpenText },
   { href: "/dashboard", label: "My classes", short: "Classes", icon: SquaresFour, needs: "learn" },
   { href: "/wallet", label: "Wallet", icon: Wallet, needs: "learn" },
   { href: "/verify", label: "Check a certificate", short: "Verify", icon: SealCheck, guestOnly: true },
@@ -65,10 +65,11 @@ export const FOOTER_NAV: { heading: string; items: { href: string; label: string
   {
     heading: "Learn",
     items: [
-      { href: "/courses", label: "All courses" },
+      { href: "/courses", label: "All workshops" },
       { href: "/subscribe", label: "Subscribe" },
       { href: "/dashboard", label: "My classes" },
       { href: "/certificates", label: "My certificates" },
+      { href: "/refer", label: "Refer a friend" },
     ],
   },
   {
@@ -100,9 +101,10 @@ export const ADMIN_NAV: { heading: string; items: NavItem[] }[] = [
   {
     heading: "Teaching",
     items: [
-      { href: "/admin/courses", label: "Courses", icon: BookOpenText, needs: "view_admin" },
+      { href: "/admin/courses", label: "Workshops", icon: BookOpenText, needs: "view_admin" },
       { href: "/admin/sessions", label: "Classes and recordings", icon: CalendarDots, needs: "view_admin" },
       { href: "/admin/certificates", label: "Certificates", icon: Certificate, needs: "support_learners" },
+      { href: "/admin/budgets", label: "Budgets", icon: Coins, needs: "manage_money" },
     ],
   },
   {
@@ -115,7 +117,12 @@ export const ADMIN_NAV: { heading: string; items: NavItem[] }[] = [
   },
   {
     heading: "Marketing",
-    items: [{ href: "/admin/promotions", label: "Promotions", icon: Megaphone, needs: "manage_promotions" }],
+    items: [
+      { href: "/admin/promotions", label: "Banners and promotions", icon: Megaphone, needs: "manage_promotions" },
+      { href: "/admin/coupons", label: "Coupons", icon: Tag, needs: "manage_promotions" },
+      { href: "/admin/referrals", label: "Referrals", icon: UserPlus, needs: "manage_promotions" },
+      { href: "/admin/feedback", label: "Feedback", icon: Star, needs: "manage_promotions" },
+    ],
   },
   {
     heading: "Money",

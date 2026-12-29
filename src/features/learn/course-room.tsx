@@ -13,6 +13,7 @@ import { useData } from "@/data/hooks";
 import { formatDate, formatTimeRange, formatWeekday, plural } from "@/lib/format";
 import type { CourseRoom as Room, RoomSession } from "@/services/learning";
 import { AttendanceBar } from "./attendance-bar";
+import { FeedbackForm } from "./feedback-form";
 import { AttendanceTag, JoinButton } from "./join-control";
 
 const RecordingPlayer = dynamic(() => import("./recording-player"), { ssr: false, loading: () => <Skeleton className="aspect-video" /> });
@@ -31,13 +32,14 @@ function RoomView({ room }: { room: Room }) {
   return (
     <Page
       title={room.title}
-      intro={`Course room, taught by ${room.instructors.join(" and ")}`}
+      intro={`Workshop room, taught by ${room.instructors.join(" and ")}`}
       action={
         <ButtonLink href={`/courses/${room.slug}`} variant="outline">
           Syllabus
         </ButtonLink>
       }
     >
+      {room.feedback.open && <FeedbackForm courseId={room.id} mine={room.feedback.mine} />}
       <div className="grid gap-12 lg:grid-cols-[1fr_20rem]">
         <section aria-label="Classes">
           <SectionTitle>Classes</SectionTitle>
@@ -94,7 +96,7 @@ function RoomView({ room }: { room: Room }) {
               {room.whatsappGroupLink && (
                 <li>
                   <a href={room.whatsappGroupLink} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-semibold underline underline-offset-4">
-                    Course WhatsApp group <WhatsappLogo size={18} />
+                    Workshop WhatsApp group <WhatsappLogo size={18} />
                   </a>
                 </li>
               )}

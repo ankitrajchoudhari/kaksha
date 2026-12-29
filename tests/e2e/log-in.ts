@@ -15,6 +15,16 @@ export async function logOut(page: Page) {
 }
 
 export async function logInAs(page: Page, account: keyof typeof ACCOUNTS) {
+  // Staff have a site of their own, with a login of its own.
+  if (account === "Admin") {
+    await page.goto("/admin/login");
+    await page.getByLabel("Email").fill(ACCOUNTS.Admin);
+    await page.getByLabel("Password").fill("demo");
+    await page.getByRole("button", { name: "Log in", exact: true }).click();
+    await page.waitForURL(/\/admin$/);
+    return;
+  }
+
   // A signed-in person is sent away from /login, so switching accounts means logging out first.
   await page.goto("/");
   const menu = page.getByRole("button", { name: /^Account menu for/ });
@@ -25,5 +35,5 @@ export async function logInAs(page: Page, account: keyof typeof ACCOUNTS) {
   await page.getByLabel("Email").fill(ACCOUNTS[account]);
   await page.getByLabel("Password").fill("demo");
   await page.getByRole("button", { name: "Log in", exact: true }).click();
-  await page.waitForURL(/\/(dashboard|teach|admin)$/);
+  await page.waitForURL(/\/(dashboard|teach)$/);
 }

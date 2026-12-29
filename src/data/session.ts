@@ -9,6 +9,8 @@ export type SessionState = "loading" | "guest" | "member";
 
 /** Where the demo keeps the signed-in account id. Only logging out removes it. */
 export const DEMO_SESSION_KEY = "kaksha.demo.session";
+/** The admin site has a session of its own. Logging in or out on one site never touches the other. */
+export const DEMO_ADMIN_SESSION_KEY = "kaksha.demo.admin-session";
 
 /** Set on <html> before the first paint, so CSS can show the right header straight away. */
 export const SESSION_ATTRIBUTE = "data-session";
@@ -63,7 +65,7 @@ export function writeSessionHint(state: SessionState) {
 
 /**
  * Where the logo leads. A signed-in person stays inside their own part of the site (My
- * classes, Teaching or Admin); a guest, and anyone while the session is loading, goes to "/".
+ * classes or Teaching); a guest, and anyone while the session is loading, goes to "/".
  * The home page itself stays open to everyone who types its address.
  */
 export function logoTarget(state: SessionState, roles: Role[] | undefined): { href: string; label: string } {

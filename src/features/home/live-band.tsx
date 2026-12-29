@@ -30,7 +30,7 @@ export function LiveBand() {
             Your <em>weekend</em> timetable, all <strong>live</strong>
           </h2>
           <Link href="/courses" className="font-medium text-accent transition-colors hover:text-brand-bright">
-            All courses
+            All workshops
           </Link>
         </div>
         <Load query={catalog} skeleton={<Waiting />}>
@@ -76,7 +76,7 @@ const Day = ({ day }: { day: WeekendDay }) => (
           <li key={`${course.id}-${startsAt}`}>
             <Link href={`/courses/${course.slug}`} className={cn("group flex items-center gap-4 rounded-xl p-2 transition-colors hover:bg-wall/70", status === "ended" && "opacity-60")}>
               <span className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg">
-                <SubjectPicture category={course.category} sizes="96px" />
+                <SubjectPicture category={course.category} cover={course.coverUrl} sizes="96px" />
               </span>
               <span className="min-w-0">
                 <span className="tabular block text-sm font-medium text-muted">

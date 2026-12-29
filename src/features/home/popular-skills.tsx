@@ -1,5 +1,6 @@
 "use client";
 
+import { priceNow } from "@/services/catalog";
 import { CaretRight, TrendUp } from "@phosphor-icons/react";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button";
@@ -39,7 +40,7 @@ export function PopularSkills() {
           <div>
             <h3 className="text-2xl">Start with artificial intelligence</h3>
             <ul className="mt-3">
-              <SkillLink href={categoryHref("ai")} label="See AI courses" note={subjectLine(courses, recharge, ["ai"])} />
+              <SkillLink href={categoryHref("ai")} label="See AI workshops" note={subjectLine(courses, recharge, ["ai"])} />
             </ul>
             <ButtonLink href="/courses" variant="outline" size="sm" className="mt-5">
               Show all skills <TrendUp size={16} />
@@ -63,7 +64,7 @@ export function PopularSkills() {
                   key={coins}
                   href={`/courses?maxPrice=${coins}`}
                   label={recharge ? `${formatRupees(inRupees(coins, recharge))} or less` : `${coins} coins or less`}
-                  note={courses ? plural(courses.filter((course) => course.priceCoins <= coins).length, "course") : null}
+                  note={courses ? plural(courses.filter((course) => priceNow(course) <= coins).length, "workshop") : null}
                 />
               ))}
             </ul>

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { logInAs } from "./log-in";
+import { logInAs, logOut } from "./log-in";
 
 test("a new learner signs up, recharges once and enrols through a partner link", async ({ page }) => {
   await page.goto("/courses/sql-for-people-who-report-numbers?code=PTR-4XW8HB");
@@ -30,7 +30,7 @@ test("a new learner signs up, recharges once and enrols through a partner link",
   const invoice = await readFile(await (await download).path());
   expect(invoice.subarray(0, 5).toString()).toBe("%PDF-");
 
-  await page.getByRole("link", { name: "Back to the course" }).click();
+  await page.getByRole("link", { name: "Back to the workshop" }).click();
   await page.getByRole("button", { name: "Enrol" }).click();
   await expect(page.getByLabel("Name on your certificate")).toHaveValue("Dev Iyer");
   await page.getByRole("button", { name: "Enrol for 180 coins" }).click();
@@ -42,8 +42,8 @@ test("joining a live class marks attendance", async ({ page }) => {
   await logInAs(page, "Learner");
   await page.getByRole("link", { name: "Join class" }).click();
   await expect(page.getByRole("heading", { name: "You're marked present" })).toBeVisible();
-  await page.getByRole("link", { name: "Open course room" }).click();
-  await expect(page.getByText("Joined 6 of 8")).toBeVisible();
+  await page.getByRole("link", { name: "Open workshop room" }).click();
+  await expect(page.getByText(/^Joined 6 of \d+/)).toBeVisible();
 });
 
 test("a recording plays with a watermark", async ({ page }) => {
@@ -72,10 +72,44 @@ test("anyone can check a certificate", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Valid", exact: true })).toBeVisible();
 });
 
-test("private pages send visitors to log in, and learners can't open admin", async ({ page }) => {
+test("private pages send visitors to log in, and a learner's login doesn't open admin", async ({ page }) => {
   await page.goto("/wallet");
   await expect(page).toHaveURL(/\/login\?next=%2Fwallet/);
   await logInAs(page, "Learner");
   await page.goto("/admin");
-  await expect(page.getByText("Your account doesn't have access to this page")).toBeVisible();
+  await expect(page).toHaveURL(/\/admin\/login\?next=%2Fadmin/);
+  await page.getByLabel("Email").fill("learner@kaksha.demo");
+  await page.getByLabel("Password").fill("demo");
+  await page.getByRole("button", { name: "Log in", exact: true }).click();
+  await expect(page.getByText("This account can't open the admin site.")).toBeVisible();
+});
+
+test("a friend's code pays both people after the first workshop", async ({ page }) => {
+  await page.goto("/refer");
+  await expect(page.getByRole("link", { name: "Log in to get your code" })).toBeVisible();
+  await logInAs(page, "Learner");
+  await page.goto("/refer");
+  const code = (await page.getByRole("button", { name: /Copy code/ }).innerText()).trim();
+  expect(code).toMatch(/^MEERA-/);
+  await logOut(page);
+
+  await page.goto(`/signup?ref=${code}`);
+  await expect(page.getByLabel(/referral code/)).toHaveValue(code);
+  await page.getByLabel("Full name").fill("Ravi Kumar");
+  await page.getByLabel("Email").fill("ravi@example.com");
+  await page.getByLabel("Password").fill("longenough");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page).toHaveURL(/\/courses$/);
+  await page.goto("/wallet");
+  await page.getByRole("button", { name: /^Recharge/ }).click();
+  await page.getByRole("button", { name: "Payment works" }).click();
+  await expect(page.getByLabel("Wallet, 1000 coins")).toBeVisible();
+  await page.goto("/courses/your-first-team");
+  await page.locator("#enrol").getByRole("button", { name: "Enrol", exact: true }).click();
+  await page.getByRole("button", { name: "Enrol for 180 coins" }).click();
+  await expect(page.getByText("100 referral coins are in your wallet")).toBeVisible();
+  await logOut(page);
+  await logInAs(page, "Learner");
+  await page.goto("/refer");
+  await expect(page.getByRole("listitem").filter({ hasText: "Ravi" })).toContainText("+50");
 });

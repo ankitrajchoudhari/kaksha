@@ -1,10 +1,10 @@
+import Image from "next/image";
 import { QrCode, SealCheck, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
-import { CertificateFace } from "@/features/certificates/certificate-face";
 import { VerifyForm } from "@/features/certificates/verify-form";
-import { SAMPLE_CAPTION, SAMPLE_CERTIFICATE } from "./certificate-sample";
+import { CERTIFICATE_SAMPLE } from "./certificate-sample";
 
 const PROMISES = [
-  { icon: SealCheck, text: "Name, course and CPE credits, from our records" },
+  { icon: SealCheck, text: "Name, workshop and CPE credits, from our records" },
   { icon: QrCode, text: "Every certificate carries a QR code" },
   { icon: ShieldCheck, text: "No account needed to check" },
 ];
@@ -37,12 +37,16 @@ export function CertificateCheck() {
           </div>
         </div>
         <div className="mx-auto w-full max-w-xl text-ink">
-          <div aria-hidden>
-            <CertificateFace
-              certificate={SAMPLE_CERTIFICATE}
-            />
-          </div>
-          <p className="mt-5 text-center text-sm text-chalk-soft">{SAMPLE_CAPTION}</p>
+          <Image
+            src={CERTIFICATE_SAMPLE.src}
+            alt={CERTIFICATE_SAMPLE.alt}
+            width={CERTIFICATE_SAMPLE.width}
+            height={CERTIFICATE_SAMPLE.height}
+            sizes="(min-width:640px) 576px, 100vw"
+            className="h-auto w-full select-none rounded-lg shadow-lift"
+            draggable={false}
+          />
+          <p className="mt-5 text-center text-sm text-chalk-soft">{CERTIFICATE_SAMPLE.caption}</p>
         </div>
       </div>
     </section>

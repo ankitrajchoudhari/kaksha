@@ -1,6 +1,5 @@
 "use client";
 
-import { sampleRating } from "@/config/demo-content";
 import { useData } from "@/data/hooks";
 import type { CategoryId } from "@/domain/types";
 import { ms } from "@/domain/time";
@@ -28,7 +27,7 @@ export function useShop() {
 export const trending = (courses: CourseSummary[], now: number) =>
   courses
     .filter((course) => course.endsAt === null || ms(course.endsAt) > now)
-    .sort((a, b) => (sampleRating(b.slug)?.count ?? 0) - (sampleRating(a.slug)?.count ?? 0) || (a.startsAt ?? "").localeCompare(b.startsAt ?? ""));
+    .sort((a, b) => (b.rating?.count ?? 0) - (a.rating?.count ?? 0) || (a.startsAt ?? "").localeCompare(b.startsAt ?? ""));
 
 /** "2 courses from ₹150", or null while loading. */
 export function subjectLine(courses: CourseSummary[] | undefined, recharge: Recharge | undefined, categories: CategoryId[]): string | null {
@@ -36,5 +35,5 @@ export function subjectLine(courses: CourseSummary[] | undefined, recharge: Rech
   const mine = courses.filter((course) => categories.includes(course.category));
   if (mine.length === 0) return "New dates soon";
   const price = lowestPriceInr(mine, recharge);
-  return price === null ? `${plural(mine.length, "course")}, full for now` : `${plural(mine.length, "course")} from ${formatRupees(price)}`;
+  return price === null ? `${plural(mine.length, "workshop")}, full for now` : `${plural(mine.length, "workshop")} from ${formatRupees(price)}`;
 }

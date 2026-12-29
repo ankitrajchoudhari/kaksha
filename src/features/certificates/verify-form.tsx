@@ -19,7 +19,7 @@ export function VerifyForm({ initial = "" }: { initial?: string }) {
       <TextField
         label="Certificate ID"
         className="min-w-60 flex-1"
-        placeholder="CERT-2026-000001"
+        placeholder="DT/2026/7K3M9Q"
         autoComplete="off"
         spellCheck={false}
         required

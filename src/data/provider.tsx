@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { DomainError } from "@/domain/errors";
+import type { Area } from "@/domain/permissions";
 import { env } from "@/config/env";
 import type { DataClient } from "./client";
 import { createDemoClient } from "./demo/demo-client";
@@ -16,7 +17,12 @@ export function useDataClient(): DataClient {
   return client;
 }
 
-const createClient = () => (env.dataSource === "http" ? createHttpClient(env.apiUrl) : createDemoClient());
+const AreaContext = createContext<Area>("site");
+/** Which of the two sites this screen is on. */
+export const useArea = () => useContext(AreaContext);
+
+const createClient = (area: Area) =>
+  env.dataSource === "demo" ? createDemoClient(area) : createHttpClient(env.dataSource === "local" ? "/api/local" : env.apiUrl, area);
 
 const createCache = () =>
   new QueryClient({
@@ -30,12 +36,14 @@ const createCache = () =>
     },
   });
 
-export function DataProvider({ children }: { children: ReactNode }) {
-  const [client] = useState(createClient);
+export function DataProvider({ area = "site", children }: { area?: Area; children: ReactNode }) {
+  const [client] = useState(() => createClient(area));
   const [cache] = useState(createCache);
   return (
-    <DataContext value={client}>
-      <QueryClientProvider client={cache}>{children}</QueryClientProvider>
-    </DataContext>
+    <AreaContext value={area}>
+      <DataContext value={client}>
+        <QueryClientProvider client={cache}>{children}</QueryClientProvider>
+      </DataContext>
+    </AreaContext>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import QRCode from "qrcode";
 import { useEffect, useState } from "react";
-import { BRAND, SUB_BRAND } from "@/config/brand";
+import { BRAND } from "@/config/brand";
 import { cn } from "@/lib/cn";
-import { formatDate, formatDateRange } from "@/lib/format";
 import type { CertificateView } from "@/services/certificates";
+import { CERTIFICATE_BLANK, certificateWords, nameSize, PLACE, SIGNERS } from "./certificate-layout";
 
 function useQr(text: string) {
   const [svg, setSvg] = useState("");
@@ -22,36 +23,43 @@ function useQr(text: string) {
 /** The certificate on screen. Sizes use container units, so it scales like a sheet of paper. */
 export function CertificateFace({ certificate, className }: { certificate: CertificateView; className?: string }) {
   const qr = useQr(certificate.verifyUrl);
-  const revoked = certificate.status === "revoked";
+  const words = certificateWords(certificate);
+  const at = (share: number) => `${share * 100}cqw`;
   return (
     <div className={cn("@container", className)}>
-      <div className="relative flex aspect-[1.414] flex-col border-[1.2cqw] border-brand bg-paper p-[5cqw] shadow-lift">
-        <p className="text-[2.6cqw] font-bold leading-none">{certificate.organisation}</p>
-        <p className="mt-[0.7cqw] text-[1.9cqw] leading-none text-muted">{SUB_BRAND}</p>
-        <p className="mt-[3.4cqw] text-[2.2cqw] leading-tight text-muted">This certifies that</p>
-        <p className="text-[6.4cqw] font-display font-semibold leading-[1.1] tracking-tight">{certificate.namePrinted}</p>
-        <p className="mt-[1.4cqw] text-[2.2cqw] leading-tight text-muted">took part in</p>
-        <p className="max-w-[80%] text-[3.7cqw] font-semibold leading-[1.15]">{certificate.courseTitle}</p>
-        <p className="mt-[1.4cqw] text-[2cqw] leading-snug text-muted">
-          Taught by {certificate.instructors.join(" and ")}, {formatDateRange(certificate.startsAt, certificate.endsAt)}
+      <div className="relative aspect-[1.4142] overflow-hidden bg-paper text-center text-[#111827] shadow-lift">
+        <Image src={CERTIFICATE_BLANK} alt="DeepTrustxAI certificate of completion, presented to" fill sizes="(min-width:1024px) 900px, 100vw" className="select-none" draggable={false} />
+        <p className="absolute inset-x-0 font-bold leading-none text-[#17375e]" style={{ top: at(PLACE.name.top), fontSize: at(nameSize(certificate.namePrinted)) }}>
+          {certificate.namePrinted}
         </p>
-        <div className="mt-auto flex items-end justify-between gap-[3cqw]">
-          <dl className="flex gap-[4.5cqw] text-[2cqw] leading-snug">
-            {[
-              ["CPE credits", certificate.cpeCredits],
-              ["Hours", certificate.totalHours],
-              ["Issued", formatDate(certificate.issuedAt)],
-              ["Certificate ID", certificate.publicCode],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-muted">{label}</dt>
-                <dd className="tabular whitespace-nowrap font-semibold">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <div className="size-[11cqw] shrink-0" role="img" aria-label="QR code that opens the verification page" dangerouslySetInnerHTML={{ __html: qr }} />
-        </div>
-        {revoked && (
+        <p className="absolute text-balance" style={{ top: at(PLACE.body.top), left: at(PLACE.body.side), right: at(PLACE.body.side), fontSize: at(PLACE.body.size), lineHeight: PLACE.body.line }}>
+          {words.before}
+          <strong>{words.title}</strong>
+          {words.after}
+        </p>
+        <p className="absolute inset-x-0 leading-none" style={{ top: at(PLACE.facts.top), fontSize: at(PLACE.facts.size) }}>
+          {words.facts}
+        </p>
+        {SIGNERS.map((name, side) => (
+          <p
+            key={name}
+            className="absolute font-serif italic leading-none"
+            style={{ top: at(PLACE.signer.top), left: at(side ? PLACE.signer.right : PLACE.signer.left), width: at(side ? PLACE.signer.rightWidth : PLACE.signer.width), fontSize: at(PLACE.signer.size) }}
+          >
+            {name}
+          </p>
+        ))}
+        <div
+          className="absolute bg-paper p-[0.6cqw]"
+          style={{ top: at(PLACE.qr.top), left: at(0.5 - PLACE.qr.size / 2), width: at(PLACE.qr.size), height: at(PLACE.qr.size) }}
+          role="img"
+          aria-label="QR code that opens the verification page"
+          dangerouslySetInnerHTML={{ __html: qr }}
+        />
+        <p className="tabular absolute italic leading-none text-[#17375e]" style={{ bottom: at(PLACE.number.bottom), right: at(PLACE.number.right), fontSize: at(PLACE.number.size) }}>
+          {words.number}
+        </p>
+        {certificate.status === "revoked" && (
           <p className="absolute inset-0 grid place-items-center bg-paper/60">
             <span className="-rotate-12 border-[0.8cqw] border-ribbon px-[3cqw] text-[9cqw] font-bold text-ribbon">Revoked</span>
           </p>

@@ -1,5 +1,6 @@
 import { canMove, completenessChecklist, EDITABLE_STATUSES, isComplete } from "@/domain/course-review";
 import { DomainError } from "@/domain/errors";
+import { isPictureAddress } from "@/domain/pictures";
 import { can, requireCapability } from "@/domain/permissions";
 import { byStart, sessionPhase, type SessionSlot } from "@/domain/schedule";
 import { addMs, DAY, istDate, ms } from "@/domain/time";
@@ -15,7 +16,7 @@ function requireOwnCourse(ctx: Context, courseId: Id): Course {
   const user = requireCapability(ctx.actor, "teach");
   const course = find(ctx.db.courses, courseId, "course");
   const owns = course.createdBy === user.id || course.instructorIds.includes(user.id);
-  if (!owns && !can(user, "review_courses")) throw new DomainError("forbidden", "This course belongs to another instructor.");
+  if (!owns && !can(user, "review_courses")) throw new DomainError("forbidden", "This workshop belongs to another instructor.");
   return course;
 }
 
@@ -50,7 +51,8 @@ export function createCourse(ctx: Context) {
     language: "English",
     prerequisites: "",
     modules: [],
-    instructorIds: [user.id],
+    // An admin sets it up for someone else, and picks who teaches it.
+    instructorIds: user.roles.includes("instructor") ? [user.id] : [],
     priceCoins: 250,
     cpeCredits: 0,
     startDate,
@@ -93,9 +95,12 @@ export interface SessionDraft extends SessionSlot {
 
 export function saveCourse(ctx: Context, input: { id: Id; content: CourseContent; sessions: SessionDraft[] }) {
   const course = requireOwnCourse(ctx, input.id);
+  const { coverUrl } = input.content;
+  if (coverUrl && !isPictureAddress(coverUrl)) throw new DomainError("invalid", "Use a JPG, PNG or WebP picture.");
   if (!EDITABLE_STATUSES.includes(course.status)) {
-    // A published course can still gain material. Price, dates and syllabus are fixed.
-    course.links = input.content.links;
+    // A published course can still gain material and a better picture. Price, dates and syllabus are fixed.
+    const { links, seoTitle, seoDescription } = input.content;
+    Object.assign(course, { links, coverUrl, seoTitle, seoDescription });
     return;
   }
   Object.assign(course, input.content, { slug: uniqueSlug(ctx, input.content.title, course.id) });
@@ -108,14 +113,14 @@ export function saveCourse(ctx: Context, input: { id: Id; content: CourseContent
 
 export function submitCourse(ctx: Context, input: { id: Id }) {
   const course = requireOwnCourse(ctx, input.id);
-  if (!canMove(course.status, "submitted")) throw new DomainError("invalid", "This course has already been submitted.");
+  if (!canMove(course.status, "submitted")) throw new DomainError("invalid", "This workshop has already been submitted.");
   if (!isComplete(completenessChecklist(course, sessionsOf(ctx, course.id)))) {
     throw new DomainError("invalid", "Fill in every required field before you submit.");
   }
   course.status = "submitted";
   course.submittedAt = nowIso(ctx);
   course.reviewComment = "";
-  for (const admin of ctx.db.users.filter((user) => user.roles.includes("admin"))) {
+  for (const admin of ctx.db.users.filter((user) => user.roles.includes("admin") && user.id !== ctx.actor?.id)) {
     sendEmail(ctx, {
       to: admin.email,
       template: "course_submitted",

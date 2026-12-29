@@ -1,4 +1,6 @@
 import { DomainError } from "@/domain/errors";
+import { ratingOf } from "@/domain/feedback";
+import { referralRewards } from "@/domain/referrals";
 import { can } from "@/domain/permissions";
 import { PUBLIC_STATUSES } from "@/domain/course-review";
 import { byStart, totalHours } from "@/domain/schedule";
@@ -6,6 +8,7 @@ import { istDate, ms } from "@/domain/time";
 import type { Course, Session } from "@/domain/types";
 import type { CatalogFilters } from "./catalog-filters";
 import type { Context } from "./context";
+import { publicOffer } from "./coupons";
 import { enrollmentOf, seatsLeft } from "./enrollment";
 
 export const sessionsOf = (ctx: Context, courseId: string): Session[] =>
@@ -24,10 +27,15 @@ export function toSummary(ctx: Context, course: Course) {
     title: course.title,
     summary: course.summary,
     category: course.category,
+    coverUrl: course.coverUrl ?? null,
+    /** From learners' own feedback; null until someone has given any. */
+    rating: ratingOf(ctx.db.feedback.filter((row) => row.courseId === course.id)),
     level: course.level,
     language: course.language,
     status: course.status,
+    /** The usual price. `offer` has the lower one while a coupon is shown on the site. */
     priceCoins: course.priceCoins,
+    offer: publicOffer(ctx, course),
     cpeCredits: course.cpeCredits,
     startsAt: sessions[0]?.startsAt ?? null,
     endsAt: sessions.at(-1)?.endsAt ?? null,
@@ -49,6 +57,8 @@ export function toSummary(ctx: Context, course: Course) {
 }
 export type CourseSummary = ReturnType<typeof toSummary>;
 
+/** What someone without a code of their own pays today. */
+export const priceNow = (course: Pick<CourseSummary, "priceCoins" | "offer">) => course.offer?.price ?? course.priceCoins;
 
 export function listCatalog(ctx: Context, filters: CatalogFilters) {
   const all = ctx.db.courses.filter((course) => course.status === "approved").map((course) => toSummary(ctx, course));
@@ -58,7 +68,7 @@ export function listCatalog(ctx: Context, filters: CatalogFilters) {
     .filter((course) => !needle || [course.title, course.summary, ...course.instructors].join(" ").toLowerCase().includes(needle))
     .filter((course) => !filters.category || course.category === filters.category)
     .filter((course) => !filters.month || monthOf(course) === filters.month)
-    .filter((course) => filters.maxPrice === null || course.priceCoins <= filters.maxPrice)
+    .filter((course) => filters.maxPrice === null || priceNow(course) <= filters.maxPrice)
     .sort((a, b) => (a.startsAt ?? "").localeCompare(b.startsAt ?? ""));
   return { courses, months: [...new Set(all.map(monthOf).filter(Boolean))].sort() };
 }
@@ -66,10 +76,11 @@ export function listCatalog(ctx: Context, filters: CatalogFilters) {
 export function getCoursePage(ctx: Context, input: { slug: string }) {
   const course = ctx.db.courses.find((row) => row.slug === input.slug);
   const visible = course && (PUBLIC_STATUSES.includes(course.status) || can(ctx.actor, "review_courses") || course.createdBy === ctx.actor?.id);
-  if (!course || !visible) throw new DomainError("not_found", "We couldn't find that course.");
+  if (!course || !visible) throw new DomainError("not_found", "We couldn't find that workshop.");
   return {
     ...toSummary(ctx, course),
     description: course.description,
+    seo: { title: course.seoTitle?.trim() || course.title, description: course.seoDescription?.trim() || course.summary },
     prerequisites: course.prerequisites,
     modules: course.modules,
     publicLinks: course.links.filter((link) => link.visibility === "public"),
@@ -94,6 +105,7 @@ export function getSiteInfo(ctx: Context) {
     certificateDelayHours: settings.certificateDelayHours,
     joinWindowMinutes: settings.joinWindowMinutesBefore,
     partnerCodeMemoryDays: settings.partnerCodeMemoryDays,
+    referral: referralRewards(settings),
     reminderHours: settings.reminderHoursBefore,
   };
 }

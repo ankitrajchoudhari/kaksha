@@ -1,4 +1,5 @@
 import { DomainError } from "@/domain/errors";
+import type { Area } from "@/domain/permissions";
 import type { DataClient } from "./client";
 
 /** A read that takes longer than this counts as failed, so a stuck server never leaves a page loading for ever. */
@@ -10,14 +11,15 @@ const NO_ANSWER = "The server didn't answer properly. Try again in a moment.";
  *   POST /api/query/catalog.list      POST /api/command/enrollment.enroll
  * and answers { data } or { error: { code, message } }.
  */
-export function createHttpClient(baseUrl = "/api"): DataClient {
+export function createHttpClient(baseUrl = "/api", area: Area = "site"): DataClient {
   // A backend on another origin (an admin subdomain calling the main API) needs the
   // session cookie sent across sites, and the server has to allow that origin.
   const credentials: RequestCredentials = /^https?:\/\//.test(baseUrl) ? "include" : "same-origin";
   async function post(path: string, input: unknown, signal?: AbortSignal) {
     const response = await fetch(`${baseUrl}/${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      // The server keeps one session for each site and refuses a login on the wrong one.
+      headers: { "Content-Type": "application/json", "X-Area": area },
       credentials,
       body: JSON.stringify(input ?? {}),
       signal,

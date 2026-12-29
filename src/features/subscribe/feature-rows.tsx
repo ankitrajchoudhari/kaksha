@@ -51,7 +51,7 @@ export const FeatureRows = () => (
     <Row
       flip
       title="Learn live. Practise until you're ready."
-      text="Every class is live with a real teacher, at the weekend, from wherever you are. Put your hand up, ask, and try it while help is there. If you miss one, the recording is waiting in your course room."
+      text="Every class is live with a real teacher, at the weekend, from wherever you are. Put your hand up, ask, and try it while help is there. If you miss one, the recording is waiting in your workshop room."
       picture={
         <>
           <Image src="/images/subscribe/online-class.webp" alt="A learner at a desk, taking part in an online class on a laptop" fill sizes="(min-width:768px) 560px, 100vw" className="rounded-2xl object-cover" />
