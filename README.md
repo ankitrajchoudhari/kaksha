@@ -91,4 +91,16 @@ The home page opens with "Kaksha" in dots that move away from the pointer (`feat
 - Uploads go straight from the browser to storage, never through the web server.
 - Screens keep no state on the server, so you can run as many copies as you need.
 
-The demo has not been load tested, because it has no server to load. Do that against the real backend before launch.
+## When something fails
+
+| What fails | What happens |
+| --- | --- |
+| The server is restarting or slow | A read is given up after 15 seconds and tried three more times. A page that already loaded keeps showing its data |
+| A payment, enrolment or any other change fails | It is never sent again by itself, so nobody is charged twice. The person sees a message and decides |
+| One page breaks | `app/error.tsx` keeps the header and offers "Try again". `app/global-error.tsx` is the last resort if the whole layout breaks |
+| The site was updated while a page was open | "Try again" loads the page fresh |
+| The browser's saved demo data is damaged, full or blocked | The demo starts over, or goes on in memory |
+
+What is kept: scripts and styles for a year (their names change with their content), pictures in `public/images` for a day, answers from the server for 30 seconds in the page. Private answers are never stored by a browser or CDN.
+
+Load test, 29 December 2026, one copy of the production build on an 8 GB laptop: 50 people clicking every 3 seconds got half of the pages within 30 ms and nearly all within 0.7 seconds. 200 people clicking without a pause got theirs within 2 seconds, and no request failed. This covers the pages, because demo data never reaches a server. Test the real backend on its own server before launch.

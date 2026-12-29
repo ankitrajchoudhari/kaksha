@@ -31,25 +31,63 @@ function contextFor(db: Database, userId: string | null): Context {
   };
 }
 
+/** This browser's storage. When it is full or blocked, the demo goes on in memory until the page is closed. */
+function browserStore() {
+  const memory = new Map<string, string | null>();
+  const change = (key: string, value: string | null) => {
+    try {
+      if (value === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+      memory.delete(key);
+    } catch {
+      memory.set(key, value);
+    }
+  };
+  return {
+    get(key: string): string | null {
+      const kept = memory.get(key);
+      if (kept !== undefined) return kept;
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    set: change,
+    remove: (key: string) => change(key, null),
+  };
+}
+
+/** Null for nothing saved, and for something damaged, so the demo starts over and not every page fails. */
+function parseDatabase(saved: string | null): Database | null {
+  try {
+    const db: Database | null = JSON.parse(saved ?? "null");
+    return db?.settings && Array.isArray(db.users) && Array.isArray(db.courses) ? db : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Runs the real services against a database kept in this browser. It exists so the whole
  * product can be clicked through before there is a server. It is not a security boundary.
  */
 export function createDemoClient(): DataClient {
-  const write = (db: Database) => localStorage.setItem(DATABASE_KEY, JSON.stringify(db));
+  const store = browserStore();
+  const write = (db: Database) => store.set(DATABASE_KEY, JSON.stringify(db));
 
   function load(): Database {
-    const saved = localStorage.getItem(DATABASE_KEY);
-    const db: Database = saved ? JSON.parse(saved) : createSeed(Date.now());
+    const saved = store.get(DATABASE_KEY);
+    const db = parseDatabase(saved) ?? createSeed(Date.now());
     // Browsers that saved the demo before promotions existed, or before they moved to the
     // dashboard, get the current sample ones.
     if (!db.promotions || db.promotions.some((row) => !PLACEMENTS.includes(row.placement))) db.promotions = seedPromotions(db, Date.now());
     // Browsers that saved the demo before the home carousel existed get its sample slides once.
-    if (!localStorage.getItem(HOME_SLIDES_KEY)) {
+    if (!store.get(HOME_SLIDES_KEY)) {
       if (!db.promotions.some((row) => row.placement === "home")) {
         db.promotions.push(...seedPromotions(db, Date.now()).filter((row) => row.placement === "home"));
       }
-      localStorage.setItem(HOME_SLIDES_KEY, "1");
+      store.set(HOME_SLIDES_KEY, "1");
     }
     // Browsers that saved the demo while the company was still called Kaksha.
     if (db.settings.organisationName === SUB_BRAND) db.settings.organisationName = COMPANY;
@@ -57,11 +95,11 @@ export function createDemoClient(): DataClient {
     runDueJobs(contextFor(db, null));
     // Every screen reads through here, and most reads change nothing, so skip the slow save when they don't.
     const next = JSON.stringify(db);
-    if (next !== saved) localStorage.setItem(DATABASE_KEY, next);
+    if (next !== saved) store.set(DATABASE_KEY, next);
     return db;
   }
 
-  const signedInAs = () => localStorage.getItem(SESSION_KEY);
+  const signedInAs = () => store.get(SESSION_KEY);
 
   return {
     async query(name, input) {
@@ -78,14 +116,14 @@ export function createDemoClient(): DataClient {
     },
     async logIn({ email }) {
       const { userId } = commands["account.find"](contextFor(load(), null), { email });
-      localStorage.setItem(SESSION_KEY, userId);
+      store.set(SESSION_KEY, userId);
     },
     async logOut() {
-      localStorage.removeItem(SESSION_KEY);
+      store.remove(SESSION_KEY);
     },
     reset() {
-      localStorage.removeItem(DATABASE_KEY);
-      localStorage.removeItem(SESSION_KEY);
+      store.remove(DATABASE_KEY);
+      store.remove(SESSION_KEY);
     },
   };
 }

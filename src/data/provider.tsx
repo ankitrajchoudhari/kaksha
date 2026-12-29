@@ -23,8 +23,9 @@ const createCache = () =>
     defaultOptions: {
       queries: {
         staleTime: 30_000,
-        // A rule that said no will say no again. Only retry real failures.
-        retry: (count, error) => !(error instanceof DomainError) && count < 2,
+        // A rule that said no will say no again. Only retry real failures. Three tries, after 1, 2 and
+        // 4 seconds, cover a server that is starting again. Commands are never retried.
+        retry: (count, error) => !(error instanceof DomainError) && count < 3,
       },
     },
   });
