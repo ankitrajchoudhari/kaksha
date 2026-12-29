@@ -84,22 +84,25 @@ describe("Carousel", () => {
     expect(shown()).toEqual(["Slide 2"]);
     wait(CAROUSEL_INTERVAL_MS);
     expect(shown()).toEqual(["Slide 1"]);
-    expect(button("Pause")).not.toBeNull();
   });
 
-  it("moves by itself in a loop, and stops on Pause until Play", () => {
+  it("moves by itself in a loop, and waits only while the mouse is over it", () => {
     draw(3);
+    const stage = button("Next slide")!.parentElement!;
+    // React listens for "over" and "out" and works out "enter" and "leave" from them.
+    const mouse = (type: string) => act(() => void stage.dispatchEvent(new PointerEvent(type, { pointerType: "mouse", bubbles: true })));
     wait(CAROUSEL_INTERVAL_MS);
     expect(shown()).toEqual(["Slide 2"]);
     wait(CAROUSEL_INTERVAL_MS);
     wait(CAROUSEL_INTERVAL_MS);
     expect(shown()).toEqual(["Slide 1"]);
-    act(() => button("Pause")!.click());
+    mouse("pointerover");
     wait(CAROUSEL_INTERVAL_MS * 2);
     expect(shown()).toEqual(["Slide 1"]);
-    act(() => button("Play")!.click());
+    mouse("pointerout");
     wait(CAROUSEL_INTERVAL_MS);
     expect(shown()).toEqual(["Slide 2"]);
+    expect(button("Pause")).toBeNull();
   });
 
   it("has no controls with one slide", () => {

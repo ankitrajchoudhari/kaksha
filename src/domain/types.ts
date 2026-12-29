@@ -332,8 +332,12 @@ export interface Settings {
 
 /** Where a promotion shows. Each place shows its live promotions as a carousel. */
 export type PromotionPlacement = "home" | "dashboard" | "courses";
-/** campaign: headline and offer boxes. course: one course, its picture and price. announcement: one line of news. */
-export type PromotionStyle = "campaign" | "course" | "announcement";
+/** picture: a finished banner, made elsewhere. campaign: headline and offer boxes. course: one course, its picture and price. announcement: one line of news. */
+export type PromotionStyle = "picture" | "campaign" | "course" | "announcement";
+/** Where the button stands on a finished picture. */
+export type ButtonSide = "left" | "middle" | "right";
+/** The two slides the home page comes with. Their drawing is in the code, their words and button belong to the admin. */
+export type BuiltInSlide = "offer" | "workshop";
 /** A named colour scheme. The colours themselves live in config/promotions. */
 export type PromotionTheme = "gradient" | "night" | "paper" | "coin" | LegacyPromotionTheme;
 /** Names from earlier designs. Saved promotions still carry them; config/promotions says how they look now. */
@@ -358,6 +362,11 @@ export interface Promotion {
   href: string;
   courseId: Id | null;
   imageUrl: string | null;
+  /** Another cut of the picture for phones, only for the "picture" style. */
+  phoneImageUrl?: string | null;
+  buttonSide?: ButtonSide;
+  /** Set on the two slides the home page comes with. They can be changed and switched off, not deleted. */
+  builtIn?: BuiltInSlide;
   offers: PromotionOffer[];
   startsAt: IsoDate | null;
   endsAt: IsoDate | null;

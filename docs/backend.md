@@ -12,13 +12,19 @@ The screens are finished. They talk to a `DataClient` (`src/data/client.ts`). Se
 | `POST /api/recordings/upload-url` | A signed address for uploading a recording |
 | `GET /api/recordings/:id/index.m3u8` | Encrypted playlist, only for a signed-in learner of that course |
 | `POST /api/razorpay/webhook` | Checks the signature, then calls `settlePayment` |
-| `GET /api/health` | Exists. Add a probe for each service as it is connected |
+| `GET /api/health` | Exists. Add a probe for each service as it is connected. The System health page also reads `backupAt` and, if there is one, `backup: { count, latestAt, bytes, keepDays }` |
 
 Answer with `{ "data": ... }` or `{ "error": { "code", "message" } }`.
 
 ### Promotions
 
 Banners on the home and courses pages come from `promotion.live` (open to everyone, `{ placement }`). The admin screen uses `admin.promotions`, `admin.savePromotion`, `admin.setPromotionActive` and `admin.deletePromotion`, which need the `manage_promotions` capability. The rules for a valid promotion are in `src/domain/promotions.ts`; run `promotionProblems` on the server too.
+
+Four fields are new: `style` can be `picture`, `phoneImageUrl`, `buttonSide`, and `builtIn` (`offer` or `workshop`). The seed must add the two `builtIn` rows from `BUILT_IN_SLIDES` in `src/config/promotions.ts`; they can be changed and switched off, but not deleted, and `builtIn` is never taken from the browser.
+
+`admin.trends` (`{ days: 7 | 30 | 91 }`) feeds the charts on the overview. See `src/services/trends.ts`: days are counted in Indian time.
+
+`system.reportError` is open to every visitor and tells the admin site what broke. Limit it per address (for example 20 a minute), clean it again on the server as `src/services/system.ts` does, and keep at most 100 kinds. `admin.system` and `admin.fixError` are for staff.
 
 ### Admin on its own subdomain
 

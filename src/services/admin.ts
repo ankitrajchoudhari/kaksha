@@ -12,6 +12,7 @@ import { audit, find, nowIso, type Context } from "./context";
 import { sendEmail } from "./email";
 import { activeEnrollments } from "./enrollment";
 import { bannerOf, setCourseBanner } from "./promotions";
+import { openErrors } from "./system";
 import { submitCourse } from "./teaching";
 import { postToLedger, withPayment } from "./wallet";
 
@@ -33,6 +34,7 @@ export function getOverview(ctx: Context) {
     coinsHeld: balanceOf(db.walletTransactions),
     learners: db.users.filter((user) => user.roles.includes("learner")).length,
     enrollments: db.enrollments.filter((row) => row.status === "active").length,
+    openErrors: openErrors(ctx),
     newFeedback: db.feedback.filter((row) => row.mayPublish && !row.publishedAt).length,
     waiting: db.courses.filter((course) => course.status === "submitted").map((course) => ({
       ...toSummary(ctx, course),

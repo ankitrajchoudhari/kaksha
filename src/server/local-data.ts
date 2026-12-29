@@ -7,6 +7,8 @@ import { areaOf, requireArea, type Area } from "@/domain/permissions";
 import { commands, queries } from "@/services";
 import type { Context, Database } from "@/services/context";
 import { runDueJobs } from "@/services/jobs";
+import { reportError } from "@/services/system";
+import { backUpOnce, listBackups } from "./backups";
 
 /**
  * The sample data in one file on this computer, so every browser and both ports see the same
@@ -45,12 +47,22 @@ async function withDatabase<Result>(work: (db: Database) => Result | Promise<Res
     const next = JSON.stringify(db);
     if (next !== saved) {
       await mkdir(FOLDER, { recursive: true });
+      if (saved) await backUpOnce(FILE, Date.now()).catch((error) => console.error("The daily copy failed:", error));
       await writeFile(`${FILE}.new`, next);
       await rename(`${FILE}.new`, FILE);
     }
     return result;
   });
 }
+
+/** A fault in the server's own code, with what really went wrong. The visitor only hears that it did. */
+export const recordFault = (error: unknown, area: Area, name: string) =>
+  withDatabase((db) => reportError(contextFor(db, null, area), { area, message: `${name}: ${error instanceof Error ? error.message : String(error)}`, page: "/", device: "Server" })).catch(() => {});
+
+export const localHealth = async () => ({
+  readable: await readFile(FILE, "utf8").then((text) => Boolean(JSON.parse(text)), () => false),
+  backups: await listBackups(FILE),
+});
 
 type Handler = (ctx: Context, input: unknown) => unknown;
 

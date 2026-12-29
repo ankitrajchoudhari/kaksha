@@ -89,10 +89,11 @@ The names in `services/index.ts` are the full contract, and TypeScript checks ev
 | --- | --- |
 | Recharge amount, certificate threshold, recording days | Admin, Settings (starting values are in `config/default-settings.ts`) |
 | Colours, type, radii, shadows, motion | The `@theme` block in `app/globals.css`, and `config/brand.ts` for PDFs and QR codes |
-| The home page banner pictures | `public/images/home/hands-keyboard.webp` and `public/images/hero-lock.png` (placed in `features/home/hero-carousel.tsx`) |
+| Home page banners, their words and buttons | Admin, Banners and promotions. A picture of any size is cut to 1600 × 480; the sizes and the two slides the page comes with are in `config/promotions.ts` |
+| The home page banner pictures | `public/images/home/hands-keyboard.webp` and `public/images/hero-lock.png` (placed in `features/home/home-slide.tsx`) |
 | The subscription price | `config/subscription.ts` |
 | The partner logos and the words above them | `config/partners.ts`, with the pictures in `public/images/trusted` |
-| The sample certificate on the home page | `public/images/certificate-sample.webp`. "SAMPLE" is part of the picture and the signatures are left out |
+| The sample certificate on the home page | `public/images/sample-certificate.webp`. "SAMPLE" is part of the picture and it shows the names of the signers, not their signatures |
 | The price line above the header | `features/offers/offer-strip.tsx` (the price is read from the course list) |
 | Reviews | Admin, Feedback. The first three are in `seedFeedback` in `data/demo/seed.ts` |
 | What search engines and AI assistants are told | `config/seo.ts`, `app/sitemap.ts`, `app/robots.ts` and `app/llms.txt`. One workshop: its own form in Admin |

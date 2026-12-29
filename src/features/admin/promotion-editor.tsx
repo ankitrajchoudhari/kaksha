@@ -4,22 +4,26 @@ import { ArrowLeft, DesktopTower, DeviceMobile, DeviceTablet, Plus, Trash, type 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, NumberField, Select, TextField, Textarea } from "@/components/ui/field";
+import { BannerPictureField } from "./banner-picture-field";
 import { PictureField } from "@/components/ui/picture-field";
 import { SwitchField } from "@/components/ui/switch-field";
-import { PROMOTION_PLACEMENTS, PROMOTION_STYLES, PROMOTION_THEMES } from "@/config/promotions";
+import { BANNER_SIZE, PHONE_BANNER_SIZE, PRICE_WORD, PROMOTION_PLACEMENTS, PROMOTION_STYLES, PROMOTION_THEMES } from "@/config/promotions";
 import { useCommand, useData } from "@/data/hooks";
 import { currentTheme, LIMITS, MAX_OFFERS, PLACEMENTS, promotionProblems, STYLES, THEMES, type PromotionInput } from "@/domain/promotions";
-import type { PromotionStyle } from "@/domain/types";
+import type { ButtonSide, PromotionStyle } from "@/domain/types";
 import { cn } from "@/lib/cn";
+import { HomeSlide } from "@/features/home/home-slide";
 import { PromoBanner } from "@/features/promotions/promo-banner";
 import { NO_FILTERS } from "@/services/catalog-filters";
 import type { PromotionView } from "@/services/promotions";
 import { AdminTitle } from "./admin-shell";
 import { CourseSelect } from "./course-select";
+import { LinkField } from "./link-field";
+import { PREVIEW_WIDTHS, ScaledPreview } from "./scaled-preview";
 
 const BLANK: PromotionInput = {
-  placement: "dashboard",
-  style: "campaign",
+  placement: "home",
+  style: "picture",
   theme: "gradient",
   eyebrow: "",
   headline: "",
@@ -35,7 +39,7 @@ const BLANK: PromotionInput = {
   priority: 50,
 };
 
-const fromView = ({ id: _id, createdAt: _c, updatedAt: _u, course: _course, status: _s, ...input }: PromotionView): PromotionInput => ({
+const fromView = ({ id: _id, createdAt: _c, updatedAt: _u, course: _course, status: _s, builtIn: _b, ...input }: PromotionView): PromotionInput => ({
   ...input,
   // A promotion saved under an old colour name opens with the scheme it is shown in now.
   theme: currentTheme(input.theme),
@@ -49,10 +53,10 @@ const toLocalInput = (iso: string | null) => {
 };
 const fromLocalInput = (value: string) => (value ? new Date(value).toISOString() : null);
 
-const DEVICES: { id: string; label: string; icon: Icon; width: string }[] = [
-  { id: "phone", label: "Phone", icon: DeviceMobile, width: "24rem" },
-  { id: "tablet", label: "Tablet", icon: DeviceTablet, width: "48rem" },
-  { id: "desktop", label: "Desktop", icon: DesktopTower, width: "100%" },
+const DEVICES: { id: keyof typeof PREVIEW_WIDTHS; label: string; icon: Icon }[] = [
+  { id: "phone", label: "Phone", icon: DeviceMobile },
+  { id: "tablet", label: "Tablet", icon: DeviceTablet },
+  { id: "desktop", label: "Desktop", icon: DesktopTower },
 ];
 
 /**
@@ -61,15 +65,21 @@ const DEVICES: { id: string; label: string; icon: Icon; width: string }[] = [
  */
 export function PromotionEditor({ promotion, onClose }: { promotion: PromotionView | null; onClose: () => void }) {
   const [form, setForm] = useState<PromotionInput>(promotion ? fromView(promotion) : BLANK);
-  const [device, setDevice] = useState("desktop");
+  const [device, setDevice] = useState<keyof typeof PREVIEW_WIDTHS>("desktop");
   const [touched, setTouched] = useState(false);
   const catalog = useData("catalog.list", NO_FILTERS);
-  const save = useCommand("admin.savePromotion", { success: promotion ? "Promotion saved" : "Promotion created", onDone: onClose });
+  const save = useCommand("admin.savePromotion", { success: promotion ? "Banner saved" : "Banner created", onDone: onClose });
+
+  // The home page draws its own two slides, so only their words, button and dates are asked for.
+  const builtIn = promotion?.builtIn;
+  const picture = form.style === "picture";
 
   const set = (change: Partial<PromotionInput>) => setForm((current) => ({ ...current, ...change }));
   const problems = promotionProblems(form);
   const errorFor = (field: string) => (touched ? problems.find((problem) => problem.field === field)?.message : undefined);
   const course = catalog.data?.courses.find((row) => row.id === form.courseId) ?? null;
+
+  const draft = { ...form, headline: form.headline || "Your headline", course };
 
   function chooseCourse(id: string) {
     const picked = catalog.data?.courses.find((row) => row.id === id);
@@ -87,11 +97,11 @@ export function PromotionEditor({ promotion, onClose }: { promotion: PromotionVi
         intro="Changes show on the site as soon as you save."
         action={
           <Button variant="ghost" onClick={onClose}>
-            <ArrowLeft size={18} /> All promotions
+            <ArrowLeft size={18} /> All banners
           </Button>
         }
       >
-        {promotion ? "Edit promotion" : "New promotion"}
+        {promotion ? "Edit banner" : "New banner"}
       </AdminTitle>
 
       <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
@@ -103,7 +113,7 @@ export function PromotionEditor({ promotion, onClose }: { promotion: PromotionVi
             if (problems.length === 0) save.mutate({ ...form, id: promotion?.id });
           }}
         >
-          <fieldset className="grid gap-2.5">
+          {!builtIn && <><fieldset className="grid gap-2.5">
             <legend className="mb-2 text-base font-semibold">Style</legend>
             {STYLES.map((style) => (
               <label
@@ -134,7 +144,12 @@ export function PromotionEditor({ promotion, onClose }: { promotion: PromotionVi
             )}
           </Field>
 
-          <fieldset>
+          {picture ? (
+            <>
+              <BannerPictureField label="Banner picture" frame={BANNER_SIZE} value={form.imageUrl} onChange={(imageUrl) => set({ imageUrl })} error={errorFor("imageUrl")} />
+              <BannerPictureField label="Picture for phones (optional)" frame={PHONE_BANNER_SIZE} value={form.phoneImageUrl ?? null} onChange={(phoneImageUrl) => set({ phoneImageUrl })} error={errorFor("phoneImageUrl")} />
+            </>
+          ) : <fieldset>
             <legend className="mb-2.5 text-base font-semibold">Colours</legend>
             <div className="flex flex-wrap items-start gap-2.5">
               {THEMES.map((theme) => (
@@ -153,47 +168,60 @@ export function PromotionEditor({ promotion, onClose }: { promotion: PromotionVi
                 </div>
               ))}
             </div>
-          </fieldset>
+          </fieldset>}</>}
 
           {form.style === "course" && <CourseSelect value={form.courseId ?? ""} onChange={chooseCourse} />}
           {form.style === "course" && errorFor("courseId") && <p className="-mt-4 text-sm font-medium text-ribbon">{errorFor("courseId")}</p>}
 
-          <TextField
+          {!picture && !builtIn && <TextField
             label="Small label"
             hint={`Above the headline, optional. ${form.eyebrow.length}/${LIMITS.eyebrow}`}
             maxLength={LIMITS.eyebrow}
             value={form.eyebrow}
             onChange={(event) => set({ eyebrow: event.target.value })}
             error={errorFor("eyebrow")}
-          />
+          />}
           <TextField
-            label="Headline"
-            hint={`${form.headline.length}/${LIMITS.headline}`}
+            label={picture ? "What the banner says" : "Headline"}
+            hint={picture ? "Not shown on the picture. It is read out to people who can't see it." : `${form.headline.length}/${LIMITS.headline}`}
             maxLength={LIMITS.headline}
             value={form.headline}
             onChange={(event) => set({ headline: event.target.value })}
             error={errorFor("headline")}
           />
-          {form.style !== "announcement" && (
-            <Field label="Text" hint={`${form.body.length}/${LIMITS.body}`} error={errorFor("body")}>
+          {form.style !== "announcement" && !picture && (
+            <Field label="Text" hint={builtIn === "offer" ? `Write ${PRICE_WORD} where today's lowest price should stand.` : `${form.body.length}/${LIMITS.body}`} error={errorFor("body")}>
               {(field) => <Textarea {...field} maxLength={LIMITS.body} value={form.body} onChange={(event) => set({ body: event.target.value })} />}
             </Field>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField label="Button" maxLength={LIMITS.ctaLabel} value={form.ctaLabel} onChange={(event) => set({ ctaLabel: event.target.value })} error={errorFor("ctaLabel")} />
+          <fieldset className="grid gap-4">
+            <legend className="mb-2 text-base font-semibold">Button</legend>
             <TextField
-              label="Button goes to"
-              placeholder={form.style === "course" ? "The workshop page" : "/courses"}
-              value={form.href}
-              onChange={(event) => set({ href: event.target.value })}
-              error={errorFor("href")}
+              label="Words on the button"
+              hint={picture ? "Empty means no button: the whole picture is the link." : "Empty means no button."}
+              maxLength={LIMITS.ctaLabel}
+              value={form.ctaLabel}
+              onChange={(event) => set({ ctaLabel: event.target.value })}
+              error={errorFor("ctaLabel")}
             />
-          </div>
+            <LinkField value={form.href} onChange={(href) => set({ href })} ownPage={form.style === "course"} error={errorFor("href")} />
+            {picture && form.ctaLabel && (
+              <Field label="Place on the picture">
+                {(field) => (
+                  <Select {...field} value={form.buttonSide ?? "left"} onChange={(event) => set({ buttonSide: event.target.value as ButtonSide })}>
+                    <option value="left">Left</option>
+                    <option value="middle">Middle</option>
+                    <option value="right">Right</option>
+                  </Select>
+                )}
+              </Field>
+            )}
+          </fieldset>
 
-          {form.style === "campaign" && <OffersEditor form={form} set={set} error={errorFor("offers")} />}
+          {form.style === "campaign" && !builtIn && <OffersEditor form={form} set={set} error={errorFor("offers")} />}
 
-          {form.style !== "announcement" && (
+          {form.style !== "announcement" && !picture && !builtIn && (
             <>
               <PictureField
                 label="Banner picture"
@@ -211,7 +239,7 @@ export function PromotionEditor({ promotion, onClose }: { promotion: PromotionVi
             </>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4">
             <TextField label="Starts" type="datetime-local" hint="Empty means now." value={toLocalInput(form.startsAt)} onChange={(event) => set({ startsAt: fromLocalInput(event.target.value) })} />
             <TextField
               label="Ends"
@@ -229,7 +257,7 @@ export function PromotionEditor({ promotion, onClose }: { promotion: PromotionVi
 
           <div className="flex flex-wrap gap-3 border-t border-line pt-5">
             <Button type="submit" busy={save.isPending} disabled={touched && problems.length > 0}>
-              {promotion ? "Save changes" : "Create promotion"}
+              {promotion ? "Save changes" : "Create banner"}
             </Button>
             <Button variant="outline" onClick={onClose}>
               Cancel
@@ -256,9 +284,9 @@ export function PromotionEditor({ promotion, onClose }: { promotion: PromotionVi
             </div>
           </div>
           <div className="overflow-hidden rounded-2xl border border-line bg-canvas p-4 md:p-6">
-            <div className="mx-auto transition-[max-width] duration-500 ease-out" style={{ maxWidth: DEVICES.find((row) => row.id === device)?.width }}>
-              <PromoBanner promotion={{ ...form, headline: form.headline || "Your headline", course }} preview />
-            </div>
+            <ScaledPreview width={PREVIEW_WIDTHS[device]}>
+              {form.placement === "home" ? <HomeSlide promotion={{ ...draft, builtIn }} preview /> : <PromoBanner promotion={draft} preview />}
+            </ScaledPreview>
           </div>
         </section>
       </div>

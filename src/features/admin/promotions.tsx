@@ -12,10 +12,12 @@ import { PROMOTION_PLACEMENTS, PROMOTION_STYLES } from "@/config/promotions";
 import { useCommand, useData } from "@/data/hooks";
 import { PLACEMENTS, type PromotionStatus } from "@/domain/promotions";
 import { formatDate } from "@/lib/format";
+import { HomeSlide } from "@/features/home/home-slide";
 import { PromoBanner } from "@/features/promotions/promo-banner";
 import type { PromotionView } from "@/services/promotions";
 import { AdminTitle } from "./admin-shell";
 import { PromotionEditor } from "./promotion-editor";
+import { PREVIEW_WIDTHS, ScaledPreview } from "./scaled-preview";
 
 const STATUS: Record<PromotionStatus, { label: string; tone: Tone }> = {
   live: { label: "Live", tone: "good" },
@@ -44,10 +46,10 @@ export function Promotions() {
   return (
     <>
       <AdminTitle
-        intro="Banners and offers on the site. Each place shows its live promotions one after another, highest priority first."
+        intro="Every banner on the site: its picture, words, button and dates. Each place shows its live ones one after another, highest priority first. If every home page slide is off, its own two still show."
         action={
           <Button onClick={() => setEditing("new")}>
-            <Plus size={18} weight="bold" /> New promotion
+            <Plus size={18} weight="bold" /> New banner
           </Button>
         }
       >
@@ -81,13 +83,15 @@ export function Promotions() {
                         <li key={promotion.id} className="surface flex flex-col overflow-hidden">
                           <div className="bg-canvas p-4">
                             <div className="pointer-events-none select-none" inert>
-                              <PromoBanner promotion={promotion} preview />
+                              <ScaledPreview width={PREVIEW_WIDTHS.desktop}>
+                                {placement === "home" ? <HomeSlide promotion={promotion} preview /> : <PromoBanner promotion={promotion} preview />}
+                              </ScaledPreview>
                             </div>
                           </div>
                           <div className="flex flex-1 flex-col gap-4 p-5">
                             <div className="flex flex-wrap items-center gap-2">
                               <Tag tone={STATUS[promotion.status].tone}>{STATUS[promotion.status].label}</Tag>
-                              <Tag>{PROMOTION_STYLES[promotion.style].label}</Tag>
+                              <Tag>{promotion.builtIn ? "Comes with the home page" : PROMOTION_STYLES[promotion.style].label}</Tag>
                               <span className="ml-auto text-sm text-muted">Priority {promotion.priority}</span>
                             </div>
                             <div>
@@ -104,9 +108,11 @@ export function Promotions() {
                                 <Button variant="outline" size="sm" onClick={() => setEditing(promotion)}>
                                   <PencilSimple size={16} /> Edit
                                 </Button>
-                                <Button variant="ghost" size="sm" className="text-ribbon" onClick={() => setDeleting(promotion)} aria-label={`Delete ${promotion.headline}`}>
-                                  <Trash size={16} />
-                                </Button>
+                                {!promotion.builtIn && (
+                                  <Button variant="ghost" size="sm" className="text-ribbon" onClick={() => setDeleting(promotion)} aria-label={`Delete ${promotion.headline}`}>
+                                    <Trash size={16} />
+                                  </Button>
+                                )}
                               </div>
                             </div>
                           </div>

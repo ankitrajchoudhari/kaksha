@@ -144,3 +144,39 @@ test("a coupon cuts the price on the site", async ({ page }) => {
   await expect(page.getByText("Coupon NEWYEAR, 20% off")).toBeVisible();
   await expect(page.locator("#enrol s")).toContainText("180");
 });
+
+test("an admin puts a Canva banner on the home page and renames a slide's button", async ({ page }) => {
+  await logInAs(page, "Admin");
+  await page.goto("/admin/promotions");
+  await page.getByRole("button", { name: "New banner" }).click();
+  await page.getByLabel("Banner picture: choose a file").setInputFiles("public/images/share.jpg");
+  await expect(page.getByAltText("The banner as it will be saved")).toHaveAttribute("src", /^data:image\/webp/);
+  await page.getByLabel("What the banner says").fill("Holi weekend");
+  await page.getByLabel("Words on the button").fill("Book my seat");
+  await page.getByLabel("Button goes to").selectOption({ label: "Your first team" });
+  await page.getByRole("button", { name: "Create banner" }).click();
+  await expect(page.getByText("Banner created")).toBeVisible();
+
+  const slide = page.getByRole("listitem").filter({ hasText: "Join our next workshop" }).first();
+  await slide.getByRole("button", { name: "Edit" }).click();
+  await page.getByLabel("Words on the button").fill("Pick a class");
+  await page.getByRole("button", { name: "Save changes" }).click();
+
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Pick a class", includeHidden: true })).toHaveAttribute("href", "/#timetable");
+  await expect(page.getByRole("link", { name: "Book my seat", includeHidden: true })).toHaveAttribute("href", "/courses/your-first-team");
+  await expect(page.getByRole("button", { name: "Pause" })).toHaveCount(0);
+});
+
+test("an error on the user site shows on the system health page", async ({ page }) => {
+  await page.goto("/courses");
+  await expect(page.getByRole("article").first()).toBeVisible();
+  await page.evaluate(() => void setTimeout(() => { throw new TypeError("Test fault"); }, 0));
+  await logInAs(page, "Admin");
+  await page.goto("/admin/health");
+  await expect(page.getByText("The site is working")).toBeVisible();
+  const row = page.getByRole("listitem").filter({ hasText: "TypeError: Test fault" });
+  await expect(row).toContainText("User site, page /courses");
+  await row.getByRole("button", { name: "Mark as fixed" }).click();
+  await expect(row.getByText("Fixed", { exact: true })).toBeVisible();
+});

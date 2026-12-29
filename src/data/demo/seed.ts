@@ -1,5 +1,6 @@
 import { DEFAULT_EMAIL_TEMPLATES } from "@/config/email-templates";
 import { DEFAULT_SETTINGS } from "@/config/default-settings";
+import { BUILT_IN_SLIDES } from "@/config/promotions";
 import { generateSchedule, totalHours, type SessionSlot } from "@/domain/schedule";
 import { DAY, HOUR, istDate, MINUTE, ms } from "@/domain/time";
 import type { Course, Feedback, Promotion, Role, User } from "@/domain/types";
@@ -91,6 +92,7 @@ export function createSeed(now: number): Database {
     budgets: [],
     coupons: [],
     referrals: [],
+    siteErrors: [],
     settings: structuredClone(DEFAULT_SETTINGS),
     emailTemplates: structuredClone(DEFAULT_EMAIL_TEMPLATES),
   };
@@ -218,6 +220,26 @@ export const seedFeedback = (now: number): Feedback[] =>
     return { id: `fbk_${key}`, userId: null, courseId: null, name: name!, stars: 5, text: text!, mayPublish: true, publishedAt: stamp, createdAt: stamp };
   });
 
+/** The home page's own two slides, as rows an admin can change. */
+export const builtInSlides = (now: number): Promotion[] => {
+  const stamp = new Date(now).toISOString();
+  return BUILT_IN_SLIDES.map(({ name: _name, ...slide }) => ({
+    ...slide,
+    placement: "home",
+    style: "campaign",
+    theme: "paper",
+    eyebrow: "",
+    courseId: null,
+    imageUrl: null,
+    offers: [],
+    startsAt: null,
+    endsAt: null,
+    active: true,
+    createdAt: stamp,
+    updatedAt: stamp,
+  }));
+};
+
 /**
  * Sample promotions, built from the sample courses so their names and dates always match.
  * In the real product an admin writes these; nothing here is shown unless the seed is used.
@@ -253,6 +275,7 @@ export function seedPromotions(db: Database, now: number): Promotion[] {
   });
 
   return [
+    ...builtInSlides(now),
     {
       ...base,
       id: "prm_newyear",

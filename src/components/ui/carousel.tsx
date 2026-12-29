@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretLeft, CaretRight, Pause, Play } from "@phosphor-icons/react";
+import { CaretLeft, CaretRight } from "@phosphor-icons/react";
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useAutoAdvance } from "@/lib/use-carousel";
@@ -48,16 +48,14 @@ export function Dots({ count, index, label, onPick }: { count: number; index: nu
 }
 
 /**
- * Full-width slides, one at a time. It moves on by itself, round and round. It waits only while
- * the pointer is on a link or button inside a slide, or keyboard focus is in it, so nobody presses a
- * button that has just slid away; a pointer resting on the picture does not stop it. Arrows, dots, arrow keys and a swipe move it too, and Pause
- * stops it. People who ask for reduced motion get a fade instead of a slide. With one slide there is nothing to control, so no controls.
+ * Full-width slides, one at a time. It moves on by itself, round and round, and waits only while the
+ * mouse is over it or keyboard focus is in it. Arrows, dots, arrow keys and a swipe move it too.
+ * People who ask for reduced motion get a fade instead of a slide. With one slide there is nothing to control, so no controls.
  * Phone: the arrows sit in the row with the dots. Tablet and up: at the sides of the slide.
  */
 export function Carousel({ label, slides }: { label: string; slides: Slide[] }) {
-  const [playing, setPlaying] = useState(true);
   const [held, setHeld] = useState(false);
-  const { index, go } = useAutoAdvance(slides.length, !playing || held);
+  const { index, go } = useAutoAdvance(slides.length, held);
   // Which slide is leaving, and which way things move. Null until the first move, so nothing slides in on load.
   const [move, setMove] = useState<{ to: number; from: number | null; forward: boolean }>({ to: index, from: null, forward: true });
   if (move.to !== index) {
@@ -90,15 +88,15 @@ export function Carousel({ label, slides }: { label: string; slides: Slide[] }) 
     <section aria-roledescription="carousel" aria-label={label} onKeyDown={onKeyDown}>
       <div
         className="relative"
+        onPointerEnter={(event) => event.pointerType === "mouse" && setHeld(true)}
+        onPointerLeave={() => setHeld(false)}
         onFocusCapture={(event) => event.target.matches(":focus-visible") && setHeld(true)}
         onBlurCapture={() => setHeld(false)}
       >
         {/* Every slide sits in the same grid cell, so the carousel is as tall as the tallest one and never jumps. */}
         <div
           className="grid touch-pan-y overflow-hidden max-md:rounded-xl"
-          aria-live={playing ? "off" : "polite"}
-          onPointerOver={(event) => event.pointerType === "mouse" && setHeld((event.target as Element).closest("a, button") !== null)}
-          onPointerLeave={() => setHeld(false)}
+          aria-live={held ? "polite" : "off"}
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
           onPointerCancel={() => (swipeFrom.current = null)}
@@ -144,14 +142,6 @@ export function Carousel({ label, slides }: { label: string; slides: Slide[] }) 
         {many && (
           <div className="flex h-11 items-center justify-center gap-2">
             <Dots count={slides.length} index={index} label="slide" onPick={go} />
-            <button
-              type="button"
-              aria-label={playing ? "Pause" : "Play"}
-              onClick={() => setPlaying(!playing)}
-              className="grid size-11 place-items-center rounded-full text-ink transition-colors hover:bg-wall"
-            >
-              {playing ? <Pause size={18} weight="regular" /> : <Play size={18} weight="regular" />}
-            </button>
           </div>
         )}
       </div>

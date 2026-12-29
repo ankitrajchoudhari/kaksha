@@ -71,8 +71,8 @@ export function createDemoClient(area: Area = "site"): DataClient {
     const db = openDatabase(saved, Date.now());
     // Browsers that saved the demo before the home carousel existed get its sample slides once.
     if (!store.get(HOME_SLIDES_KEY)) {
-      if (!db.promotions.some((row) => row.placement === "home")) {
-        db.promotions.push(...seedPromotions(db, Date.now()).filter((row) => row.placement === "home"));
+      if (!db.promotions.some((row) => row.placement === "home" && !row.builtIn)) {
+        db.promotions.push(...seedPromotions(db, Date.now()).filter((row) => row.placement === "home" && !row.builtIn));
       }
       store.set(HOME_SLIDES_KEY, "1");
     }

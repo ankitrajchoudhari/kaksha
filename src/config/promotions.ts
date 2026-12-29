@@ -1,5 +1,5 @@
 import { currentTheme, type CurrentTheme } from "@/domain/promotions";
-import type { PromotionPlacement, PromotionStyle } from "@/domain/types";
+import type { BuiltInSlide, PromotionPlacement, PromotionStyle } from "@/domain/types";
 
 interface ThemeLook {
   label: string;
@@ -62,6 +62,7 @@ export const PROMOTION_THEMES: Record<CurrentTheme, ThemeLook> = {
 export const promotionLook = (theme: string): ThemeLook => PROMOTION_THEMES[currentTheme(theme)];
 
 export const PROMOTION_STYLES: Record<PromotionStyle, { label: string; hint: string }> = {
+  picture: { label: "Ready-made picture", hint: "A banner from Canva or anywhere else. It is cut to the right size for you, and your button goes on top." },
   campaign: { label: "Campaign", hint: "A headline with up to three offers listed beside it. Good for festivals and sales." },
   course: { label: "Workshop", hint: "One workshop with its picture and price. The button opens the workshop." },
   announcement: { label: "Announcement", hint: "One line of news across the top of the page." },
@@ -72,6 +73,37 @@ export const PROMOTION_PLACEMENTS: Record<PromotionPlacement, { label: string }>
   dashboard: { label: "Learner dashboard, above the workshops" },
   courses: { label: "Workshops page, above the list" },
 };
+
+/** The size every finished banner is cut to. Phones are tall, so they can have a cut of their own. */
+export const BANNER_SIZE = { width: 1600, height: 480 };
+export const PHONE_BANNER_SIZE = { width: 800, height: 900 };
+
+/** In a slide's text this becomes today's lowest price. */
+export const PRICE_WORD = "{price}";
+
+/** The two slides the home page comes with, until an admin changes their words. */
+export const BUILT_IN_SLIDES: { id: string; builtIn: BuiltInSlide; name: string; headline: string; body: string; ctaLabel: string; href: string; priority: number }[] = [
+  {
+    id: "prm_home_offer",
+    builtIn: "offer",
+    name: "Search slide",
+    headline: "Your weekend, well spent!",
+    body: `Top live workshops from ${PRICE_WORD} when you join DeepTrustxAI`,
+    ctaLabel: "Browse workshops",
+    href: "/courses",
+    priority: 100,
+  },
+  {
+    id: "prm_home_workshop",
+    builtIn: "workshop",
+    name: "Padlock slide",
+    headline: "Join our next workshop",
+    body: "See what's on this Saturday and Sunday, and pick a class that fits.",
+    ctaLabel: "See the timetable",
+    href: "/#timetable",
+    priority: 99,
+  },
+];
 
 /** How long each banner stays before the carousel moves on. */
 export const CAROUSEL_INTERVAL_MS = 5000;

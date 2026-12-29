@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/config/env";
 import { DomainError } from "@/domain/errors";
 import type { Area } from "@/domain/permissions";
-import { logInLocal, runLocal } from "@/server/local-data";
+import { logInLocal, recordFault, runLocal } from "@/server/local-data";
 
 const cookieFor = (area: Area) => `kaksha.local.${area}`;
 const fail = (status: number, code: string, message: string) => NextResponse.json({ error: { code, message } }, { status });
@@ -27,6 +27,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   } catch (error) {
     if (error instanceof DomainError) return fail(400, error.code, error.message);
     console.error(error);
+    await recordFault(error, area, name);
     return fail(500, "invalid", "Something went wrong. Try again.");
   }
 }

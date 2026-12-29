@@ -3,7 +3,7 @@ import { ms } from "./time";
 import type { LegacyPromotionTheme, Promotion, PromotionPlacement, PromotionStyle, PromotionTheme } from "./types";
 
 export const PLACEMENTS: PromotionPlacement[] = ["home", "dashboard", "courses"];
-export const STYLES: PromotionStyle[] = ["campaign", "course", "announcement"];
+export const STYLES: PromotionStyle[] = ["picture", "campaign", "course", "announcement"];
 /** The colour schemes the editor offers. */
 export const THEMES = ["gradient", "night", "paper", "coin"] as const satisfies PromotionTheme[];
 export type CurrentTheme = (typeof THEMES)[number];
@@ -28,7 +28,7 @@ export const MAX_OFFERS = 3;
 export const LIMITS = { eyebrow: 40, headline: 70, body: 160, ctaLabel: 24, offerTitle: 40, offerNote: 30 } as const;
 
 /** What an admin fills in. The server adds the id and the dates it keeps for itself. */
-export type PromotionInput = Omit<Promotion, "id" | "createdAt" | "updatedAt">;
+export type PromotionInput = Omit<Promotion, "id" | "createdAt" | "updatedAt" | "builtIn">;
 
 export type PromotionStatus = "live" | "scheduled" | "ended" | "off";
 
@@ -60,6 +60,8 @@ export function promotionProblems(input: PromotionInput): { field: keyof Promoti
   tooLong("body", "The text");
   tooLong("ctaLabel", "The button");
 
+  if (input.style === "picture" && !input.imageUrl) problems.push({ field: "imageUrl", message: "Upload the banner picture." });
+  if (input.phoneImageUrl && !isPictureAddress(input.phoneImageUrl)) problems.push({ field: "phoneImageUrl", message: "Upload a JPG, PNG or WebP picture." });
   if (input.style === "course" && !input.courseId) problems.push({ field: "courseId", message: "Choose the workshop to promote." });
   if (input.style !== "course" && input.ctaLabel.trim() && !input.href.trim()) {
     problems.push({ field: "href", message: "Add where the button goes." });

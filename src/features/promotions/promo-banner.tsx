@@ -9,11 +9,12 @@ import { promotionLook } from "@/config/promotions";
 import { cn } from "@/lib/cn";
 import { formatDayMonth, plural } from "@/lib/format";
 import type { PromotionView } from "@/services/promotions";
+import { PictureBanner } from "./picture-banner";
 
 /** Everything a banner needs to draw. The admin preview builds one of these from the form. */
 export type BannerData = Pick<
   PromotionView,
-  "style" | "theme" | "eyebrow" | "headline" | "body" | "ctaLabel" | "href" | "imageUrl" | "offers" | "course"
+  "style" | "theme" | "eyebrow" | "headline" | "body" | "ctaLabel" | "href" | "imageUrl" | "phoneImageUrl" | "buttonSide" | "offers" | "course"
 >;
 
 /**
@@ -22,6 +23,7 @@ export type BannerData = Pick<
  * width looks exactly like a phone.
  */
 export function PromoBanner({ promotion, preview }: { promotion: BannerData; preview?: boolean }) {
+  if (promotion.style === "picture") return <PictureBanner promotion={promotion} preview={preview} />;
   if (promotion.style === "announcement") {
     return (
       <div className="@container">

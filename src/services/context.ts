@@ -1,4 +1,5 @@
 import { DomainError } from "@/domain/errors";
+import type { SiteError } from "@/domain/site-errors";
 import type * as T from "@/domain/types";
 
 /** Every table the platform reads and writes. Mirrors the data model in the design document. */
@@ -24,6 +25,7 @@ export interface Database {
   budgets: T.CourseBudget[];
   coupons: T.Coupon[];
   referrals: T.Referral[];
+  siteErrors: SiteError[];
   settings: T.Settings;
   emailTemplates: Record<T.EmailTemplateId, T.EmailTemplate>;
 }

@@ -43,6 +43,8 @@ export function useCommand<N extends CommandName>(name: N, options: CommandOptio
   const client = useDataClient();
   const cache = useQueryClient();
   return useMutation<OutputOf<(typeof commands)[N]>, Error, InputOf<(typeof commands)[N]>>({
+    // Names the command when it fails, for the admin's list of errors.
+    mutationKey: [name],
     mutationFn: (input) => client.command(name, input),
     onSuccess: async (result) => {
       await cache.invalidateQueries();

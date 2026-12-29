@@ -40,14 +40,17 @@ function check(ctx: Context, input: PromotionInput) {
   if (input.courseId) find(ctx.db.courses, input.courseId, "course");
 }
 
-const clean = (input: PromotionInput): PromotionInput => ({
+const clean = (input: PromotionInput): PromotionInput & { builtIn?: undefined } => ({
   ...input,
   eyebrow: input.eyebrow.trim(),
   headline: input.headline.trim(),
   body: input.body.trim(),
   ctaLabel: input.ctaLabel.trim(),
   href: input.href.trim(),
+  // The server keeps this one: it says which drawing the home page uses.
+  builtIn: undefined,
   imageUrl: input.imageUrl?.trim() || null,
+  phoneImageUrl: (input.style === "picture" && input.phoneImageUrl) || null,
   courseId: input.style === "course" ? input.courseId : null,
   offers: input.style === "campaign" ? input.offers.map((offer) => ({ title: offer.title.trim(), note: offer.note.trim() })) : [],
 });
@@ -62,7 +65,9 @@ export function savePromotion(ctx: Context, input: PromotionInput & { id?: Id })
 
   if (id) {
     const existing = find(ctx.db.promotions, id, "promotion");
-    Object.assign(existing, values, { updatedAt: stamp });
+    const { builtIn, placement, style } = existing;
+    // The home page's own slides keep their place and drawing, whatever is sent.
+    Object.assign(existing, values, { updatedAt: stamp, builtIn }, builtIn ? { placement, style } : {});
     audit(ctx, "Changed promotion", values.headline, values.placement);
     return { id };
   }
@@ -115,6 +120,7 @@ export function setPromotionActive(ctx: Context, input: { id: Id; active: boolea
 export function deletePromotion(ctx: Context, input: { id: Id }) {
   requireCapability(ctx.actor, "manage_promotions");
   const promotion = find(ctx.db.promotions, input.id, "promotion");
+  if (promotion.builtIn) throw new DomainError("invalid", "This slide belongs to the home page. Switch it off instead.");
   ctx.db.promotions = ctx.db.promotions.filter((row) => row.id !== input.id);
   audit(ctx, "Deleted promotion", promotion.headline, "");
 }

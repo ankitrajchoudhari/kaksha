@@ -1,7 +1,7 @@
 import type { Icon } from "@phosphor-icons/react";
 import {
   Bank, BookOpenText, CalendarDots, Certificate, ChalkboardTeacher, ChartBar, ClipboardText, Coins, EnvelopeSimple, Gift,
-  Handshake, House, ListChecks, Megaphone, PlugsConnected, SealCheck, SignIn, SlidersHorizontal, SquaresFour, Star, Tag, UserCircle, UserPlus, UsersThree, Wallet,
+  Handshake, Heartbeat, House, ListChecks, Megaphone, PlugsConnected, SealCheck, SignIn, SlidersHorizontal, SquaresFour, Star, Tag, UserCircle, UserPlus, UsersThree, Wallet,
 } from "@phosphor-icons/react";
 import { SUB_BRAND } from "./brand";
 import { can, type Capability } from "@/domain/permissions";
@@ -96,6 +96,7 @@ export const ADMIN_NAV: { heading: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin", label: "Overview", icon: House, needs: "view_admin" },
       { href: "/admin/approvals", label: "Approvals", icon: ClipboardText, needs: "review_courses" },
+      { href: "/admin/health", label: "System health", icon: Heartbeat, needs: "view_admin" },
     ],
   },
   {

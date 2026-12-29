@@ -11,7 +11,9 @@ import * as jobs from "./jobs";
 import * as learning from "./learning";
 import * as promotions from "./promotions";
 import * as referrals from "./referrals";
+import * as system from "./system";
 import * as teaching from "./teaching";
+import * as trends from "./trends";
 import * as wallet from "./wallet";
 
 /**
@@ -39,6 +41,8 @@ export const queries = {
   "teach.course": teaching.getCourseForEditing,
   "teach.roster": teaching.getRoster,
   "admin.overview": admin.getOverview,
+  "admin.trends": trends.getTrends,
+  "admin.system": system.getSystem,
   "admin.courses": admin.listCourses,
   "admin.review": admin.getReview,
   "admin.sessions": admin.listSessions,
@@ -86,6 +90,8 @@ export const commands = {
   "admin.resendEmail": admin.resendEmail,
   "admin.saveSettings": admin.saveSettings,
   "admin.runJobs": jobs.runJobsNow,
+  "admin.fixError": system.fixError,
+  "system.reportError": system.reportError,
   "admin.savePromotion": promotions.savePromotion,
   "admin.setPromotionActive": promotions.setPromotionActive,
   "admin.deletePromotion": promotions.deletePromotion,
